@@ -1,118 +1,161 @@
 ---
 name: academic-slides
-description: Tạo slide PowerPoint (.pptx) cho báo cáo nghiên cứu, seminar, họp nhóm, bảo vệ luận văn hay báo cáo hội nghị theo phong cách học thuật tối giản, dựa trên template của nhóm (template/lab_template.pptx). Dùng skill này mỗi khi người dùng nhờ làm slide, bộ slide, bài trình bày, presentation, deck, "slide báo cáo", hoặc muốn biến bài báo / báo cáo / kết quả mô phỏng thành slide, kể cả khi họ không nhắc tới PowerPoint hay template.
+description: Làm slide học thuật (báo cáo nghiên cứu, seminar, họp nhóm, bảo vệ luận văn, báo cáo hội nghị) theo template của AiRA Lab — nền trắng, logo HUST và AiRA Lab ở góc trên bên phải, một màu nhấn, kết thúc bằng slide cảm ơn. Xuất ra PowerPoint (.pptx, dùng python-pptx) hoặc PDF bằng LaTeX Beamer. Dùng skill này mỗi khi người dùng nhờ làm slide, deck, bài trình bày, presentation, "slide báo cáo", hoặc muốn chuyển bài báo / báo cáo / kết quả mô phỏng thành slide, kể cả khi họ không nhắc tới PowerPoint, LaTeX hay template.
 ---
 
-# Slide học thuật theo template của nhóm
+# Slide học thuật theo template của AiRA Lab
 
-Mục tiêu: một bộ slide mà người nghe nắm được câu chuyện trong 15 phút, và nhìn vào là biết ngay
-đây là slide của nhóm. Vì vậy mọi slide dùng chung một ngôn ngữ thiết kế lấy từ template, và mỗi
-slide chỉ nói một điều.
+Mục tiêu: người nghe nắm được câu chuyện trong khoảng 15 phút, và nhìn là biết slide của nhóm.
+Vì vậy mọi slide dùng chung một phong cách lấy từ template, và mỗi slide chỉ nói một ý.
 
-## Template thực sự là gì
+## Chọn cách làm: PowerPoint hay LaTeX Beamer
 
-`template/lab_template.pptx` (thư mục `template/` ở gốc repo, số ít) là một **deck mẫu đã thiết kế
-xong** gồm 12 slide, không phải template trống. Toàn bộ slide của nó nằm trên layout **Blank** và
-được dựng bằng ô văn bản, thẻ bo góc và bảng, theo một bộ quy ước cố định; các layout Office mặc
-định (Title and Content, ...) không được dùng và có sẵn màu/font khác. Do đó:
+| | PowerPoint (`.pptx`) | LaTeX Beamer (`.pdf`) |
+|---|---|---|
+| Nên dùng khi | Người khác cần sửa tiếp trong PowerPoint; cần nhúng video/GIF chạy trực tiếp | Nhiều công thức; người dùng quen LaTeX hoặc muốn PDF; slide sẽ in |
+| Công cụ | `scripts/slides_lib.py` (python-pptx) | `assets/beamer/beamerthemeAiRA.sty` |
+| Công thức | Ảnh render bằng matplotlib mathtext (`equation()`) | Viết LaTeX trực tiếp, ký hiệu chuẩn nhất |
+| Kiểm tra | `scripts/check_deck.py` | Biên dịch bằng `latexmk -xelatex`, xem lại từng trang PDF |
 
-- Mở template, **xóa 12 slide mẫu** (giữ master, theme và logo ở góc phải trên), rồi thêm slide mới
-  trên layout **Blank**. Không dùng placeholder của các layout khác.
-- Không tự chọn màu hay font. Dùng đúng bộ token dưới đây; `scripts/slides_lib.py` đã mã hóa chúng.
+Người dùng không nói gì thì hỏi một câu ngắn; nếu deck có nhiều công thức thì gợi ý Beamer.
+
+## Template
+
+- **PowerPoint**: `assets/lab_template.pptx`. Slide master nền trắng, logo HUST và logo AiRA Lab ở
+  góc trên bên phải, không có slide mẫu. Nếu dự án có `template/lab_template.pptx` thì file đó được
+  ưu tiên. Mọi slide dựng trên layout **Blank** bằng text box, card bo góc và bảng; không dùng
+  placeholder của các layout Office khác, vì chúng mang màu và font khác.
+- **Beamer**: chép cả thư mục `assets/beamer/` (theme + hai logo + `example.tex`) vào thư mục slide
+  rồi bắt đầu từ `example.tex`. Theme vẽ lại đúng bố cục của file pptx: khổ 16:9, logo ở cùng vị
+  trí, cùng bảng màu và cỡ chữ tương ứng.
+
+Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cách đều đã cài sẵn):
 
 | Thành phần | Quy ước |
 |---|---|
-| Font | Arial toàn bộ |
-| Tiêu đề slide | 34 pt đậm, màu `1B1F24`, tối đa 1–2 dòng, ở y = 61 pt |
-| Eyebrow (nhãn mục) | 12 pt đậm, in hoa, giãn chữ, màu nhấn `B5501E`, ví dụ `03 · KẾT QUẢ`, ở y = 40 pt |
+| Font | Arial (Beamer: Arial nếu máy có, nếu không thì Liberation Sans / TeX Gyre Heros) |
+| Tiêu đề slide | 34 pt đậm, màu `1B1F24`, tối đa 1–2 dòng, không chạy xuống dưới logo |
+| Eyebrow (nhãn mục phía trên tiêu đề) | 12 pt đậm, in hoa, giãn chữ, màu nhấn `B5501E`, ví dụ `03 · KẾT QUẢ` |
 | Nội dung | 16–20 pt, màu `4A505C`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
-| Chân trang | 11 pt màu `6B717C`: nguồn hoặc ghi chú ở trái, số slide ở phải, y = 500 pt |
-| Thẻ | nền `F3F3F0`, bo góc, không viền, không bóng |
-| Ô thông điệp chính | nền `FBEDE3`, chữ đậm `1B1F24` |
-| Bảng | đầu bảng nền `ECECE7`, đường kẻ ngang `DCDCD6`, không kẻ dọc, dòng của mình tô `FBEDE3` chữ nhấn |
-| Màu nhấn | duy nhất `B5501E`, dùng ít: nhãn mục, con số then chốt, dòng nổi bật |
+| Footer | 11 pt, màu `6B717C`: nguồn hoặc ghi chú bên trái, số trang bên phải |
+| Card | nền `F3F3F0`, bo góc, không viền, không đổ bóng |
+| Takeaway (ô thông điệp chính) | nền `FBEDE3`, chữ đậm `1B1F24` |
+| Bảng | header nền `ECECE7`, kẻ ngang `DCDCD6`, không kẻ dọc; dòng kết quả của mình nền `FBEDE3`, chữ màu nhấn |
+| Màu nhấn | chỉ một màu `B5501E`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
+
+## Hình ảnh, video và công thức: chỉ dùng nguồn thật
+
+Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, nên:
+
+1. **Không dùng ảnh do mô hình AI tạo ra** (ảnh minh họa, sơ đồ "cho đẹp", ảnh kết quả giả lập).
+2. Lấy hình theo thứ tự ưu tiên:
+   - **Hình và video kết quả có sẵn trong thư mục dự án** (`outputs/`, `results/`, `figures/`,
+     file `.png/.pdf/.gif/.mp4`). Ghi đường dẫn trong caption hoặc footer.
+   - **Hình trong bài báo đang trình bày hoặc bài tham khảo**: cắt trực tiếp từ PDF (ví dụ
+     `pdftoppm -r 300 -f N -l N` rồi crop, hoặc PyMuPDF), giữ nguyên nội dung, ghi
+     `Nguồn: Tác giả et al., năm, Fig. N`.
+   - **Hình vẽ bằng script** từ dữ liệu thật hoặc sơ đồ đơn giản: matplotlib cho đồ thị, TikZ hoặc
+     matplotlib patches cho sơ đồ khối. Lưu script cạnh file slide để vẽ lại được.
+3. Không tìm được hình phù hợp thì để khung trống ghi `[Hình: nội dung cần có]` và nêu trong báo
+   cáo cuối, không tự tạo hình thay thế.
+4. **Video kết quả**: pptx dùng `video(slide, "x.mp4", poster="frame.png", ...)`; poster là một
+   khung hình có sẵn hoặc trích bằng `ffmpeg -i x.mp4 -frames:v 1 frame.png`. GIF thì nhúng bằng
+   `figure()`, PowerPoint sẽ phát khi trình chiếu. Beamer không phát video ổn định trên mọi trình
+   đọc PDF: đặt poster frame và chèn link tới file video bằng `\href`.
+5. **Công thức phải đúng ký hiệu và có nguồn.** Chép từ bài báo hoặc manuscript, giữ đúng ký hiệu
+   của nguồn (chữ nghiêng cho biến, chữ đứng cho chỉ số mô tả như $V_\mathrm{f}$, vector/ma trận
+   in đậm như nguồn). Định nghĩa mọi ký hiệu ngay trên slide. Không tự viết công thức "cho hợp lý";
+   chỗ nào không chắc thì đánh dấu `[kiểm tra]` và báo người dùng.
 
 ## Quy tắc nội dung (và lý do)
 
-1. **Tiêu đề là một câu kết luận ngắn** ("Thêm ràng buộc vật lý giảm sai số 40%"), không phải nhãn
-   chủ đề ("Kết quả"). Người nghe đọc tiêu đề trước; nếu chỉ đọc tiêu đề của cả deck, họ phải hiểu
-   được toàn bộ lập luận.
+1. **Tiêu đề là một câu kết luận ngắn** ("Thêm ràng buộc vật lý giảm sai số 40%"), không phải tên
+   chủ đề ("Kết quả"). Người nghe đọc tiêu đề trước; chỉ đọc các tiêu đề cũng phải hiểu được mạch
+   của cả bài.
 2. **Mỗi slide một ý.** Có hai ý thì tách thành hai slide.
-3. **Tối đa 5 gạch đầu dòng, mỗi dòng dưới 12 từ.** Slide không phải bài đọc; phần giải thích để ở
-   ghi chú diễn giả (`notes()`), ưu tiên hình, bảng, công thức thay cho chữ.
-4. **Đen/xám trên nền trắng, một màu nhấn.** Không gradient, không hình trang trí, không clip-art.
-5. **Mọi hình có chú thích và nguồn**: `Hình N. Điều hình cho thấy (đơn vị, điều kiện). Nguồn: ...`;
-   hình cũng có alt text. Số liệu luôn có đơn vị; đầu cột bảng ghi đơn vị và chiều tốt hơn (↑/↓).
-6. **Không hiệu ứng chuyển slide.** Kết quả mô phỏng dạng GIF: khi người dùng muốn xem chuyển động
-   (mặc định cho báo cáo kết quả mô phỏng) thì nhúng thẳng file GIF bằng `figure()` — PowerPoint
-   phát ảnh động khi trình chiếu — kèm đồ thị bên cạnh; ghi "(ảnh động)" trong chú thích. Nếu slide
-   sẽ in hoặc xuất PDF thì dùng 2–4 khung hình tĩnh thay thế.
-9. **Thiên về hình, ít chữ.** Slide kết quả = hình/GIF + một chú thích có con số chính; phần diễn
-   giải để ở ghi chú diễn giả. Với báo cáo cho nhóm, mở đầu chỉ 2–3 slide bối cảnh/mô hình/phương
-   trình rồi vào kết quả. Chỉ đưa kết quả người dùng nhắc tới; kết quả họ chưa muốn (ví dụ phần
-   giải tích) thì bỏ ra.
-10. **Trang tiêu đề không ghi người trình bày hay đơn vị nếu người dùng không yêu cầu.** Nhãn trên
-   cùng ghi đúng tên buổi họp và ngày theo cách người dùng viết (ví dụ `ORIGAMI TECHNOLOGY MEETING · 26/12/10`).
-7. **Một công thức chính mỗi slide**, định nghĩa từng ký hiệu ngay cạnh. Dùng `equation()` (render
-   bằng matplotlib mathtext, không cần LaTeX).
-8. Không bịa số liệu, tên tác giả hay nguồn. Thiếu thông tin thì để `[Tên]`, `[Ngày]` và nêu trong
-   báo cáo cuối để người dùng điền.
-11. **Được tự lấy thêm hình/số liệu từ repo** khi người dùng chỉ đưa vài ý (tìm trong thư mục
-   `outputs/`, báo cáo `.md`, GIF/PNG kết quả). Điều kiện: mỗi hình hay số lấy thêm phải có nguồn
-   (đường dẫn) trong chú thích hoặc chân trang, và báo cáo cuối liệt kê riêng các mục đã tự thêm
-   để người dùng duyệt hoặc xóa. Số liệu phải đọc từ file kết quả, không suy ra từ trí nhớ.
-12. **Công thức nhỏ gọn, cân đối.** `equation()` co ảnh theo hộp (w, h) chứ không theo `size`:
-   đặt hộp hẹp (w ≈ 500–680 pt, h ≈ 34–40 pt), căn giữa (x = (960 − w)/2), để công thức không
-   tràn cả bề ngang slide; chừa khoảng trắng đều hai bên.
+3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ.** Slide không phải bài đọc: phần giải thích đưa vào
+   speaker notes (`notes()`); ưu tiên hình, bảng, công thức thay cho chữ.
+4. **Chữ đen/xám trên nền trắng, một màu nhấn.** Không gradient, không hình trang trí, không
+   clip-art.
+5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).
+   Nguồn: ...`, kèm alt text. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
+   (↑/↓).
+6. **Không dùng hiệu ứng chuyển slide hay animation**, trừ khi người dùng yêu cầu.
+7. **Ưu tiên hình, ít chữ.** Slide kết quả gồm hình hoặc video và một câu caption có con số chính.
+   Với báo cáo nhóm, phần mở đầu chỉ 2–3 slide (bối cảnh, mô hình, phương trình) rồi vào kết quả.
+   Chỉ đưa những kết quả người dùng nhắc tới.
+8. **Mỗi slide tối đa một công thức chính**, đặt trong khung hẹp, căn giữa (pptx: w ≈ 500–680 pt,
+   h ≈ 34–40 pt, x = (960 − w)/2), các ký hiệu định nghĩa ngay bên dưới.
+9. **Không bịa số liệu, tên tác giả hay nguồn.** Thiếu thông tin thì để `[Tên]`, `[Ngày]` và nêu
+   trong báo cáo cuối. Số liệu phải đọc từ file kết quả, không lấy từ trí nhớ.
+10. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
+    mục lấy thêm có đường dẫn nguồn và được liệt kê riêng trong báo cáo cuối để người dùng duyệt.
+11. **Trang tiêu đề** ghi tên buổi họp và ngày đúng như người dùng viết (ví dụ
+    `ORIGAMI TECHNOLOGY MEETING · 26/12/10`); không thêm người trình bày hay đơn vị nếu người dùng
+    không yêu cầu.
+12. **Slide cuối luôn là slide cảm ơn** (`thanks_slide()` / `\thanksframe`): "Cảm ơn thầy cô và các
+    bạn đã lắng nghe!" kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
+    đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions".
 
-## Cấu trúc câu chuyện (12–15 slide cho 15 phút; khoảng một phút mỗi slide)
+## Cấu trúc bài trình bày (12–15 slide cho 15 phút, khoảng 1 phút mỗi slide)
 
-1. Tiêu đề, tác giả, đơn vị (`title_slide`)
+1. Trang tiêu đề
 2. Bối cảnh và vấn đề (1–2 slide)
-3. Khoảng trống nghiên cứu: điều gì còn thiếu, vì sao quan trọng
-4. Mục tiêu và đóng góp (ba đóng góp, mỗi cái một câu)
-5. Phương pháp: **một sơ đồ và một công thức chính**
-6. Kết quả: mỗi kết quả chính một slide; slide nào cũng trả lời "vậy thì sao?" ngay trong tiêu đề
-7. Kết luận và hướng tiếp theo (take-away, hạn chế, việc sau)
-8. Cảm ơn và câu hỏi
+3. Research gap: điều gì còn thiếu, vì sao quan trọng
+4. Mục tiêu và đóng góp (tối đa ba đóng góp, mỗi đóng góp một câu)
+5. Phương pháp: một sơ đồ và một công thức chính
+6. Kết quả: mỗi kết quả chính một slide, tiêu đề trả lời luôn câu "vậy thì sao?"
+7. Kết luận và hướng tiếp theo (take-away, hạn chế, việc sắp làm)
+8. Slide cảm ơn
 
-Số slide thay đổi theo thời lượng: ~1 slide/phút; bảo vệ luận văn 30–45 phút thì mở rộng mục 5–6
-chứ không nhồi thêm chữ vào từng slide.
+Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slide ở mục 5–6, không nhồi thêm chữ.
 
 ## Quy trình
 
-1. **Đọc đầu vào** (dàn ý, bài báo, báo cáo, số liệu, hình có sẵn). Nếu là kết quả mô phỏng/thí
-   nghiệm, tự tìm hình và bảng trong thư mục kết quả trước khi hỏi người dùng.
-2. **Đề xuất dàn ý theo cấu trúc trên và chờ người dùng duyệt**: mỗi dòng gồm số thứ tự, *tiêu đề
-   dạng câu kết luận* và thứ sẽ đặt trên slide (hình nào, bảng nào). Chưa dựng file trước khi duyệt:
-   sửa dàn ý rẻ hơn nhiều so với sửa slide.
-3. **Dựng file** `slides/YYYY-MM-DD_ten-bao-cao.pptx` (ngày hôm nay, tên không dấu, nối bằng gạch
-   ngang) bằng `scripts/slides_lib.py`:
+1. **Đọc đầu vào**: dàn ý, bài báo, báo cáo, số liệu, hình có sẵn. Với kết quả mô phỏng hoặc thí
+   nghiệm, tự tìm hình, video và bảng trong thư mục kết quả trước khi hỏi.
+2. **Đề xuất dàn ý và chờ người dùng duyệt.** Mỗi dòng gồm số thứ tự, tiêu đề dạng câu kết luận, và
+   thứ sẽ đặt trên slide (hình nào, lấy từ đâu; bảng nào; công thức nào). Chưa dựng file trước khi
+   duyệt: sửa dàn ý nhanh hơn nhiều so với sửa slide.
+3. **Dựng file** `slides/YYYY-MM-DD_ten-bao-cao.pptx` hoặc `.tex` (ngày hôm nay, tên không dấu,
+   nối bằng gạch ngang).
+
+   **PowerPoint** (cần `python-pptx`, `pillow`, `matplotlib`; thiếu thì tạo venv và `pip install`):
    ```python
-   import sys; sys.path.insert(0, ".claude/skills/academic-slides/scripts")
+   import os, sys
+   sys.path.insert(0, os.path.expanduser("~/.claude/skills/academic-slides/scripts"))
    from slides_lib import *
-   prs = open_deck()   # tự tìm template/lab_template.pptx, bỏ slide mẫu
-   title_slide(prs, tag="BÁO CÁO NGHIÊN CỨU · 2026", title="...", authors="...", affiliation="...",
-               presenter="Người trình bày: [Tên] · [Ngày]")
+   prs = open_deck()            # template của dự án nếu có, không thì assets/lab_template.pptx
+   title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...")
    s = content_slide(prs, "03 · KẾT QUẢ", "Câu kết luận", "Nguồn · ghi chú")
-   cards(s, [(head, body), ...])   # hoặc bullets / table / figure / equation / takeaway / big_number
-   notes(s, "Lời diễn giả ...")
+   figure(s, "results/fig.png", caption="Hình 1. ... Nguồn: results/fig.png", alt="...")
+   # các khối khác: bullets, cards, table, equation, takeaway, big_number, video
+   notes(s, "Lời nói khi trình bày ...")
+   thanks_slide(prs)
    save(prs, "slides/2026-01-31_ten-bao-cao.pptx")
    ```
-   Cần `python-pptx`, `pillow`, `matplotlib`; nếu thiếu thì tạo venv rồi `pip install` các gói đó.
-   Các khối nội dung và tham số có trong docstring của `slides_lib.py`; mở file đó khi cần bố cục
-   khác (hai cột hình + chữ: dùng `figure(..., x=, w=)` bên cạnh `bullets(..., w=)`).
-4. **Kiểm tra**: `python .claude/skills/academic-slides/scripts/check_deck.py <file.pptx>`.
-   Sửa mọi `ERROR` (layout, font/màu ngoài bảng, hiệu ứng, quá 5 gạch đầu dòng hoặc dòng ≥ 12 từ,
-   hình thiếu chú thích/alt, thiếu chân trang nguồn) và cân nhắc từng `WARN` (slide chật, tiêu đề
-   dài, ô vượt vùng nội dung). Nếu máy có LibreOffice thì xuất ảnh ra để xem bố cục trực tiếp;
-   nếu không, nói rõ là chưa xem trực quan được.
-5. **Báo cáo ngắn** cho người dùng: số slide, đường dẫn file, các điểm cần quyết định (chỗ còn để
-   `[...]`, hình chưa có, số liệu cần xác nhận, slide nào bị lược).
+   Tham số của từng khối nằm trong docstring của `slides_lib.py`. Bố cục hai cột: đặt
+   `figure(..., x=, w=)` cạnh `bullets(..., w=)`.
+
+   **Beamer**: chép `assets/beamer/*` vào thư mục slide và sửa từ `example.tex`. Mỗi frame có dạng
+   `\begin{frame}{Câu kết luận}{03 · Kết quả}` (đối số thứ hai là eyebrow) và `\source{...}` cho
+   footer. Các khối có sẵn: `takeaway`, `card`, `\keynumber`, bảng `booktabs` (tô dòng của mình
+   bằng `\rowcolor{airaTint}`), `\thanksframe` ở cuối. Hình chèn bằng `\includegraphics` từ file
+   có sẵn hoặc file do script vẽ.
+4. **Kiểm tra.**
+   - pptx: `python ~/.claude/skills/academic-slides/scripts/check_deck.py <file.pptx>`. Sửa mọi
+     `ERROR` (layout, font/màu ngoài bảng màu, hiệu ứng, quá 5 bullet hoặc bullet từ 12 từ trở lên,
+     hình thiếu caption/alt text, thiếu footer nguồn, tiêu đề chạy xuống dưới logo) và cân nhắc từng
+     `WARN` (slide quá nhiều chữ, tiêu đề dài, ô tràn xuống footer, slide cuối không phải slide cảm
+     ơn). Có LibreOffice thì xuất ra ảnh để xem bố cục; không có thì nói rõ là chưa xem trực quan.
+   - Beamer: `latexmk -xelatex <file.tex>`, sửa mọi lỗi và cảnh báo `Overfull`, rồi xem từng trang
+     PDF (ví dụ `pdftoppm -r 60 -png`).
+5. **Báo cáo ngắn** cho người dùng: số slide, đường dẫn file, những điểm cần họ quyết định (chỗ còn
+   `[...]`, hình chưa có, số liệu hay công thức cần xác nhận, slide bị lược, các mục đã tự lấy thêm).
 
 ## Lưu ý
 
-- Chữ nằm lọt trong ô là việc của người dựng: ô chữ không tự co. Tiêu đề dài hơn 2 dòng ở 34 pt
-  thì rút gọn câu chứ không giảm cỡ chữ. Cỡ chữ thân bài không nhỏ hơn 14 pt (chú thích hình 12 pt).
-- Slide kết luận lấy đúng các kết quả đã trình bày, không đưa thêm khẳng định mới; hạn chế của
+- Chữ phải nằm gọn trong ô; text box không tự co. Tiêu đề dài hơn 2 dòng ở 34 pt thì rút gọn câu,
+  không giảm cỡ chữ. Chữ thân bài không nhỏ hơn 14 pt (caption 12 pt).
+- Slide kết luận chỉ nhắc lại các kết quả đã trình bày, không thêm khẳng định mới; hạn chế của
   nghiên cứu nói thẳng, đặt cạnh hướng tiếp theo.

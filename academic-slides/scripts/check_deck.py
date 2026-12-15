@@ -5,7 +5,8 @@ Prints one line per problem and a summary; exit code 1 if anything must be fixed
 Hard rules (ERROR): Blank layout only, Arial only, colours from the palette, no animation or
 transition, <= 5 bullets of < 12 words, every picture has alt text and a caption, a footer
 with the source on every content slide.  Soft checks (WARN): crowded slides, long titles,
-text boxes running past the footer line, shapes off the slide.
+text boxes running past the footer line, shapes off the slide, eyebrow/title running under the
+logos in the top-right corner, last slide not a thank-you slide.
 """
 import re
 import sys
@@ -55,6 +56,9 @@ def main(path):
                     pics.append(sh)
                 if not sh._element.nvPicPr.cNvPr.get("descr"):
                     err(f"picture '{sh.name}' has no alt text")
+            if sh.name in ("Eyebrow", "Title") and n > 1 and sh.top < Pt(80) \
+                    and sh.left + sh.width > Pt(812):
+                err(f"'{sh.name}' runs under the logos (keep x + w <= 808 pt above y = 80 pt)")
             if not sh.has_text_frame:
                 continue
             t = sh.text_frame.text.strip()
@@ -90,6 +94,11 @@ def main(path):
         if total > MAX_WORDS_SLIDE:
             warn(f"{total} words of body text (limit ~{MAX_WORDS_SLIDE}); move detail to speaker notes")
 
+    if len(prs.slides) > 1:
+        last = prs.slides[len(prs.slides) - 1]
+        lt = " ".join(sh.text_frame.text for sh in last.shapes if sh.has_text_frame)
+        if not re.search(r"cảm ơn|thank", lt, re.I):
+            warns.append("last slide is not a thank-you slide (thanks_slide())")
     for m in errors:
         print("ERROR", m)
     for m in warns:

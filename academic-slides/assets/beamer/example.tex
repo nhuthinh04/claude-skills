@@ -1,0 +1,59 @@
+% Example deck for the AiRA Beamer theme.  Compile:  latexmk -xelatex example.tex
+% Keep hust_logo.png, aira_logo.png and beamerthemeAiRA.sty next to this file.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{AiRA}
+\usepackage{amsmath,amssymb,bm,graphicx}
+
+\talktag{Họp nhóm AiRA Lab · [Ngày]}
+\title{Tên báo cáo viết thành một câu ngắn}
+\author{[Tên người trình bày]}
+\institute{AiRA Lab, Đại học Bách khoa Hà Nội}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Thêm ràng buộc vật lý giúp giảm sai số}{01 · Phương pháp}
+  \source{Nguồn: [tài liệu, mục, trang]}
+  \begin{equation*}
+    \min_{\rho}\; J(\rho) = \mathbf{F}^{\mathsf T}\mathbf{u}(\rho)
+    \quad\text{s.t.}\quad \frac{1}{|\Omega|}\int_{\Omega}\rho\,\mathrm{d}\Omega \le V_{\mathrm f}
+  \end{equation*}
+  \begin{itemize}
+    \item $J$: compliance; $\mathbf{u}$: vector chuyển vị
+    \item $\rho \in [0,1]$: mật độ; $V_{\mathrm f}$: tỷ lệ thể tích
+  \end{itemize}
+  \begin{takeaway}Một câu người nghe cần nhớ sau slide này.\end{takeaway}
+\end{frame}
+
+\begin{frame}{Kết quả chính đặt ngay trong tiêu đề}{02 · Kết quả}
+  \source{Nguồn: results/case\_a/summary.csv}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      % \includegraphics[width=\linewidth]{figures/result.pdf}
+      \rule{\linewidth}{35mm}
+      \captionof{figure}{Điều hình cho thấy (đơn vị, điều kiện).}
+    \column{0.40\textwidth}
+      \begin{card}{Nhận xét}Số liệu chính kèm đơn vị.\end{card}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Bảng so sánh: dòng của mình được tô màu}{03 · So sánh}
+  \source{Nguồn: [bảng, bài báo]}
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Phương pháp & $J$ (N·m) $\downarrow$ & Thời gian (s) $\downarrow$ \\
+    \midrule
+    Baseline & 1.00 & 120 \\
+    \rowcolor{airaTint}\textbf{\color{airaAccent}Đề xuất} & \textbf{\color{airaAccent}0.98} & \textbf{\color{airaAccent}95} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\thanksframe{Câu hỏi và thảo luận}
+
+\end{document}

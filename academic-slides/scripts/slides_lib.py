@@ -11,7 +11,12 @@ like the group's own slides.  All geometry is in points on a 960 x 540 pt slide.
     s = content_slide(prs, "02 · BỐI CẢNH", "Một câu kết luận", "Nguồn · ghi chú")
     bullets(s, ["...", "..."]);  cards(s, [(head, body), ...]);  takeaway(s, "...")
     table(s, rows);  figure(s, "fig.png", caption="Hình 1 ...", alt="mô tả")
+    video(s, "result.mp4", poster="frame.png", caption="Video 1 ...", alt="mô tả")
+    thanks_slide(prs)                      # closing slide, always last
     save(prs, "slides/2026-01-01_ten.pptx")
+
+The template (white, HUST logo + AiRA Lab logo in the top-right corner) ships with the skill in
+assets/lab_template.pptx; a template/lab_template.pptx in the project takes precedence.
 """
 
 import copy
@@ -44,13 +49,16 @@ MARGIN = 54
 CONTENT_W = SLIDE_W - 2 * MARGIN      # 852
 TOP = 140                              # content starts here, below the title block
 BOTTOM = 490                           # content must end above the footer (y = 500)
+LOGO_LEFT = 808                        # the two logos occupy x > 820 pt, y < 80 pt (slide master)
+HEAD_W = LOGO_LEFT - MARGIN            # width of eyebrow and title, so they never run under the logos
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def find_template():
-    """Walk up from the skill and the cwd looking for template/lab_template.pptx."""
-    for start in (os.getcwd(), _HERE):
+    """template/lab_template.pptx of the project (searched upwards from the cwd) if there is one,
+    otherwise the copy shipped with the skill (assets/lab_template.pptx)."""
+    for start in (os.getcwd(),):
         d = start
         for _ in range(8):
             for name in ("template", "templates"):
@@ -58,7 +66,10 @@ def find_template():
                 if os.path.exists(p):
                     return p
             d = os.path.dirname(d)
-    raise FileNotFoundError("template/lab_template.pptx not found; pass its path to open_deck()")
+    p = os.path.join(_HERE, "..", "assets", "lab_template.pptx")
+    if os.path.exists(p):
+        return os.path.normpath(p)
+    raise FileNotFoundError("lab_template.pptx not found; pass its path to open_deck()")
 
 
 def open_deck(template=None):
@@ -135,8 +146,8 @@ def content_slide(prs, eyebrow, title, footer):
     """Standard frame: eyebrow (section tag), conclusion-style title, footer with source, page number."""
     s = prs.slides.add_slide(_blank(prs))
     n = len(prs.slides)
-    text(s, MARGIN, 40, CONTENT_W, 22, eyebrow.upper(), 12, True, ACCENT, spc=200, name="Eyebrow")
-    text(s, MARGIN, 61, CONTENT_W, 54, title, 34, True, INK, anchor="ctr", line=1.0, name="Title")
+    text(s, MARGIN, 40, HEAD_W, 22, eyebrow.upper(), 12, True, ACCENT, spc=200, name="Eyebrow")
+    text(s, MARGIN, 61, HEAD_W, 54, title, 34, True, INK, anchor="ctr", line=1.0, name="Title")
     text(s, MARGIN, 500, 684, 22, footer, 11, False, MUTED, name="Footer")
     text(s, 834, 500, 72, 22, str(n), 11, False, MUTED, align="r", name="Slide number")
     return s
@@ -271,6 +282,38 @@ def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=90, size=26):
     pic.name = "Equation"
     pic._element.nvPicPr.cNvPr.set("descr", f"Công thức: {latex}")
     return pic
+
+
+def video(slide, path, poster, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=12):
+    """Embed an existing result video (mp4) with a poster frame (a PNG, e.g. its first frame, taken
+    from the result folder or extracted with ffmpeg). Plays when presenting; the poster is what a
+    PDF export or print shows. caption: 'Video N. what it shows. Nguồn: path'."""
+    from PIL import Image
+    iw, ih = Image.open(poster).size
+    k = min(w / iw, h / ih)
+    pw, ph = iw * k, ih * k
+    mime = "video/mp4" if path.lower().endswith(".mp4") else "video/unknown"
+    mv = slide.shapes.add_movie(path, Pt(x + (w - pw) / 2), Pt(y), Pt(pw), Pt(ph),
+                                poster_frame_image=poster, mime_type=mime)
+    mv.name = "Video"
+    mv._element.nvPicPr.cNvPr.set("descr", alt)
+    text(slide, x, y + ph + 8, w, 40, caption, size, False, MUTED, name="Caption")
+    return mv
+
+
+def thanks_slide(prs, message="Cảm ơn thầy cô và các bạn đã lắng nghe!", sub="Câu hỏi và thảo luận",
+                 contact=""):
+    """Closing slide (always the last slide): a large centred thank-you line, an accent rule and a
+    small line for questions; contact (e-mail, lab website) only if the user gives it."""
+    s = prs.slides.add_slide(_blank(prs))
+    text(s, MARGIN, 190, CONTENT_W, 60, message, 40, True, INK, align="ctr", anchor="ctr", name="Title")
+    rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(SLIDE_W / 2 - 40), Pt(268), Pt(80), Pt(3))
+    rule.fill.solid(); rule.fill.fore_color.rgb = _rgb(ACCENT); rule.line.fill.background()
+    rule.shadow.inherit = False; rule.name = "Accent rule"
+    text(s, MARGIN, 290, CONTENT_W, 30, sub, 20, False, BODY, align="ctr", name="Subtitle")
+    if contact:
+        text(s, MARGIN, 330, CONTENT_W, 24, contact, 14, False, MUTED, align="ctr", name="Contact")
+    return s
 
 
 def big_number(slide, value, label, x, y, w=250, size=54):

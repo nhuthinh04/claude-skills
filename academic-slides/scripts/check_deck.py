@@ -19,7 +19,7 @@ import sys
 from pptx import Presentation
 from pptx.util import Pt
 
-PALETTE = {"1B1F24", "4A505C", "6B717C", "1F5A96", "EAF1F8", "F3F5F8", "E8EDF2", "D3DAE2", "FFFFFF"}
+PALETTE = {"1B1F24", "4A505C", "6B717C", "1F5A96", "EAF1F8", "D3E2F1", "F3F5F8", "E8EDF2", "D3DAE2", "FFFFFF"}
 MAX_WORDS_SLIDE = 90
 MAX_TITLE_WORDS = 16
 CAPTION_RE = re.compile(r"^(Hình|Figure|Fig\.|Bảng|Table|Phương trình|Equation)\s*\d*", re.I)
@@ -97,6 +97,11 @@ def main(path):
                 err(f"colour {c} outside the palette")
         if "gradFill" in xml:
             err("gradient fill")
+        for z in set(re.findall(r'<a14:m\b.*?</a14:m>', xml, re.S)):     # Office Math runs
+            for sz in re.findall(r'<a:rPr[^>]*\bsz="(\d+)"', z):
+                if int(sz) > 2800:
+                    err(f"equation text {int(sz) / 100:.0f} pt: keep equations at most 28 pt, below the 30 pt title")
+                    break
 
         total, titles, captions, pics = 0, [], [], []
         for sh in s.shapes:

@@ -38,11 +38,12 @@ INK = "1B1F24"        # titles, strong text
 BODY = "4A505C"       # body text
 MUTED = "6B717C"      # footer, captions
 ACCENT = "1F5A96"     # the single accent colour (eyebrow, key numbers, highlights)
-ACCENT_TINT = "EAF1F8"  # key-takeaway box
+ACCENT_TINT = "EAF1F8"  # highlighted table row
+TAKE_FILL = "D3E2F1"    # key-takeaway box: one step darker than ACCENT_TINT, so it never looks like a card
 CARD = "F3F5F8"       # card background
 HEADER_FILL = "E8EDF2"  # table header
 RULE = "D3DAE2"       # table rules
-PALETTE = {INK, BODY, MUTED, ACCENT, ACCENT_TINT, CARD, HEADER_FILL, RULE, "FFFFFF"}
+PALETTE = {INK, BODY, MUTED, ACCENT, ACCENT_TINT, TAKE_FILL, CARD, HEADER_FILL, RULE, "FFFFFF"}
 
 SLIDE_W, SLIDE_H = 960, 540
 MARGIN = 54
@@ -52,6 +53,7 @@ BOTTOM = 490                           # content must end above the footer (y = 
 LOGO_LEFT = 808                        # the two logos occupy x > 820 pt, y < 80 pt (slide master)
 HEAD_W = LOGO_LEFT - MARGIN            # width of eyebrow and title, so they never run under the logos
 TITLE_SIZE = 30                        # content-slide title (pt); one line holds ~42 characters
+EQ_MAX = 28                            # equations stay below the title size (display maths 22-26 pt)
 
 # Standard layouts (pt), so figures have the same weight on every slide and there is room for words:
 #   FIG_WIDE : figure over the full width, caption, then a one-line takeaway(y=TAKE_Y, h=TAKE_H)
@@ -206,7 +208,7 @@ def cards(slide, items, y=TOP, h=184, size_head=18, size_body=16):
 def takeaway(slide, content, y=TAKE_Y, h=TAKE_H, size=18, label=None, x=MARGIN, w=CONTENT_W):
     """Boxed conclusion of the slide (tinted box): the one sentence the audience should remember.
     Default: one line under a FIG_WIDE figure; pass x/w (e.g. TEXT_RIGHT) to box it beside a figure."""
-    _rounded(slide, x, y, w, h, ACCENT_TINT, 0.077 if w > 500 else 0.05, name="Key message")
+    _rounded(slide, x, y, w, h, TAKE_FILL, 0.077 if w > 500 else 0.05, name="Key message")
     pad = 22 if w > 500 else 16
     if label:
         text(slide, x + pad, y + 12, w - 2 * pad, 20, label.upper(), 11, True, ACCENT, spc=150)
@@ -428,7 +430,7 @@ def _math_box(slide, paras, x, y, w, h, size, align, name, fallback_png):
     _mathtext_png(lines, fallback_png, size, w)
     from PIL import Image
     iw, ih = Image.open(fallback_png).size
-    kk = min(w / iw, h / ih)
+    kk = min(72 / 300, w / iw, h / ih)               # true size; shrink only if it does not fit
     pic = slide.shapes.add_picture(fallback_png, Pt(x + (w - iw * kk) / 2 if align == "ctr" else x), Pt(y),
                                    Pt(iw * kk), Pt(ih * kk))
     pic.name = name + " (fallback)"
@@ -439,7 +441,8 @@ def _math_box(slide, paras, x, y, w, h, size, align, name, fallback_png):
 def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=70, size=24):
     """ONE key formula, centred, as an EDITABLE PowerPoint equation (Office Math, made from LaTeX by
     pandoc); `path` is the PNG fallback for viewers without Office Math. Copy the LaTeX from the paper.
-    Define every symbol right below it with math_text()."""
+    Define every symbol right below it with math_text(). size <= EQ_MAX (below the 30 pt title)."""
+    assert size <= EQ_MAX, f"equation size {size} pt: keep it at most {EQ_MAX} pt, below the title"
     return _math_box(slide, [[("M", latex)]], x, y, w, h, size, "ctr", "Equation", path)
 
 

@@ -8,19 +8,29 @@ description: Làm slide học thuật (báo cáo nghiên cứu, seminar, họp n
 Mục tiêu: người nghe nắm được câu chuyện trong khoảng 15 phút, và nhìn là biết slide của nhóm.
 Vì vậy mọi slide dùng chung một phong cách lấy từ template, và mỗi slide chỉ nói một ý.
 
-## Chọn cách làm: PowerPoint hay LaTeX Beamer
+## Chọn cách làm: PowerPoint, PDF từ LaTeX, hay cả hai
 
-| | PowerPoint (`.pptx`) | LaTeX Beamer (`.pdf`) |
+Hỏi người dùng một câu ngắn nếu họ chưa nói: **pptx**, **pdf** (LaTeX Beamer biên dịch ra PDF) hay
+**cả hai**.
+
+| | PowerPoint (`.pptx`) | PDF từ LaTeX Beamer (`.tex` → `.pdf`) |
 |---|---|---|
-| Nên dùng khi | Người khác cần sửa tiếp trong PowerPoint; cần nhúng video/GIF chạy trực tiếp | Nhiều công thức; người dùng quen LaTeX hoặc muốn PDF; slide sẽ in |
+| Nên dùng khi | Người khác cần sửa tiếp trong PowerPoint; cần nhúng video/GIF chạy trực tiếp | Nhiều công thức; chỉ cần trình chiếu hoặc gửi PDF; muốn làm nhanh, tốn ít token |
 | Công cụ | `scripts/slides_lib.py` (python-pptx) | `assets/beamer/beamerthemeAiRA.sty` |
-| Công thức | Ảnh render bằng matplotlib mathtext (`equation()`) | Viết LaTeX trực tiếp, ký hiệu chuẩn nhất |
-| Kiểm tra | `scripts/check_deck.py` | Biên dịch bằng `latexmk -xelatex`, xem lại từng trang PDF |
+| Công thức | Phương trình PowerPoint sửa được (`equation()`, Office Math qua pandoc) | Viết LaTeX trực tiếp, ký hiệu chuẩn nhất |
+| Kiểm tra | `scripts/check_deck.py` + ảnh xem trước | `latexmk -xelatex`, sửa lỗi/`Overfull`, xem PDF thu nhỏ |
 
-Người dùng không nói gì thì hỏi một câu ngắn; nếu deck có nhiều công thức thì gợi ý Beamer.
-Khi cần cả hai bản, dựng pptx trước rồi sinh file `.tex` bằng một script Python đọc **cùng** số liệu
-và dùng **cùng** các file hình (hình vẽ lại ở cỡ slide dùng được cho cả hai), để hai bản không lệch
-nhau. Biên dịch PDF cần TeX (XeLaTeX + latexmk); máy không có thì nói rõ và đưa lệnh biên dịch.
+**Chọn pdf thì viết thẳng file `.tex` và biên dịch ra PDF**, không dựng pptx: một file `.tex` ngắn
+hơn nhiều so với code python-pptx đặt từng ô theo tọa độ, LaTeX tự xếp chữ và công thức, và kiểm
+tra chỉ cần xem một ảnh ghép các trang (`pdftoppm -r 40 -png` rồi ghép thành một ảnh), nên tốn ít
+token hơn. Số liệu vẫn đọc từ file kết quả: chép vào `.tex` kèm chú thích `% nguồn: ...`, hoặc
+sinh `.tex` bằng một script nhỏ khi có nhiều số.
+
+**Cả hai bản**: dựng pptx rồi sinh `.tex` bằng một script đọc **cùng** số liệu và dùng **cùng** các
+file hình (hình vẽ lại ở cỡ slide dùng được cho cả hai), để hai bản không lệch nhau.
+
+Biên dịch cần XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other latexmk`, hoặc
+Overleaf với XeLaTeX). Máy không có TeX thì nói rõ, đưa lệnh cài/biên dịch, không tự tìm cách khác.
 
 ## Template
 
@@ -42,7 +52,7 @@ Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cá
 | Nội dung | 16–20 pt, màu `4A505C`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
 | Footer | 11 pt, màu `6B717C`: nguồn hoặc ghi chú bên trái, số trang bên phải |
 | Card | nền `F3F5F8`, bo góc, không viền, không đổ bóng |
-| Takeaway (ô thông điệp chính) | nền `EAF1F8`, chữ đậm `1B1F24` |
+| Takeaway (ô thông điệp chính) | nền `D3E2F1` (đậm hơn nền card một bậc, để ô kết luận không lẫn với card), chữ đậm `1B1F24` |
 | Bảng | header nền `E8EDF2`, kẻ ngang `D3DAE2`, không kẻ dọc; dòng kết quả của mình nền `EAF1F8`, chữ màu nhấn |
 | Màu nhấn | chỉ một màu `1F5A96`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
 
@@ -59,8 +69,14 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
      `Nguồn: Tác giả et al., năm, Fig. N`.
    - **Hình vẽ bằng script** từ dữ liệu thật hoặc sơ đồ đơn giản: matplotlib cho đồ thị, TikZ hoặc
      matplotlib patches cho sơ đồ khối. Lưu script cạnh file slide để vẽ lại được.
-3. Không tìm được hình phù hợp thì để khung trống ghi `[Hình: nội dung cần có]` và nêu trong báo
-   cáo cuối, không tự tạo hình thay thế.
+3. **Hình minh họa giải thích, vẽ bằng script, được phép và nên dùng** khi một slide khó hiểu nếu
+   chỉ có chữ: sơ đồ quy trình (ví dụ dữ liệu → xử lý → chỉ số), hình tấm/miền tính với điều kiện
+   biên và tải, so sánh hai cách làm, trục thời gian. Vẽ bằng matplotlib (patches, mũi tên) hoặc
+   TikZ, ở đúng cỡ trên slide, chữ ≥ 13 pt, màu theo quy ước của bài; ảnh nhỏ bên trong (ví dụ một
+   thiết kế) lấy từ kết quả thật. Caption ghi rõ `Hình minh họa` và nguồn của dữ liệu dùng trong
+   đó; lưu script cạnh file slide. Không vẽ thứ trông như kết quả mà không có dữ liệu.
+   Không tìm được hình kết quả phù hợp thì để khung trống ghi `[Hình: nội dung cần có]` và nêu
+   trong báo cáo cuối, không tự tạo hình kết quả thay thế.
 4. **Video kết quả**: pptx dùng `video(slide, "x.mp4", poster="frame.png", ...)`; poster là một
    khung hình có sẵn hoặc trích bằng `ffmpeg -i x.mp4 -frames:v 1 frame.png`. GIF thì nhúng bằng
    `figure()`, PowerPoint sẽ phát khi trình chiếu. Beamer không phát video ổn định trên mọi trình
@@ -121,7 +137,10 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    Với báo cáo nhóm, phần mở đầu chỉ 2–3 slide (bối cảnh, mô hình, phương trình) rồi vào kết quả.
    Chỉ đưa những kết quả người dùng nhắc tới.
 8. **Mỗi slide tối đa một công thức chính**, căn giữa (pptx: `equation(..., x=(960 − w)/2, w ≈
-   500–700, h ≈ 60–70)`, cỡ 24 pt), các ký hiệu định nghĩa ngay bên dưới bằng `math_text()`.
+   500–700, h ≈ 60–70)`), các ký hiệu định nghĩa ngay bên dưới bằng `math_text()`.
+   **Cỡ chữ công thức 22–26 pt, không quá 28 pt** (luôn nhỏ hơn tiêu đề 30 pt); `equation()` từ
+   chối cỡ lớn hơn và `check_deck.py` báo lỗi. Ký hiệu định nghĩa 16 pt. Trong Beamer, công thức
+   dùng cỡ chữ thân bài (không bọc `\Large`, `\huge`).
 9. **Không bịa số liệu, tên tác giả hay nguồn.** Thiếu thông tin thì để `[Tên]`, `[Ngày]` và nêu
    trong báo cáo cuối. Số liệu phải đọc từ file kết quả, không lấy từ trí nhớ.
 10. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
@@ -188,8 +207,9 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
      hình thiếu caption/alt text, thiếu footer nguồn, tiêu đề chạy xuống dưới logo) và cân nhắc từng
      `WARN` (slide quá nhiều chữ, tiêu đề dài, ô tràn xuống footer, slide cuối không phải slide cảm
      ơn). Có LibreOffice thì xuất ra ảnh để xem bố cục; không có thì nói rõ là chưa xem trực quan.
-   - Beamer: `latexmk -xelatex <file.tex>`, sửa mọi lỗi và cảnh báo `Overfull`, rồi xem từng trang
-     PDF (ví dụ `pdftoppm -r 60 -png`).
+   - Beamer: `latexmk -xelatex <file.tex>`, sửa mọi lỗi và cảnh báo `Overfull`, rồi xem các trang
+     PDF trên một ảnh ghép (ví dụ `pdftoppm -r 40 -png talk.pdf p` rồi ghép 4×4 bằng PIL), chỉ mở
+     riêng trang nào trông có vấn đề.
 5. **Báo cáo ngắn** cho người dùng: số slide, đường dẫn file, những điểm cần họ quyết định (chỗ còn
    `[...]`, hình chưa có, số liệu hay công thức cần xác nhận, slide bị lược, các mục đã tự lấy thêm).
 

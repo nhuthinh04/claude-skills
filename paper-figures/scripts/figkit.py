@@ -61,6 +61,7 @@ def use_style():
         'legend.fontsize': SIZE['label_in'],
         'legend.frameon': False,
         'axes.linewidth': LW['axes'],
+        'axes.spines.top': False, 'axes.spines.right': False,   # open frame: no box at the top/right
         'xtick.major.width': LW['axes'], 'ytick.major.width': LW['axes'],
         'xtick.major.size': LW['tick_len'], 'ytick.major.size': LW['tick_len'],
         'xtick.major.pad': 1.5, 'ytick.major.pad': 1.5,

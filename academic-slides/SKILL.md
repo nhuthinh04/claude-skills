@@ -10,8 +10,8 @@ Vì vậy mọi slide dùng chung một phong cách lấy từ template, và m�
 
 ## Chọn cách làm: PowerPoint, PDF từ LaTeX, hay cả hai
 
-Hỏi người dùng một câu ngắn nếu họ chưa nói: **pptx**, **pdf** (LaTeX Beamer biên dịch ra PDF) hay
-**cả hai**.
+Định dạng (**pptx**, **pdf** từ LaTeX Beamer, hay **cả hai**) hỏi cùng các thông tin ở bước 1 của
+quy trình.
 
 | | PowerPoint (`.pptx`) | PDF từ LaTeX Beamer (`.tex` → `.pdf`) |
 |---|---|---|
@@ -130,10 +130,11 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    clip-art.
 5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).`,
    kèm alt text. Dòng footer `Nguồn: ...` **ngắn gọn, chỉ ghi tên**, không đường dẫn, không số mục:
-   - Kết quả của chính người báo cáo (thư mục kết quả của dự án): `Nguồn: Nguyễn Văn A`.
-   - Lấy từ bản thảo đang viết: `Nguồn: Manuscript`.
-   - Lấy từ bài đã đăng: tác giả và tạp chí, `Nguồn: Zang et al., Nature`.
-   - Hình minh họa vẽ từ dữ liệu của mình: `Hình minh họa · Nguồn: Nguyễn Văn A`.
+   - Kết quả của chính người báo cáo (thư mục kết quả của dự án): `Nguồn: Nguyen Van A`.
+   - Lấy từ bản thảo đang viết: `Nguồn: Nguyen Van A et al., Manuscript` (tác giả đầu của bản thảo).
+   - Lấy từ bài đã đăng: tác giả đầu và tạp chí, `Nguồn: Zang et al., Nature`.
+   - Hình minh họa vẽ từ dữ liệu của mình: `Hình minh họa · Nguồn: Nguyen Van A`.
+   Tên viết kiểu tiếng Anh, không dấu (`Nguyen Van A`), giống cách ghi trên bài báo.
    Chưa biết tên thì để `[Tên người trình bày]` / `[Tác giả]` và nêu trong báo cáo cuối, không đoán
    tên từ email, tài khoản hay thư mục. Thư mục kết quả, file và script vẽ ghi trong speaker notes
    (`Dữ liệu: ...`) để còn truy lại được. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
@@ -154,8 +155,8 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
     mục lấy thêm có đường dẫn nguồn và được liệt kê riêng trong báo cáo cuối để người dùng duyệt.
 11. **Trang tiêu đề** ghi tên buổi họp và ngày đúng như người dùng viết (ví dụ
     `ORIGAMI TECHNOLOGY MEETING · 26/12/10`), và tên người trình bày kèm đơn vị
-    (`presenter="Nguyễn Văn A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Không biết tên thì hỏi người
-    dùng hoặc để `[Tên người trình bày]`; không đoán tên từ email, tên tài khoản hay tên thư mục.
+    (`presenter="Nguyen Van A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Ba thông tin này hỏi người
+    dùng ở bước 1 của quy trình; không đoán tên từ email, tên tài khoản hay tên thư mục.
 12. **Slide cuối luôn là slide cảm ơn** (`thanks_slide()` / `\thanksframe`): "Cảm ơn thầy cô và các
     bạn đã lắng nghe!" kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
     đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions".
@@ -175,8 +176,18 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
 
 ## Quy trình
 
-1. **Đọc đầu vào**: dàn ý, bài báo, báo cáo, số liệu, hình có sẵn. Với kết quả mô phỏng hoặc thí
-   nghiệm, tự tìm hình, video và bảng trong thư mục kết quả trước khi hỏi.
+1. **Hỏi người dùng trước khi làm slide** (một lần, gộp trong một câu hỏi), trừ những mục họ đã
+   cho trong yêu cầu:
+   - **tiêu đề buổi họp** (ví dụ `ORIGAMI TECHNOLOGY MEETING`, `Họp nhóm AiRA Lab`),
+   - **ngày** trình bày,
+   - **tên người trình bày** (viết không dấu kiểu tiếng Anh, ví dụ `Nguyen Van A`); nếu deck dùng
+     bản thảo thì hỏi luôn tên tác giả đầu của bản thảo,
+   - định dạng: pptx, pdf (LaTeX) hay cả hai.
+   Chưa có các thông tin này thì chưa dựng file: chúng nằm trên trang tiêu đề và trong dòng `Nguồn`
+   của gần như mọi slide. Người dùng muốn để trống thì dùng `[Tên buổi họp]`, `[Ngày]`,
+   `[Tên người trình bày]` và nhắc lại trong báo cáo cuối.
+   Đồng thời **đọc đầu vào**: dàn ý, bài báo, báo cáo, số liệu, hình có sẵn. Với kết quả mô phỏng
+   hoặc thí nghiệm, tự tìm hình, video và bảng trong thư mục kết quả trước khi hỏi.
 2. **Đề xuất dàn ý và chờ người dùng duyệt.** Mỗi dòng gồm số thứ tự, tiêu đề dạng câu kết luận, và
    thứ sẽ đặt trên slide (hình nào, lấy từ đâu; bảng nào; công thức nào). Chưa dựng file trước khi
    duyệt: sửa dàn ý nhanh hơn nhiều so với sửa slide.

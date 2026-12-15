@@ -18,12 +18,15 @@ Vì vậy mọi slide dùng chung một phong cách lấy từ template, và m�
 | Kiểm tra | `scripts/check_deck.py` | Biên dịch bằng `latexmk -xelatex`, xem lại từng trang PDF |
 
 Người dùng không nói gì thì hỏi một câu ngắn; nếu deck có nhiều công thức thì gợi ý Beamer.
+Khi cần cả hai bản, dựng pptx trước rồi sinh file `.tex` bằng một script Python đọc **cùng** số liệu
+và dùng **cùng** các file hình (hình vẽ lại ở cỡ slide dùng được cho cả hai), để hai bản không lệch
+nhau. Biên dịch PDF cần TeX (XeLaTeX + latexmk); máy không có thì nói rõ và đưa lệnh biên dịch.
 
 ## Template
 
 - **PowerPoint**: `assets/lab_template.pptx`. Slide master nền trắng, logo HUST và logo AiRA Lab ở
   góc trên bên phải, không có slide mẫu. Nếu dự án có `template/lab_template.pptx` thì file đó được
-  ưu tiên. Mọi slide dựng trên layout **Blank** bằng text box, đường kẻ mảnh và bảng; không dùng
+  ưu tiên. Mọi slide dựng trên layout **Blank** bằng text box, card bo góc và bảng; không dùng
   placeholder của các layout Office khác, vì chúng mang màu và font khác.
 - **Beamer**: chép cả thư mục `assets/beamer/` (theme + hai logo + `example.tex`) vào thư mục slide
   rồi bắt đầu từ `example.tex`. Theme vẽ lại đúng bố cục của file pptx: khổ 16:9, logo ở cùng vị
@@ -34,36 +37,14 @@ Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cá
 | Thành phần | Quy ước |
 |---|---|
 | Font | Arial (Beamer: Arial nếu máy có, nếu không thì Liberation Sans / TeX Gyre Heros) |
-| Tiêu đề slide | 34 pt đậm, màu `1B2430`, một dòng, không chạy xuống dưới logo; bên dưới là một đường kẻ mảnh `D3DAE2` |
-| Nhãn mục (tùy chọn, phía trên tiêu đề) | 13 pt thường, màu `6B7685`, chữ thường, không đánh số, ví dụ `Kết quả`; phần lớn slide không cần |
-| Nội dung | 16–20 pt, màu `3E4856`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
-| Footer | 11 pt, màu `6B7685`: nguồn hoặc ghi chú bên trái, số trang bên phải |
-| Cột ý (`cards`) | cột chữ thường dưới một đường kẻ màu nhấn, không nền, không bo góc |
-| Takeaway | chữ đậm `1B2430` cạnh một vạch dọc màu nhấn, không nền; tối đa 2–3 lần trong cả bài |
+| Tiêu đề slide | 30 pt đậm, màu `1B1F24`, một dòng (khoảng 42 ký tự), không chạy xuống dưới logo |
+| Eyebrow (nhãn mục phía trên tiêu đề) | 12 pt đậm, in hoa, giãn chữ, màu nhấn `1F5A96`, ví dụ `03 · KẾT QUẢ` |
+| Nội dung | 16–20 pt, màu `4A505C`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
+| Footer | 11 pt, màu `6B717C`: nguồn hoặc ghi chú bên trái, số trang bên phải |
+| Card | nền `F3F5F8`, bo góc, không viền, không đổ bóng |
+| Takeaway (ô thông điệp chính) | nền `EAF1F8`, chữ đậm `1B1F24` |
 | Bảng | header nền `E8EDF2`, kẻ ngang `D3DAE2`, không kẻ dọc; dòng kết quả của mình nền `EAF1F8`, chữ màu nhấn |
-| Màu nhấn | chỉ một màu lạnh: xanh nước biển `1F5A96`; dùng ít: bullet, con số quan trọng, dòng cần làm nổi bật |
-| Màu trong đồ thị | gam lạnh trước (`PLOT_COLORS`: xanh dương, xanh ngọc, tím, xám, đen); đỏ chỉ để chỉ ra lỗi/cảnh báo; không dùng cam |
-
-## Tránh cảm giác "slide do AI làm"
-
-Người nghe nhận ra deck làm theo khuôn khi mọi slide dùng cùng một thủ thuật. Những dấu hiệu cần tránh,
-và cách làm thay:
-
-- **Nhãn mục đánh số trên mọi slide** (`01 · BỐI CẢNH`, in hoa, giãn chữ): bỏ; chỉ ghi tên phần
-  bằng chữ thường khi bài dài và người nghe cần biết đang ở phần nào.
-- **Cùng một bố cục lặp lại** (ba ô bằng nhau, ô "thông điệp chính" tô màu, bullet dạng
-  `Đầu đề: nội dung` trên mọi slide): bố cục đi theo nội dung. Slide kết quả là hình lớn; slide so
-  sánh là bảng; slide phương pháp là sơ đồ hoặc công thức. Takeaway chỉ ở 2–3 slide quan trọng.
-- **Tiêu đề cùng một khuôn `X: Y`**: viết thành câu bình thường, như khi nói ("Tấm dị hướng 4 lớp,
-  DPNN kém FEM 1–22 %").
-- **Văn sáo rỗng**: không dùng "đột phá", "toàn diện", "mạnh mẽ", "vượt trội", "không chỉ … mà còn";
-  nói con số và điều kiện. Không in đậm rải rác, không dùng icon hay emoji trang trí.
-- **Mọi thứ đều tròn trịa**: giữ số liệu đúng độ chính xác của kết quả (+2.45 %, không phải "khoảng
-  2–3 %"), nêu cả case kém, nêu hạn chế.
-- **Nhiều chữ hơn hình**: một slide kết quả nên có hình chiếm phần lớn diện tích, chữ chỉ là caption.
-
-`check_deck.py` cảnh báo khi takeaway, cột ý, tiêu đề `X: Y`, nhãn mục đánh số hoặc bullet
-`Đầu đề:` xuất hiện trên quá nhiều slide.
+| Màu nhấn | chỉ một màu `1F5A96`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
 
 ## Hình ảnh, video và công thức: chỉ dùng nguồn thật
 
@@ -97,13 +78,26 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
      `crop_pdf(pdf, page, box, out)` rồi phóng to; nếu chữ trong panel vẫn nhỏ hơn ~11 pt thì cắt bỏ
      phần chữ đó và viết lại bằng text box.
    - Chỉ đặt nguyên figure khi đó là sơ đồ (tổng quan, kiến trúc) và chữ vẫn đọc được ở cỡ slide.
-   - Màu trên hình dùng màu **gọi được tên**, gam lạnh (`PLOT_COLORS`: xanh dương, xanh ngọc, tím,
-     xám, đen; đỏ chỉ cho cảnh báo), mỗi màu một ý nghĩa, để caption và lời nói nhắc được: "đường
-     xanh dương là DPNN".
+   - **Cỡ hình đồng đều giữa các slide**, không quá to, không quá nhỏ: hình chiếm khoảng một nửa
+     đến hai phần ba vùng nội dung, chừa chỗ cho chữ. Dùng hai bố cục chuẩn của `slides_lib`:
+     `FIG_WIDE` (hình rộng hết khổ, cao ≈ 245 pt, bên dưới là caption rồi một ô kết luận một dòng)
+     và `FIG_LEFT` (hình bên trái rộng 520 pt, bên phải `TEXT_RIGHT` cho 2–3 bullet hoặc ô kết
+     luận). Khi vẽ lại từ dữ liệu, tạo figure đúng cỡ của bố cục (ví dụ `plot_figure(852, 245)`).
+     `check_deck.py` cảnh báo hình chiếm quá nhiều chỗ hoặc to/nhỏ khác hẳn các slide còn lại.
+   - Màu trên hình **giữ đúng màu của figure gốc trong bài** (ví dụ DPNN xanh dương, FEM cam),
+     không đổi theo màu nhấn của slide, để người nghe thấy cùng một màu cho cùng một phương pháp ở
+     slide và trong bài. Dùng màu **gọi được tên** (`PLOT_COLORS`), mỗi màu một ý nghĩa, để caption
+     và lời nói nhắc được: "đường xanh dương là DPNN".
 6. **Công thức phải đúng ký hiệu và có nguồn.** Chép từ bài báo hoặc manuscript, giữ đúng ký hiệu
    của nguồn (chữ nghiêng cho biến, chữ đứng cho chỉ số mô tả như $V_\mathrm{f}$, vector/ma trận
    in đậm như nguồn). Định nghĩa mọi ký hiệu ngay trên slide. Không tự viết công thức "cho hợp lý";
    chỗ nào không chắc thì đánh dấu `[kiểm tra]` và báo người dùng.
+   **Công thức phải sửa được**: trong pptx, `equation(slide, latex, png)` tạo phương trình
+   PowerPoint thật (Office Math, bấm vào là sửa được trong Equation Editor) từ chuỗi LaTeX, và
+   `math_text(slide, lines, png)` viết các dòng định nghĩa ký hiệu có công thức nội dòng `$...$`,
+   cũng sửa được. Hai hàm cần pandoc (`apt install pandoc` hoặc `pip install pypandoc_binary`);
+   file PNG chỉ là ảnh dự phòng cho trình xem không hỗ trợ Office Math (LibreOffice, ảnh preview).
+   Không chèn công thức dưới dạng ảnh. Trong Beamer, viết LaTeX trực tiếp.
 
 ## Quy tắc nội dung (và lý do)
 
@@ -111,19 +105,23 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    chủ đề ("Kết quả"). Người nghe đọc tiêu đề trước; chỉ đọc các tiêu đề cũng phải hiểu được mạch
    của cả bài.
 2. **Mỗi slide một ý.** Có hai ý thì tách thành hai slide.
-3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ.** Slide không phải bài đọc: phần giải thích đưa vào
-   speaker notes (`notes()`); ưu tiên hình, bảng, công thức thay cho chữ.
+3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ.** Slide không phải bài đọc: phần giải thích dài đưa
+   vào speaker notes (`notes()`); ưu tiên hình, bảng, công thức thay cho chữ.
+   Nhưng **slide nào cũng có một ít chữ nói lên điều slide muốn nói**: 1–3 dòng ngắn (bullet bên
+   cạnh hình, hoặc một câu kết luận). Slide chỉ có hình và caption thì người xem lại slide sau buổi
+   họp không biết cần nhìn vào đâu.
 4. **Chữ đen/xám trên nền trắng, một màu nhấn** (màu trong đồ thị dữ liệu theo mục 5 ở trên). Không gradient, không hình trang trí, không
    clip-art.
 5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).
    Nguồn: ...`, kèm alt text. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
    (↑/↓).
 6. **Không dùng hiệu ứng chuyển slide hay animation**, trừ khi người dùng yêu cầu.
-7. **Ưu tiên hình, ít chữ.** Slide kết quả gồm hình hoặc video và một câu caption có con số chính.
+7. **Ưu tiên hình, chữ vừa đủ.** Slide kết quả gồm hình hoặc video, một câu caption có con số
+   chính, và kết luận của slide **đặt trong khung** (`takeaway()`, nền màu nhấn nhạt).
    Với báo cáo nhóm, phần mở đầu chỉ 2–3 slide (bối cảnh, mô hình, phương trình) rồi vào kết quả.
    Chỉ đưa những kết quả người dùng nhắc tới.
-8. **Mỗi slide tối đa một công thức chính**, đặt trong khung hẹp, căn giữa (pptx: w ≈ 500–680 pt,
-   h ≈ 34–40 pt, x = (960 − w)/2), các ký hiệu định nghĩa ngay bên dưới.
+8. **Mỗi slide tối đa một công thức chính**, căn giữa (pptx: `equation(..., x=(960 − w)/2, w ≈
+   500–700, h ≈ 60–70)`, cỡ 24 pt), các ký hiệu định nghĩa ngay bên dưới bằng `math_text()`.
 9. **Không bịa số liệu, tên tác giả hay nguồn.** Thiếu thông tin thì để `[Tên]`, `[Ngày]` và nêu
    trong báo cáo cuối. Số liệu phải đọc từ file kết quả, không lấy từ trí nhớ.
 10. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
@@ -167,7 +165,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    prs = open_deck()            # template của dự án nếu có, không thì assets/lab_template.pptx
    title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...",
                presenter="[Tên người trình bày] · AiRA Lab, Đại học Bách khoa Hà Nội")
-   s = content_slide(prs, "", "Câu kết luận", "Nguồn · ghi chú")   # nhãn mục: "" hoặc "Kết quả"
+   s = content_slide(prs, "03 · KẾT QUẢ", "Câu kết luận", "Nguồn · ghi chú")
    figure(s, "results/fig.png", caption="Hình 1. ... Nguồn: results/fig.png", alt="...")
    # các khối khác: bullets, cards, table, equation, takeaway, big_number, video
    # hình kết quả vẽ lại ở đúng cỡ slide: fig = plot_figure(852, 280); ax = plot_axes(fig, 60, 30, 780, 200)
@@ -180,7 +178,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    `figure(..., x=, w=)` cạnh `bullets(..., w=)`.
 
    **Beamer**: chép `assets/beamer/*` vào thư mục slide và sửa từ `example.tex`. Mỗi frame có dạng
-   `\begin{frame}{Câu kết luận}` (thêm `{Kết quả}` làm nhãn mục khi cần) và `\source{...}` cho
+   `\begin{frame}{Câu kết luận}{03 · Kết quả}` (đối số thứ hai là eyebrow) và `\source{...}` cho
    footer. Các khối có sẵn: `takeaway`, `card`, `\keynumber`, bảng `booktabs` (tô dòng của mình
    bằng `\rowcolor{airaTint}`), `\thanksframe` ở cuối. Hình chèn bằng `\includegraphics` từ file
    có sẵn hoặc file do script vẽ.
@@ -197,12 +195,11 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
 
 ## Lưu ý
 
-- Chữ phải nằm gọn trong ô; text box không tự co. Ô tiêu đề mặc định chỉ đủ **một dòng**: ở 34 pt
-  bề rộng 754 pt chứa khoảng 35–40 ký tự, nên rút gọn câu chứ không giảm cỡ chữ. `check_deck.py` đo
+- Chữ phải nằm gọn trong ô; text box không tự co. Ô tiêu đề mặc định chỉ đủ **một dòng**: ở 30 pt
+  bề rộng 754 pt chứa khoảng 40–45 ký tự, nên rút gọn câu chứ không giảm cỡ chữ. `check_deck.py` đo
   chữ bằng font Arial thật và báo `ERROR` khi tiêu đề không vừa. Chữ thân bài không nhỏ hơn 14 pt
   (caption 12 pt).
 - Arial thiếu một số ký tự toán (gạch ngang trên V̄, chỉ số dưới ₀, chỉ số trên ˢ): trong text box
-  thì viết lại câu bằng chữ, còn ký hiệu thì đưa vào ảnh mathtext (`equation()` hoặc một ảnh định
-  nghĩa ký hiệu render bằng matplotlib với `mathtext.fontset="stix"`).
+  thì viết lại câu bằng chữ, còn ký hiệu thì viết bằng `math_text()` (Office Math, font Cambria Math).
 - Slide kết luận chỉ nhắc lại các kết quả đã trình bày, không thêm khẳng định mới; hạn chế của
   nghiên cứu nói thẳng, đặt cạnh hướng tiếp theo.

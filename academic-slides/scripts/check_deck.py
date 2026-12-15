@@ -6,7 +6,9 @@ Hard rules (ERROR): Blank layout only, Arial only, colours from the palette, no 
 transition, <= 5 bullets of < 12 words, every picture has alt text and a caption, a footer
 with the source on every content slide.  Soft checks (WARN): crowded slides, long titles,
 text boxes running past the footer line, shapes off the slide, eyebrow/title running under the
-logos in the top-right corner, last slide not a thank-you slide.
+logos in the top-right corner, last slide not a thank-you slide, a figure that fills most of the
+slide or is much larger/smaller than the other figures, a figure slide with no words besides the
+caption.
 Text fit: every text box is wrapped with the real Arial metrics (found with fc-match; skipped
 with a note if Arial is missing). A title that needs more lines than its box holds is an ERROR
 (shorten the sentence); any other box whose text runs past its height is a WARN.
@@ -17,7 +19,7 @@ import sys
 from pptx import Presentation
 from pptx.util import Pt
 
-PALETTE = {"1B2430", "3E4856", "6B7685", "1F5A96", "EAF1F8", "F3F5F8", "E8EDF2", "D3DAE2", "FFFFFF"}
+PALETTE = {"1B1F24", "4A505C", "6B717C", "1F5A96", "EAF1F8", "F3F5F8", "E8EDF2", "D3DAE2", "FFFFFF"}
 MAX_WORDS_SLIDE = 90
 MAX_TITLE_WORDS = 16
 CAPTION_RE = re.compile(r"^(Hình|Figure|Fig\.|Bảng|Table|Phương trình|Equation)\s*\d*", re.I)
@@ -77,6 +79,7 @@ def main(path):
     errors, warns = [], []
     W, H = prs.slide_width, prs.slide_height
 
+    fig_h = []
     for n, s in enumerate(prs.slides, 1):
         def err(m): errors.append(f"slide {n}: {m}")
         def warn(m): warns.append(f"slide {n}: {m}")
@@ -87,7 +90,7 @@ def main(path):
         if "<p:timing" in xml or "<p:transition" in xml:
             err("has animation/transition (not allowed unless requested)")
         for f in set(re.findall(r'typeface="([^"]+)"', xml)):
-            if f not in ("Arial", "+mn-lt", "+mj-lt"):
+            if f not in ("Arial", "+mn-lt", "+mj-lt", "Cambria Math"):   # Cambria Math: Office Math
                 err(f"font '{f}' (only Arial)")
         for c in set(re.findall(r'srgbClr val="([0-9A-Fa-f]{6})"', xml)):
             if c.upper() not in PALETTE:
@@ -149,32 +152,28 @@ def main(path):
                 err("no footer/source line")
         if pics and not captions:
             err("picture without a caption ('Hình N. … Nguồn: …')")
+        if not is_title_slide and pics:
+            big = max(pics, key=lambda p: p.width * p.height)
+            frac = big.width.pt * big.height.pt / (852 * 350)
+            if frac > 0.75:
+                warn(f"figure fills {frac:.0%} of the content area: shrink it (FIG_WIDE h≈245) "
+                     "and leave room for a line of message")
+            fig_h.append((n, big.height.pt))
+            said = [sh for sh in s.shapes if sh.has_text_frame and sh.text_frame.text.strip()
+                    and sh.name not in ("Title", "Eyebrow", "Footer", "Slide number", "Caption")
+                    and not CAPTION_RE.match(sh.text_frame.text.strip())]
+            if not said:
+                warn("only a figure and its caption: add 1-2 lines (takeaway or bullets) saying what it shows")
         if total > MAX_WORDS_SLIDE:
             warn(f"{total} words of body text (limit ~{MAX_WORDS_SLIDE}); move detail to speaker notes")
 
-    # deck-level signs of a templated ("made by AI") deck: the same device on every slide
-    content = list(prs.slides)[1:-1]
-    if content:
-        nc = len(content)
-        names = [[sh.name for sh in s.shapes] for s in content]
-        tts = [next((sh.text_frame.text for sh in s.shapes if sh.name == "Title"), "") for s in content]
-        eyes = [next((sh.text_frame.text for sh in s.shapes if sh.name == "Eyebrow"), "") for s in content]
-        n_take = sum("Key message" in x for x in names)
-        if n_take > max(2, nc // 4):
-            warns.append(f"takeaway on {n_take}/{nc} content slides: keep it for 2-3 key slides")
-        n_cards = sum("Card 1 head" in x for x in names)
-        if n_cards > 2:
-            warns.append(f"card columns on {n_cards} slides: vary the layout (figure, table, plain text)")
-        n_colon = sum(":" in t for t in tts)
-        if n_colon > nc // 3:
-            warns.append(f"{n_colon}/{nc} titles use the 'X: Y' pattern: write plain sentences")
-        if sum(bool(re.match(r"\s*\d+\s*[·.\-]", e)) for e in eyes) > 2:
-            warns.append("numbered section tags ('01 · ...') on many slides look templated: drop them")
-        n_head = sum(sum(bool(re.match(r"[^:]{1,25}:", p.text)) for sh in s.shapes if sh.name == "Bullets"
-                         for p in sh.text_frame.paragraphs) >= 3 for s in content)
-        if n_head > 1:
-            warns.append(f"'Head: text' bullets on {n_head} slides: write plain bullets")
-
+    if len(fig_h) >= 3:
+        hs = sorted(h for _, h in fig_h)
+        med = hs[len(hs) // 2]
+        odd = [f"{n} ({h:.0f} pt)" for n, h in fig_h if h > 1.35 * med or h < med / 1.6]
+        if odd:
+            warns.append(f"figure size differs from the rest of the deck (median {med:.0f} pt high) on slides "
+                         + ", ".join(odd))
     if len(prs.slides) > 1:
         last = prs.slides[len(prs.slides) - 1]
         lt = " ".join(sh.text_frame.text for sh in last.shapes if sh.has_text_frame)

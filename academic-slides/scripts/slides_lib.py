@@ -2,14 +2,14 @@
 
 The template is a finished example deck, not an empty Office template: every slide sits on the
 "Blank" layout and is built from plain text boxes and rounded rectangles in one fixed style
-(Arial, one cool accent colour, thin grey rules, no filled boxes).  These helpers copy that style so new decks look
+(Arial, one accent colour, thin grey rules).  These helpers copy that style so new decks look
 like the group's own slides.  All geometry is in points on a 960 x 540 pt slide.
 
     from slides_lib import *
     prs = open_deck()                      # template with its sample slides removed
     title_slide(prs, tag=..., title=..., authors=..., affiliation=..., ref=..., presenter=...)
-    s = content_slide(prs, "", "Một câu kết luận", "Nguồn · ghi chú")   # section tag optional
-    bullets(s, ["...", "..."]);  cards(s, [(head, body), ...]);  takeaway(s, "...")  # sparingly
+    s = content_slide(prs, "02 · BỐI CẢNH", "Một câu kết luận", "Nguồn · ghi chú")
+    bullets(s, ["...", "..."]);  cards(s, [(head, body), ...]);  takeaway(s, "...")
     table(s, rows);  figure(s, "fig.png", caption="Hình 1 ...", alt="mô tả")
     video(s, "result.mp4", poster="frame.png", caption="Video 1 ...", alt="mô tả")
     thanks_slide(prs)                      # closing slide, always last
@@ -34,14 +34,14 @@ from pptx.util import Emu, Pt
 
 # --- design tokens taken from the template -------------------------------------------------
 FONT = "Arial"
-INK = "1B2430"        # titles, strong text (cool near-black)
-BODY = "3E4856"       # body text
-MUTED = "6B7685"      # footer, captions, section tag
-ACCENT = "1F5A96"     # the single accent colour: sea blue (bullets, key numbers, highlighted row)
-ACCENT_TINT = "EAF1F8"  # highlighted table row
-CARD = "F3F5F8"       # light panel (rarely needed)
+INK = "1B1F24"        # titles, strong text
+BODY = "4A505C"       # body text
+MUTED = "6B717C"      # footer, captions
+ACCENT = "1F5A96"     # the single accent colour (eyebrow, key numbers, highlights)
+ACCENT_TINT = "EAF1F8"  # key-takeaway box
+CARD = "F3F5F8"       # card background
 HEADER_FILL = "E8EDF2"  # table header
-RULE = "D3DAE2"       # thin rules (under titles, tables, column tops)
+RULE = "D3DAE2"       # table rules
 PALETTE = {INK, BODY, MUTED, ACCENT, ACCENT_TINT, CARD, HEADER_FILL, RULE, "FFFFFF"}
 
 SLIDE_W, SLIDE_H = 960, 540
@@ -51,6 +51,15 @@ TOP = 140                              # content starts here, below the title bl
 BOTTOM = 490                           # content must end above the footer (y = 500)
 LOGO_LEFT = 808                        # the two logos occupy x > 820 pt, y < 80 pt (slide master)
 HEAD_W = LOGO_LEFT - MARGIN            # width of eyebrow and title, so they never run under the logos
+TITLE_SIZE = 30                        # content-slide title (pt); one line holds ~42 characters
+
+# Standard layouts (pt), so figures have the same weight on every slide and there is room for words:
+#   FIG_WIDE : figure over the full width, caption, then a one-line takeaway(y=TAKE_Y, h=TAKE_H)
+#   FIG_LEFT : figure on the left, TEXT_RIGHT holds 2-3 short bullets or a takeaway beside it
+FIG_WIDE = dict(x=MARGIN, y=TOP, w=CONTENT_W, h=245)
+FIG_LEFT = dict(x=MARGIN, y=TOP, w=520, h=290)
+TEXT_RIGHT = dict(x=MARGIN + 520 + 24, y=TOP, w=CONTENT_W - 520 - 24)
+TAKE_Y, TAKE_H = 426, 58
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -127,40 +136,27 @@ def _rounded(slide, x, y, w, h, fill, adj=0.05, name=None):
     return s
 
 
-def _bar(slide, x, y, w, h, fill, name):
-    """Plain rectangle used as a rule or bar (no outline, no shadow)."""
-    r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(x), Pt(y), Pt(w), Pt(h))
-    r.fill.solid(); r.fill.fore_color.rgb = _rgb(fill); r.line.fill.background()
-    r.shadow.inherit = False; r.name = name
-    return r
-
-
 # --- slide frames --------------------------------------------------------------------------
 
 def title_slide(prs, tag, title, authors, affiliation, ref="", presenter=""):
-    """tag: meeting and date as the user wrote them, e.g. 'Họp nhóm AiRA · 15/12/2026'.
-    title may hold \\n. presenter: 'Tên · đơn vị' (ask the user; '[Tên người trình bày]' if unknown)."""
+    """tag: small caps line in accent colour, e.g. 'BÁO CÁO SEMINAR · 2026'. title may hold \\n."""
     s = prs.slides.add_slide(_blank(prs))
-    text(s, MARGIN, 104, CONTENT_W, 25, tag, 14, False, MUTED, name="Eyebrow")
-    text(s, MARGIN, 140, CONTENT_W, 122, title.split("\n"), 38, True, INK, line=1.0, name="Title")
-    _bar(s, MARGIN, 270, 56, 2.5, ACCENT, "Title rule")
-    text(s, MARGIN, 288, CONTENT_W, 68, [authors, affiliation], 16, False, BODY, name="Authors")
+    text(s, MARGIN, 104, CONTENT_W, 25, tag, 13, True, ACCENT, spc=200, name="Eyebrow")
+    text(s, MARGIN, 140, CONTENT_W, 122, title.split("\n"), 40, True, INK, line=1.0, name="Title")
+    text(s, MARGIN, 284, CONTENT_W, 68, [authors, affiliation], 16, False, BODY, name="Authors")
     if ref:
         text(s, MARGIN, 371, CONTENT_W, 25, ref, 14, False, MUTED, name="Reference")
     if presenter:
-        text(s, MARGIN, 403, CONTENT_W, 25, presenter, 16, True, INK, name="Presenter")
+        text(s, MARGIN, 403, CONTENT_W, 25, presenter, 14, False, MUTED, name="Presenter")
     return s
 
 
 def content_slide(prs, eyebrow, title, footer):
-    """Standard frame: optional section tag (plain small text, no numbering; pass "" for none),
-    conclusion-style title, a thin rule under it, footer with source, page number."""
+    """Standard frame: eyebrow (section tag), conclusion-style title, footer with source, page number."""
     s = prs.slides.add_slide(_blank(prs))
     n = len(prs.slides)
-    if eyebrow:
-        text(s, MARGIN, 38, HEAD_W, 20, eyebrow, 13, False, MUTED, name="Eyebrow")
-    text(s, MARGIN, 61, HEAD_W, 54, title, 34, True, INK, anchor="ctr", line=1.0, name="Title")
-    _bar(s, MARGIN, 119, CONTENT_W, 0.75, RULE, "Title rule")
+    text(s, MARGIN, 40, HEAD_W, 22, eyebrow.upper(), 12, True, ACCENT, spc=200, name="Eyebrow")
+    text(s, MARGIN, 63, HEAD_W, 50, title, TITLE_SIZE, True, INK, anchor="ctr", line=1.0, name="Title")
     text(s, MARGIN, 500, 684, 22, footer, 11, False, MUTED, name="Footer")
     text(s, 834, 500, 72, 22, str(n), 11, False, MUTED, align="r", name="Slide number")
     return s
@@ -170,7 +166,7 @@ def content_slide(prs, eyebrow, title, footer):
 
 def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10):
     """At most 5 items, each under 12 words (enforced by check_deck.py). A leading '**a** rest'
-    sets the first part in bold; use it rarely (a 'Head: text' pattern on every bullet looks templated)."""
+    colours the first part in the accent colour."""
     h = h or BOTTOM - y
     tb = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h))
     tb.name = "Bullets"
@@ -187,7 +183,7 @@ def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10)
         etree.SubElement(pPr, qn("a:buFont")).set("typeface", FONT)
         etree.SubElement(pPr, qn("a:buChar")).set("char", "•")
         m = re.match(r"\*\*(.+?)\*\*\s*(.*)", it)
-        parts = [(m.group(1) + " ", True, INK), (m.group(2), False, BODY)] if m else [(it, False, BODY)]
+        parts = [(m.group(1) + " ", True, ACCENT), (m.group(2), False, BODY)] if m else [(it, False, BODY)]
         for t, b, c in parts:
             r = p.add_run(); r.text = t
             r.font.name, r.font.size, r.font.bold = FONT, Pt(size), b
@@ -195,26 +191,26 @@ def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10)
     return tb
 
 
-def cards(slide, items, y=TOP + 16, h=184, size_head=18, size_body=16):
-    """2-3 text columns side by side: items = [(heading, body), ...]. Plain columns under a thin
-    accent rule (no filled, rounded boxes). Use for genuinely parallel points, not on every slide."""
+def cards(slide, items, y=TOP, h=184, size_head=18, size_body=16):
+    """2-3 side by side cards: items = [(heading, body), ...]."""
     n = len(items)
-    gap = 36
+    gap = 21
     w = (CONTENT_W - gap * (n - 1)) / n
     for i, (head, body) in enumerate(items):
         x = MARGIN + i * (w + gap)
-        _bar(slide, x, y, w, 1.5, ACCENT, f"Card {i+1} rule")
-        text(slide, x, y + 14, w, 43, head, size_head, True, INK, name=f"Card {i+1} head")
-        text(slide, x, y + 60, w, h - 60, body, size_body, False, BODY, line=1.2, name=f"Card {i+1} body")
+        _rounded(slide, x, y, w, h, CARD, 0.047, name=f"Card {i+1}")
+        text(slide, x + 22, y + 18, w - 44, 43, head, size_head, True, INK, name=f"Card {i+1} head")
+        text(slide, x + 22, y + 72, w - 44, h - 84, body, size_body, False, BODY, line=1.2, name=f"Card {i+1} body")
 
 
-def takeaway(slide, content, y=349, h=112, size=20, label=None):
-    """The one sentence to remember: bold text beside a thin accent bar, no filled box.
-    Use on 2-3 slides of a deck at most (results, conclusion), not on every slide."""
-    _bar(slide, MARGIN, y, 3, h, ACCENT, "Key message")
+def takeaway(slide, content, y=TAKE_Y, h=TAKE_H, size=18, label=None, x=MARGIN, w=CONTENT_W):
+    """Boxed conclusion of the slide (tinted box): the one sentence the audience should remember.
+    Default: one line under a FIG_WIDE figure; pass x/w (e.g. TEXT_RIGHT) to box it beside a figure."""
+    _rounded(slide, x, y, w, h, ACCENT_TINT, 0.077 if w > 500 else 0.05, name="Key message")
+    pad = 22 if w > 500 else 16
     if label:
-        text(slide, MARGIN + 20, y, CONTENT_W - 20, 20, label, 12, False, MUTED)
-    text(slide, MARGIN + 20, y + (20 if label else 0), CONTENT_W - 20, h - (20 if label else 0),
+        text(slide, x + pad, y + 12, w - 2 * pad, 20, label.upper(), 11, True, ACCENT, spc=150)
+    text(slide, x + pad, y + (32 if label else 8), w - 2 * pad, h - (40 if label else 16),
          content, size, True, INK, anchor="ctr", line=1.15, name="Key message text")
 
 
@@ -280,10 +276,11 @@ def figure(slide, path, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=
     return pic
 
 
-# Named plot colours: a caption or the speaker can say "đường xanh dương", "ô vuông xám".
-# Cool hues first; red only to flag a problem. One hue per meaning (never two shades of blue).
-PLOT_COLORS = {"xanh dương": "#1F5A96", "xanh ngọc": "#2A9D8F", "tím": "#6A4C93", "xám": "#8A94A3",
-               "đen": "#1B2430", "đỏ": "#C0392B"}
+# Named plot colours: a caption or the speaker can say "đường xanh dương", "ô vuông cam".
+# Plots keep the colours of the paper's own figures (e.g. DPNN blue, FEM orange), whatever the slide
+# accent colour is: the audience should see the same colour for the same method on slide and in paper.
+PLOT_COLORS = {"xanh dương": "#0050B0", "cam": "#D35400", "xanh lá": "#2CA02C", "đỏ": "#D62728",
+               "tím": "#7B3294", "đen": "#1B1F24", "xám": "#A0A4AB"}
 
 
 def plot_figure(w, h):
@@ -326,23 +323,134 @@ def crop_pdf(pdf, page, box, out, dpi=300):
     return out
 
 
-def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=90, size=26):
-    """Render a formula with matplotlib mathtext (no LaTeX install needed) and place it centred.
-    Keep to ONE key formula per slide; define every symbol in the caption or next to it."""
+_NS = dict(a="http://schemas.openxmlformats.org/drawingml/2006/main",
+           p="http://schemas.openxmlformats.org/presentationml/2006/main",
+           m="http://schemas.openxmlformats.org/officeDocument/2006/math",
+           mc="http://schemas.openxmlformats.org/markup-compatibility/2006",
+           a14="http://schemas.microsoft.com/office/drawing/2010/main",
+           w="http://schemas.openxmlformats.org/wordprocessingml/2006/main")
+
+
+def _pandoc():
+    import shutil
+    exe = shutil.which("pandoc")
+    if not exe:
+        try:
+            import pypandoc
+            exe = pypandoc.get_pandoc_path()
+        except Exception:
+            raise RuntimeError("equation(): needs pandoc (apt install pandoc, or pip install pypandoc_binary)")
+    return exe
+
+
+def latex_to_omml(latex, display=True, size=24, color=INK):
+    r"""LaTeX -> Office Math (OMML) element for a PowerPoint text box, via pandoc (LaTeX -> docx math).
+    Runs get Cambria Math, italic unless upright (\mathrm, digits), at `size` pt."""
+    import subprocess, tempfile, zipfile
+    with tempfile.TemporaryDirectory() as d:
+        md, dx = os.path.join(d, "e.md"), os.path.join(d, "e.docx")
+        open(md, "w", encoding="utf-8").write(("$$%s$$" if display else "$%s$") % latex)
+        subprocess.run([_pandoc(), md, "-o", dx], check=True)
+        doc = etree.fromstring(zipfile.ZipFile(dx).read("word/document.xml"))
+    tag = "oMathPara" if display else "oMath"
+    om = doc.find(".//{%s}%s" % (_NS["m"], tag))
+    if om is None:
+        raise ValueError("pandoc could not read the formula: " + latex)
+    for e in list(om.iter()):                      # Word run properties are not valid in PowerPoint
+        if e.tag.startswith("{%s}" % _NS["w"]):
+            e.getparent().remove(e)
+    for r in om.iter("{%s}r" % _NS["m"]):
+        sty = r.find("{%s}rPr/{%s}sty" % (_NS["m"], _NS["m"]))
+        st = sty.get("{%s}val" % _NS["m"]) if sty is not None else "i"
+        t = r.find("{%s}t" % _NS["m"])
+        upright = st in ("p", "b") or (t is not None and re.fullmatch(r"[\d.,+\-−=()\[\] ]*", t.text or ""))
+        rpr = etree.Element("{%s}rPr" % _NS["a"], lang="en-US", sz=str(int(size * 100)),
+                            i="0" if upright else "1", b="1" if st in ("b", "bi") else "0")
+        fill = etree.SubElement(rpr, "{%s}solidFill" % _NS["a"])
+        etree.SubElement(fill, "{%s}srgbClr" % _NS["a"], val=color)
+        etree.SubElement(rpr, "{%s}latin" % _NS["a"], typeface="Cambria Math")
+        etree.SubElement(rpr, "{%s}cs" % _NS["a"], typeface="Cambria Math")
+        r.insert(1 if r.find("{%s}rPr" % _NS["m"]) is not None else 0, rpr)
+    om = etree.fromstring(etree.tostring(om))      # detach from the Word document ...
+    etree.cleanup_namespaces(om)                    # ... and drop its unused namespace declarations
+    return om
+
+
+def _mathtext_png(lines, path, size, width_pt):
+    """Picture of text/maths lines (Arial words, STIX maths): the fallback shown by viewers that
+    cannot render Office Math (LibreOffice, previews)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig = plt.figure(figsize=(8, 1.2))
-    fig.text(0.5, 0.5, f"${latex}$", fontsize=size, ha="center", va="center", color="#" + INK)
-    fig.savefig(path, dpi=300, transparent=True, bbox_inches="tight", pad_inches=0.05)
-    plt.close(fig)
+    fix = lambda t: re.sub(r"\\boldsymbol\{([^}]*)\}", r"\\mathbf{\1}", t).replace(r"\dfrac", r"\frac")
+    with matplotlib.rc_context({"font.family": FONT, "mathtext.fontset": "stix"}):
+        fig = plt.figure(figsize=(width_pt / 72, max(1, len(lines)) * size * 1.9 / 72), dpi=300)
+        for i, t in enumerate(lines):
+            fig.text(0, 1 - (i + 0.5) / len(lines), fix(t), fontsize=size, color="#" + BODY, va="center")
+        fig.savefig(path, dpi=300, transparent=True, bbox_inches="tight", pad_inches=0.02)
+        plt.close(fig)
+
+
+def _alternate(slide, sp, pic):
+    """Wrap an Office Math text box (shown by PowerPoint) and its picture fallback in
+    mc:AlternateContent, the way PowerPoint itself stores equations."""
+    ac = etree.Element("{%s}AlternateContent" % _NS["mc"], nsmap={"mc": _NS["mc"]})
+    ch = etree.SubElement(ac, "{%s}Choice" % _NS["mc"], nsmap={"a14": _NS["a14"]}, Requires="a14")
+    fb = etree.SubElement(ac, "{%s}Fallback" % _NS["mc"])
+    sp._element.addprevious(ac)
+    ch.append(sp._element)
+    fb.append(pic._element)
+    return ac
+
+
+def _math_box(slide, paras, x, y, w, h, size, align, name, fallback_png):
+    """paras: list of paragraphs, each a list of ('t', text) or ('m', latex) pieces (inline maths) or
+    one ('M', latex) piece (display maths). Returns the AlternateContent element."""
+    tb = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h))
+    tb.name = name
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for k, pieces in enumerate(paras):
+        p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+        p.alignment = {"l": PP_ALIGN.LEFT, "ctr": PP_ALIGN.CENTER}[align]
+        p.line_spacing = 1.3
+        for kind, val in pieces:
+            if kind == "t":
+                r = p.add_run(); r.text = val
+                r.font.name, r.font.size = FONT, Pt(size)
+                r.font.color.rgb = _rgb(BODY)
+            else:
+                m = etree.SubElement(p._p, "{%s}m" % _NS["a14"], nsmap={"a14": _NS["a14"]})
+                m.append(latex_to_omml(val, display=(kind == "M"), size=size,
+                                       color=INK if kind == "M" else BODY))
+    lines = ["".join(v if k == "t" else f"${v}$" for k, v in pieces) for pieces in paras]
+    _mathtext_png(lines, fallback_png, size, w)
     from PIL import Image
-    iw, ih = Image.open(path).size
-    k = min(w / iw, h / ih)
-    pic = slide.shapes.add_picture(path, Pt(x + (w - iw * k) / 2), Pt(y), Pt(iw * k), Pt(ih * k))
-    pic.name = "Equation"
-    pic._element.nvPicPr.cNvPr.set("descr", f"Công thức: {latex}")
-    return pic
+    iw, ih = Image.open(fallback_png).size
+    kk = min(w / iw, h / ih)
+    pic = slide.shapes.add_picture(fallback_png, Pt(x + (w - iw * kk) / 2 if align == "ctr" else x), Pt(y),
+                                   Pt(iw * kk), Pt(ih * kk))
+    pic.name = name + " (fallback)"
+    pic._element.nvPicPr.cNvPr.set("descr", " / ".join(lines))
+    return _alternate(slide, tb, pic)
+
+
+def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=70, size=24):
+    """ONE key formula, centred, as an EDITABLE PowerPoint equation (Office Math, made from LaTeX by
+    pandoc); `path` is the PNG fallback for viewers without Office Math. Copy the LaTeX from the paper.
+    Define every symbol right below it with math_text()."""
+    return _math_box(slide, [[("M", latex)]], x, y, w, h, size, "ctr", "Equation", path)
+
+
+def math_text(slide, lines, path, x=MARGIN, y=TOP, w=CONTENT_W, h=160, size=16):
+    r"""Editable lines of text with inline maths, e.g. symbol definitions:
+    lines = [r"$W_{\mathrm{ext}}$: công ngoại lực; $U_{\mathrm{int}}$: năng lượng biến dạng", ...]."""
+    paras = []
+    for ln in lines:
+        parts = re.split(r"(\$[^$]+\$)", ln)
+        paras.append([("m", q[1:-1]) if q.startswith("$") else ("t", q) for q in parts if q])
+    return _math_box(slide, paras, x, y, w, h, size, "l", "Equation", path)
 
 
 def video(slide, path, poster, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=12):
@@ -368,7 +476,9 @@ def thanks_slide(prs, message="Cảm ơn thầy cô và các bạn đã lắng n
     small line for questions; contact (e-mail, lab website) only if the user gives it."""
     s = prs.slides.add_slide(_blank(prs))
     text(s, MARGIN, 190, CONTENT_W, 60, message, 40, True, INK, align="ctr", anchor="ctr", name="Title")
-    _bar(s, SLIDE_W / 2 - 28, 268, 56, 2.5, ACCENT, "Accent rule")
+    rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(SLIDE_W / 2 - 40), Pt(268), Pt(80), Pt(3))
+    rule.fill.solid(); rule.fill.fore_color.rgb = _rgb(ACCENT); rule.line.fill.background()
+    rule.shadow.inherit = False; rule.name = "Accent rule"
     text(s, MARGIN, 290, CONTENT_W, 30, sub, 20, False, BODY, align="ctr", name="Subtitle")
     if contact:
         text(s, MARGIN, 330, CONTENT_W, 24, contact, 14, False, MUTED, align="ctr", name="Contact")

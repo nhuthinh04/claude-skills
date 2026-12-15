@@ -164,13 +164,28 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    dùng cỡ chữ thân bài (không bọc `\Large`, `\huge`).
 9. **Không bịa số liệu, tên tác giả hay nguồn.** Thiếu thông tin thì để `[Tên]`, `[Ngày]` và nêu
    trong báo cáo cuối. Số liệu phải đọc từ file kết quả, không lấy từ trí nhớ.
-10. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
+    **Kết luận không mạnh hơn bằng chứng.** Nếu dự án có bảng kết luận (claim registry, ví dụ
+    `CLAIMS.md`: mỗi kết luận kèm trạng thái, số liệu, file nguồn, giới hạn) thì tiêu đề, takeaway
+    và con số trên slide lấy từ đó, giữ nguyên phạm vi và điều kiện của nó; kết luận ghi "chưa xác
+    lập" hay "bác bỏ" không được trình bày như kết quả. Không có bảng thì tự kiểm: mỗi tiêu đề
+    dạng kết luận phải chỉ ra được file kết quả nào chứng minh nó. Cụ thể:
+    - Phân biệt rõ "đã kiểm chứng" với "dự kiến / đang chạy / chưa kiểm chứng" (ghi thẳng trên
+      slide, ví dụ `(dự kiến)`).
+    - So sánh hai phương pháp chỉ khi cùng thước đo và cùng điều kiện đánh giá; so thời gian thì
+      ghi phần cứng của từng bên.
+    - Một seed, một case hay một lần chạy thì nói là một; có thống kê nhiều lần chạy thì dùng
+      thống kê (trung bình ± độ lệch chuẩn, khoảng min–max).
+10. **Giữ kết quả âm và giới hạn.** Case thất bại, kết quả kém hơn baseline và giới hạn của phương
+    pháp được trình bày như kết quả (ít nhất một slide hoặc một khung ở slide kết luận), không bị
+    lược đi để câu chuyện đẹp hơn. Người nghe tin phần tích cực hơn khi thấy phần tiêu cực được
+    nói thẳng.
+11. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
     mục lấy thêm có đường dẫn nguồn và được liệt kê riêng trong báo cáo cuối để người dùng duyệt.
-11. **Trang tiêu đề** ghi tên buổi họp và ngày đúng như người dùng viết (ví dụ
+12. **Trang tiêu đề** ghi tên buổi họp và ngày đúng như người dùng viết (ví dụ
     `ORIGAMI TECHNOLOGY MEETING · 26/12/10`), và tên người trình bày kèm đơn vị
     (`presenter="Nguyen Van A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Ba thông tin này hỏi người
     dùng ở bước 1 của quy trình; không đoán tên từ email, tên tài khoản hay tên thư mục.
-12. **Slide cuối luôn là slide cảm ơn** (`thanks_slide()` / `\thanksframe`): "Cảm ơn thầy cô và các
+13. **Slide cuối luôn là slide cảm ơn** (`thanks_slide()` / `\thanksframe`): "Cảm ơn thầy cô và các
     bạn đã lắng nghe!" kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
     đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions".
 
@@ -200,7 +215,8 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    của gần như mọi slide. Người dùng muốn để trống thì dùng `[Tên buổi họp]`, `[Ngày]`,
    `[Tên người trình bày]` và nhắc lại trong báo cáo cuối.
    Đồng thời **đọc đầu vào**: dàn ý, bài báo, báo cáo, số liệu, hình có sẵn. Với kết quả mô phỏng
-   hoặc thí nghiệm, tự tìm hình, video và bảng trong thư mục kết quả trước khi hỏi.
+   hoặc thí nghiệm, tự tìm hình, video và bảng trong thư mục kết quả trước khi hỏi. Có bảng kết
+   luận (`CLAIMS.md` hoặc tương tự) thì đọc nó trước tiên (quy tắc 9).
 2. **Đề xuất dàn ý và chờ người dùng duyệt.** Mỗi dòng gồm số thứ tự, tiêu đề dạng câu kết luận, và
    thứ sẽ đặt trên slide (hình nào, lấy từ đâu; bảng nào; công thức nào). Chưa dựng file trước khi
    duyệt: sửa dàn ý nhanh hơn nhiều so với sửa slide.
@@ -242,6 +258,10 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    - Beamer: `latexmk -xelatex <file.tex>`, sửa mọi lỗi và cảnh báo `Overfull`, rồi xem các trang
      PDF trên một ảnh ghép (ví dụ `pdftoppm -r 40 -png talk.pdf p` rồi ghép 4×4 bằng PIL), chỉ mở
      riêng trang nào trông có vấn đề.
+   - Kiểm tra nội dung (cả hai định dạng): đối chiếu từng con số trên slide với file nguồn ghi
+     trong notes; đọc lại các tiêu đề và takeaway, câu nào mạnh hơn bằng chứng (hoặc mạnh hơn
+     dòng tương ứng trong bảng kết luận) thì sửa câu, không sửa số. Kiểm tra bố cục đạt không có
+     nghĩa là nội dung đúng: báo cáo hai việc này riêng.
 5. **Báo cáo ngắn** cho người dùng: số slide, đường dẫn file, những điểm cần họ quyết định (chỗ còn
    `[...]`, hình chưa có, số liệu hay công thức cần xác nhận, slide bị lược, các mục đã tự lấy thêm).
 

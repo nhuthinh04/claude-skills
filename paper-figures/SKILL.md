@@ -19,7 +19,7 @@ Reference figures the user made by hand (look at them before a new layout, if pr
 | Element | Rule |
 |---|---|
 | Figure width | **183 mm exactly** (full page width). Every row of subfigures spans this width. |
-| Figure height | As needed, at most ~3/4 of a page (`figkit.MAX_HEIGHT_MM` = 220 mm). Split the figure if more is needed. |
+| Figure height | As needed, at most ~3/4 of a page (`figkit.MAX_HEIGHT_MM` = 220 mm). Split the figure if more is needed. Journals set their own limits for width and maximum height: once the target journal is known, read its artwork guidelines and pass its limit to the checker (`check_figure.py --max-height <mm>`, `Canvas(max_height_mm=...)`); report every figure over the limit. |
 | Font | Arial, regular (not italic, not bold) for all text except panel letters and math symbols. |
 | Math symbols | Quantity symbols in italic, as in the manuscript: *J*, *V*<sub>f</sub>, *θ*, *E*<sub>1</sub>, *x*. Upright: descriptive subscripts (the f in *V*<sub>f</sub>, "min", "max"), units, numbers, words (Iter, Time) and function names (sin, exp). In matplotlib write them as mathtext: `'$J$ = 0.019 N·m'`, `r'$V_\mathrm{f}$'`, `'$θ$'` (Unicode θ inside `$...$` keeps Arial; `\theta` may switch to another font). |
 | Axis names | 7 pt, always with the unit in parentheses: `Time (s)`, `Compliance (N·m)`. Dimensionless quantities get no unit (`Iteration`, `Volume fraction`). |
@@ -72,8 +72,39 @@ embedded, and writes `fig_preview.png` (200 dpi). It runs automatically from `Ca
    change the page width).
 6. **Look at the preview PNG** (open it) and fix overlaps, clipped text, misaligned boxes, empty
    space, unreadable labels. Re-run until the check prints OK and the preview looks right.
-7. Report to the user: file paths, size of each figure, anything that deviates from the house style
-   or any value choice they should confirm.
+7. **Check the science, not only the layout**: compare one or two numbers printed in the figure
+   (values under images, annotated points, axis ranges) with the result file they came from, and
+   read the caption against the evidence (next section). A figure can pass `check_figure` and still
+   say something wrong.
+8. Report to the user: file paths, size of each figure, anything that deviates from the house style
+   or any value choice they should confirm. Report layout checks and content checks separately.
+
+## Evidence and integrity
+
+A paper figure is evidence, so its message can be no stronger than the data behind it.
+
+- **Data, analysis and drawing stay separate.** Experiments write result files; analysis scripts
+  turn them into metrics files; the figure script only reads saved files and draws. Restyling or
+  resizing a figure must never rerun an experiment or retrain a model. Keep one script per figure
+  (or one script with an option per figure) next to the results, so every figure can be redrawn.
+- **One style source.** All figures of a paper import the same style module (`figkit`); do not
+  copy sizes or colours into each script. A style change is made once and every figure redrawn.
+- **Same numbers everywhere.** Values printed in a figure come from the same metrics file as the
+  paper's tables. If the project keeps a claim registry (a table of claims with status, numbers,
+  sources and limits, e.g. `CLAIMS.md`), the figure's message and caption must match a claim in it
+  and keep its limits; a claim marked not established or refuted is not shown as a result.
+- **Fair comparisons.** Compared methods are evaluated with the same metric under the same
+  conditions, and the caption says which (e.g. "both designs evaluated on the same reference model").
+  Timing plots name the hardware of each method.
+- **Do not hide what went wrong.** Failure cases and cases where the proposed method is worse stay
+  in the figure set when they are part of the results. If a figure shows a selected run (one seed,
+  one case), the caption says how it was selected and where the statistics are.
+- **Image integrity.** Result images (fields, photos, micrographs) may only be cropped or changed
+  as a whole (same colour map and limits for all compared panels). No local retouching, no
+  splicing that is not marked by a gap or line, no AI-generated or AI-edited result images.
+  Illustrations are drawn by script and are recognisably drawings.
+- **Captions** say what is shown, under which conditions (case, parameters, run or seed) and how
+  the plotted numbers were computed; they do not add claims the panels do not show.
 
 ## Schematic figures (overview, architecture)
 

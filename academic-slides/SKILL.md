@@ -63,10 +63,10 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
 1. **Không dùng ảnh do mô hình AI tạo ra** (ảnh minh họa, sơ đồ "cho đẹp", ảnh kết quả giả lập).
 2. Lấy hình theo thứ tự ưu tiên:
    - **Hình và video kết quả có sẵn trong thư mục dự án** (`outputs/`, `results/`, `figures/`,
-     file `.png/.pdf/.gif/.mp4`). Footer ghi tên người báo cáo và thư mục kết quả (quy tắc 5).
+     file `.png/.pdf/.gif/.mp4`). Footer ghi tên người báo cáo; thư mục kết quả ghi trong notes (quy tắc 5).
    - **Hình trong bài báo đang trình bày hoặc bài tham khảo**: cắt trực tiếp từ PDF (ví dụ
      `pdftoppm -r 300 -f N -l N` rồi crop, hoặc PyMuPDF), giữ nguyên nội dung, ghi
-     `Nguồn: Tác giả et al., năm, Fig. N` (xem quy tắc 5).
+     `Nguồn: Tác giả et al., Tạp chí` (xem quy tắc 5).
    - **Hình vẽ bằng script** từ dữ liệu thật hoặc sơ đồ đơn giản: matplotlib cho đồ thị, TikZ hoặc
      matplotlib patches cho sơ đồ khối. Lưu script cạnh file slide để vẽ lại được.
 3. **Hình minh họa giải thích, vẽ bằng script, được phép và nên dùng** khi một slide khó hiểu nếu
@@ -129,16 +129,14 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
 4. **Chữ đen/xám trên nền trắng, một màu nhấn** (màu trong đồ thị dữ liệu theo mục 5 ở trên). Không gradient, không hình trang trí, không
    clip-art.
 5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).`,
-   kèm alt text; nguồn ghi ở dòng footer `Nguồn: ...` và **luôn có tên người**:
-   - Kết quả lấy từ thư mục của dự án (mô phỏng, thí nghiệm, hình vẽ từ dữ liệu của mình): tên
-     **người báo cáo**, rồi thư mục kết quả, ví dụ
-     `Nguồn: Nguyễn Văn A, kết quả mô phỏng · results/run_01, results/baseline`.
-   - Hình, công thức, số liệu lấy từ bài báo (kể cả bản thảo của chính nhóm): **tên tác giả** của bài,
-     ví dụ `Nguồn: Trần B et al., 2024, Fig. 3` hoặc `Nguồn: Lê C và cộng sự, bản thảo, Mục 2.3`.
-   - Hình minh họa: `Hình minh họa · Nguồn: <người báo cáo>, ...` (dữ liệu dùng trong hình).
+   kèm alt text. Dòng footer `Nguồn: ...` **ngắn gọn, chỉ ghi tên**, không đường dẫn, không số mục:
+   - Kết quả của chính người báo cáo (thư mục kết quả của dự án): `Nguồn: Nguyễn Văn A`.
+   - Lấy từ bản thảo đang viết: `Nguồn: Manuscript`.
+   - Lấy từ bài đã đăng: tác giả và tạp chí, `Nguồn: Zang et al., Nature`.
+   - Hình minh họa vẽ từ dữ liệu của mình: `Hình minh họa · Nguồn: Nguyễn Văn A`.
    Chưa biết tên thì để `[Tên người trình bày]` / `[Tác giả]` và nêu trong báo cáo cuối, không đoán
-   tên từ email, tài khoản hay thư mục. Đường dẫn chi tiết (file JSON, script vẽ) đưa vào speaker
-   notes. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
+   tên từ email, tài khoản hay thư mục. Thư mục kết quả, file và script vẽ ghi trong speaker notes
+   (`Dữ liệu: ...`) để còn truy lại được. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
    (↑/↓).
 6. **Không dùng hiệu ứng chuyển slide hay animation**, trừ khi người dùng yêu cầu.
 7. **Ưu tiên hình, chữ vừa đủ.** Slide kết quả gồm hình hoặc video, một câu caption có con số
@@ -194,7 +192,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...",
                presenter="[Tên người trình bày] · AiRA Lab, Đại học Bách khoa Hà Nội")
    s = content_slide(prs, "03 · KẾT QUẢ", "Câu kết luận",
-                     "Nguồn: [Tên người trình bày], kết quả mô phỏng · results/")
+                     "Nguồn: [Tên người trình bày]")
    figure(s, "results/fig.png", caption="Hình 1. ...", alt="...")
    # các khối khác: bullets, cards, table, equation, takeaway, big_number, video
    # hình kết quả vẽ lại ở đúng cỡ slide: fig = plot_figure(852, 280); ax = plot_axes(fig, 60, 30, 780, 200)

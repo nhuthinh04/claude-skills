@@ -155,7 +155,12 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
 
 ## Lưu ý
 
-- Chữ phải nằm gọn trong ô; text box không tự co. Tiêu đề dài hơn 2 dòng ở 34 pt thì rút gọn câu,
-  không giảm cỡ chữ. Chữ thân bài không nhỏ hơn 14 pt (caption 12 pt).
+- Chữ phải nằm gọn trong ô; text box không tự co. Ô tiêu đề mặc định chỉ đủ **một dòng**: ở 34 pt
+  bề rộng 754 pt chứa khoảng 35–40 ký tự, nên rút gọn câu chứ không giảm cỡ chữ. `check_deck.py` đo
+  chữ bằng font Arial thật và báo `ERROR` khi tiêu đề không vừa. Chữ thân bài không nhỏ hơn 14 pt
+  (caption 12 pt).
+- Arial thiếu một số ký tự toán (gạch ngang trên V̄, chỉ số dưới ₀, chỉ số trên ˢ): trong text box
+  thì viết lại câu bằng chữ, còn ký hiệu thì đưa vào ảnh mathtext (`equation()` hoặc một ảnh định
+  nghĩa ký hiệu render bằng matplotlib với `mathtext.fontset="stix"`).
 - Slide kết luận chỉ nhắc lại các kết quả đã trình bày, không thêm khẳng định mới; hạn chế của
   nghiên cứu nói thẳng, đặt cạnh hướng tiếp theo.

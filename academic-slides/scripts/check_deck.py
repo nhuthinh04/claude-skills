@@ -7,6 +7,9 @@ transition, <= 5 bullets of < 12 words, every picture has alt text and a caption
 with the source on every content slide.  Soft checks (WARN): crowded slides, long titles,
 text boxes running past the footer line, shapes off the slide, eyebrow/title running under the
 logos in the top-right corner, last slide not a thank-you slide.
+Text fit: every text box is wrapped with the real Arial metrics (found with fc-match; skipped
+with a note if Arial is missing). A title that needs more lines than its box holds is an ERROR
+(shorten the sentence); any other box whose text runs past its height is a WARN.
 """
 import re
 import sys
@@ -22,6 +25,51 @@ CAPTION_RE = re.compile(r"^(Hình|Figure|Fig\.|Bảng|Table|Phương trình|Equa
 
 def words(t):
     return len(re.findall(r"\S+", t))
+
+
+_FONTS = {}
+
+
+def _font(bold, size):
+    """Arial (bold) at `size` pt via PIL, or None when Arial is not installed."""
+    key = (bold, size)
+    if key not in _FONTS:
+        try:
+            import subprocess
+            from PIL import ImageFont
+            path = subprocess.run(["fc-match", "-f", "%{file}", "Arial:bold" if bold else "Arial"],
+                                  capture_output=True, text=True).stdout.strip()
+            _FONTS[key] = ImageFont.truetype(path, int(size * 10)) if "rial" in path else None
+        except Exception:
+            _FONTS[key] = None
+    return _FONTS[key]
+
+
+def text_height(tf, width_pt):
+    """Height (pt) the text frame needs at its width, wrapping words with Arial metrics; None if
+    Arial is not available. Uses each paragraph's first run for size/bold and its line spacing."""
+    total = 0.0
+    for p in tf.paragraphs:
+        runs = [r for r in p.runs if r.text]
+        if not runs:
+            continue
+        size = runs[0].font.size.pt if runs[0].font.size else 18
+        f = _font(bool(runs[0].font.bold), size)
+        if f is None:
+            return None
+        indent = 18 if p._p.pPr is not None and p._p.pPr.get("marL") else 0
+        lines, cur = 1, ""
+        for w in "".join(r.text for r in runs).split():
+            trial = (cur + " " + w).strip()
+            if f.getlength(trial) / 10 > width_pt - indent and cur:
+                lines += 1
+                cur = w
+            else:
+                cur = trial
+        ls = p.line_spacing if isinstance(p.line_spacing, float) else 1.0
+        after = p.space_after.pt if p.space_after is not None else 0
+        total += lines * size * 1.17 * ls + after
+    return total
 
 
 def main(path):
@@ -62,6 +110,16 @@ def main(path):
             if not sh.has_text_frame:
                 continue
             t = sh.text_frame.text.strip()
+            need = text_height(sh.text_frame, sh.width.pt) if t else 0
+            if need is None:
+                if not any("text fit not checked" in m for m in warns):
+                    warns.append("Arial not found: text fit not checked (install Arial, see paper-figures skill)")
+            elif need > sh.height.pt + 4:
+                msg = f"'{sh.name}' needs ~{need:.0f} pt but its box is {sh.height.pt:.0f} pt high"
+                if sh.name == "Title" and n > 1:
+                    err(msg + " (title does not fit on one line: shorten the sentence)")
+                elif sh.name not in ("Footer", "Slide number"):
+                    warn(msg)
             if sh.name in ("Title",):
                 titles.append(t)
             elif sh.name not in ("Eyebrow", "Footer", "Slide number"):

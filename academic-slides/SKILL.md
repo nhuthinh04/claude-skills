@@ -56,11 +56,13 @@ Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cá
 | Bảng | header nền `E8EDF2`, kẻ ngang `D3DAE2`, không kẻ dọc; dòng kết quả của mình nền `EAF1F8`, chữ màu nhấn |
 | Màu nhấn | chỉ một màu `1F5A96`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
 
-## Hình ảnh, video và công thức: chỉ dùng nguồn thật
+## Hình ảnh, video và công thức: ưu tiên nguồn thật
 
 Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, nên:
 
-1. **Không dùng ảnh do mô hình AI tạo ra** (ảnh minh họa, sơ đồ "cho đẹp", ảnh kết quả giả lập).
+1. **Ảnh do AI tạo chỉ là lựa chọn cuối cùng, dùng ít và chỉ khi thật cần** (xem mục "Ảnh do AI
+   tạo" bên dưới). Mô hình tạo ảnh hay bịa chi tiết (chữ, nhãn, ký hiệu, cấu tạo, hiện tượng vật lý
+   sai), nên ảnh kết quả, đồ thị, số liệu, công thức và sơ đồ có chữ thì **không bao giờ** tạo bằng AI.
 2. Lấy hình theo thứ tự ưu tiên:
    - **Hình và video kết quả có sẵn trong thư mục dự án** (`outputs/`, `results/`, `figures/`,
      file `.png/.pdf/.gif/.mp4`). Footer ghi tên người báo cáo; thư mục kết quả ghi trong notes (quy tắc 5).
@@ -69,6 +71,10 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
      `Nguồn: Tác giả et al., Tạp chí` (xem quy tắc 5).
    - **Hình vẽ bằng script** từ dữ liệu thật hoặc sơ đồ đơn giản: matplotlib cho đồ thị, TikZ hoặc
      matplotlib patches cho sơ đồ khối. Lưu script cạnh file slide để vẽ lại được.
+   - **Hình tìm trên mạng** (trang của tác giả, bài báo, Wikimedia Commons, trang nhà sản xuất...):
+     lấy hình gốc, ghi `Nguồn: Tác giả/đơn vị, nơi đăng` và để link trong speaker notes; ưu tiên hình
+     có giấy phép dùng lại.
+   - **Ảnh do AI tạo**: chỉ khi các nguồn trên không có hình phù hợp (xem bên dưới).
 3. **Hình minh họa giải thích, vẽ bằng script, được phép và nên dùng** khi một slide khó hiểu nếu
    chỉ có chữ: sơ đồ quy trình (ví dụ dữ liệu → xử lý → chỉ số), hình tấm/miền tính với điều kiện
    biên và tải, so sánh hai cách làm, trục thời gian. Vẽ bằng matplotlib (patches, mũi tên) hoặc
@@ -77,6 +83,13 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    đó; lưu script cạnh file slide. Không vẽ thứ trông như kết quả mà không có dữ liệu.
    Không tìm được hình kết quả phù hợp thì để khung trống ghi `[Hình: nội dung cần có]` và nêu
    trong báo cáo cuối, không tự tạo hình kết quả thay thế.
+   **Ảnh do AI tạo.** Chỉ dùng khi đã tìm trong dự án, tài liệu tham khảo và trên mạng mà không có
+   hình phù hợp, và slide thật sự cần một hình để hiểu (ví dụ ảnh bối cảnh ứng dụng: cánh máy bay
+   composite, một con robot, một công trình). Mỗi bài trình bày chỉ vài ảnh như vậy. Khi dùng:
+   - chỉ cho hình bối cảnh/khái niệm; không cho kết quả, dữ liệu, đồ thị, công thức, sơ đồ có chữ;
+   - nhìn kỹ ảnh trước khi dùng: bỏ ảnh có chữ vô nghĩa, nhãn sai, cấu tạo hay hiện tượng sai;
+   - footer ghi `Hình minh họa (AI tạo)`, prompt và công cụ ghi trong speaker notes;
+   - nêu trong báo cáo cuối slide nào dùng ảnh AI để người dùng duyệt hoặc thay bằng ảnh thật.
 4. **Video kết quả**: pptx dùng `video(slide, "x.mp4", poster="frame.png", ...)`; poster là một
    khung hình có sẵn hoặc trích bằng `ffmpeg -i x.mp4 -frames:v 1 frame.png`. GIF thì nhúng bằng
    `figure()`, PowerPoint sẽ phát khi trình chiếu. Beamer không phát video ổn định trên mọi trình

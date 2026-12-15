@@ -17,7 +17,7 @@ import sys
 from pptx import Presentation
 from pptx.util import Pt
 
-PALETTE = {"1B1F24", "4A505C", "6B717C", "B5501E", "FBEDE3", "F3F3F0", "ECECE7", "DCDCD6", "FFFFFF"}
+PALETTE = {"1B2430", "3E4856", "6B7685", "1F5A96", "EAF1F8", "F3F5F8", "E8EDF2", "D3DAE2", "FFFFFF"}
 MAX_WORDS_SLIDE = 90
 MAX_TITLE_WORDS = 16
 CAPTION_RE = re.compile(r"^(Hình|Figure|Fig\.|Bảng|Table|Phương trình|Equation)\s*\d*", re.I)
@@ -151,6 +151,29 @@ def main(path):
             err("picture without a caption ('Hình N. … Nguồn: …')")
         if total > MAX_WORDS_SLIDE:
             warn(f"{total} words of body text (limit ~{MAX_WORDS_SLIDE}); move detail to speaker notes")
+
+    # deck-level signs of a templated ("made by AI") deck: the same device on every slide
+    content = list(prs.slides)[1:-1]
+    if content:
+        nc = len(content)
+        names = [[sh.name for sh in s.shapes] for s in content]
+        tts = [next((sh.text_frame.text for sh in s.shapes if sh.name == "Title"), "") for s in content]
+        eyes = [next((sh.text_frame.text for sh in s.shapes if sh.name == "Eyebrow"), "") for s in content]
+        n_take = sum("Key message" in x for x in names)
+        if n_take > max(2, nc // 4):
+            warns.append(f"takeaway on {n_take}/{nc} content slides: keep it for 2-3 key slides")
+        n_cards = sum("Card 1 head" in x for x in names)
+        if n_cards > 2:
+            warns.append(f"card columns on {n_cards} slides: vary the layout (figure, table, plain text)")
+        n_colon = sum(":" in t for t in tts)
+        if n_colon > nc // 3:
+            warns.append(f"{n_colon}/{nc} titles use the 'X: Y' pattern: write plain sentences")
+        if sum(bool(re.match(r"\s*\d+\s*[·.\-]", e)) for e in eyes) > 2:
+            warns.append("numbered section tags ('01 · ...') on many slides look templated: drop them")
+        n_head = sum(sum(bool(re.match(r"[^:]{1,25}:", p.text)) for sh in s.shapes if sh.name == "Bullets"
+                         for p in sh.text_frame.paragraphs) >= 3 for s in content)
+        if n_head > 1:
+            warns.append(f"'Head: text' bullets on {n_head} slides: write plain bullets")
 
     if len(prs.slides) > 1:
         last = prs.slides[len(prs.slides) - 1]

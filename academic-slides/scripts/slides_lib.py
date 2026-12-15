@@ -2,14 +2,14 @@
 
 The template is a finished example deck, not an empty Office template: every slide sits on the
 "Blank" layout and is built from plain text boxes and rounded rectangles in one fixed style
-(Arial, one accent colour, thin grey rules).  These helpers copy that style so new decks look
+(Arial, one cool accent colour, thin grey rules, no filled boxes).  These helpers copy that style so new decks look
 like the group's own slides.  All geometry is in points on a 960 x 540 pt slide.
 
     from slides_lib import *
     prs = open_deck()                      # template with its sample slides removed
     title_slide(prs, tag=..., title=..., authors=..., affiliation=..., ref=..., presenter=...)
-    s = content_slide(prs, "02 · BỐI CẢNH", "Một câu kết luận", "Nguồn · ghi chú")
-    bullets(s, ["...", "..."]);  cards(s, [(head, body), ...]);  takeaway(s, "...")
+    s = content_slide(prs, "", "Một câu kết luận", "Nguồn · ghi chú")   # section tag optional
+    bullets(s, ["...", "..."]);  cards(s, [(head, body), ...]);  takeaway(s, "...")  # sparingly
     table(s, rows);  figure(s, "fig.png", caption="Hình 1 ...", alt="mô tả")
     video(s, "result.mp4", poster="frame.png", caption="Video 1 ...", alt="mô tả")
     thanks_slide(prs)                      # closing slide, always last
@@ -34,14 +34,14 @@ from pptx.util import Emu, Pt
 
 # --- design tokens taken from the template -------------------------------------------------
 FONT = "Arial"
-INK = "1B1F24"        # titles, strong text
-BODY = "4A505C"       # body text
-MUTED = "6B717C"      # footer, captions
-ACCENT = "B5501E"     # the single accent colour (eyebrow, key numbers, highlights)
-ACCENT_TINT = "FBEDE3"  # key-takeaway box
-CARD = "F3F3F0"       # card background
-HEADER_FILL = "ECECE7"  # table header
-RULE = "DCDCD6"       # table rules
+INK = "1B2430"        # titles, strong text (cool near-black)
+BODY = "3E4856"       # body text
+MUTED = "6B7685"      # footer, captions, section tag
+ACCENT = "1F5A96"     # the single accent colour: sea blue (bullets, key numbers, highlighted row)
+ACCENT_TINT = "EAF1F8"  # highlighted table row
+CARD = "F3F5F8"       # light panel (rarely needed)
+HEADER_FILL = "E8EDF2"  # table header
+RULE = "D3DAE2"       # thin rules (under titles, tables, column tops)
 PALETTE = {INK, BODY, MUTED, ACCENT, ACCENT_TINT, CARD, HEADER_FILL, RULE, "FFFFFF"}
 
 SLIDE_W, SLIDE_H = 960, 540
@@ -127,27 +127,40 @@ def _rounded(slide, x, y, w, h, fill, adj=0.05, name=None):
     return s
 
 
+def _bar(slide, x, y, w, h, fill, name):
+    """Plain rectangle used as a rule or bar (no outline, no shadow)."""
+    r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(x), Pt(y), Pt(w), Pt(h))
+    r.fill.solid(); r.fill.fore_color.rgb = _rgb(fill); r.line.fill.background()
+    r.shadow.inherit = False; r.name = name
+    return r
+
+
 # --- slide frames --------------------------------------------------------------------------
 
 def title_slide(prs, tag, title, authors, affiliation, ref="", presenter=""):
-    """tag: small caps line in accent colour, e.g. 'BÁO CÁO SEMINAR · 2026'. title may hold \\n."""
+    """tag: meeting and date as the user wrote them, e.g. 'Họp nhóm AiRA · 15/12/2026'.
+    title may hold \\n. presenter: 'Tên · đơn vị' (ask the user; '[Tên người trình bày]' if unknown)."""
     s = prs.slides.add_slide(_blank(prs))
-    text(s, MARGIN, 104, CONTENT_W, 25, tag, 13, True, ACCENT, spc=200, name="Eyebrow")
-    text(s, MARGIN, 140, CONTENT_W, 122, title.split("\n"), 40, True, INK, line=1.0, name="Title")
-    text(s, MARGIN, 284, CONTENT_W, 68, [authors, affiliation], 16, False, BODY, name="Authors")
+    text(s, MARGIN, 104, CONTENT_W, 25, tag, 14, False, MUTED, name="Eyebrow")
+    text(s, MARGIN, 140, CONTENT_W, 122, title.split("\n"), 38, True, INK, line=1.0, name="Title")
+    _bar(s, MARGIN, 270, 56, 2.5, ACCENT, "Title rule")
+    text(s, MARGIN, 288, CONTENT_W, 68, [authors, affiliation], 16, False, BODY, name="Authors")
     if ref:
         text(s, MARGIN, 371, CONTENT_W, 25, ref, 14, False, MUTED, name="Reference")
     if presenter:
-        text(s, MARGIN, 403, CONTENT_W, 25, presenter, 14, False, MUTED, name="Presenter")
+        text(s, MARGIN, 403, CONTENT_W, 25, presenter, 16, True, INK, name="Presenter")
     return s
 
 
 def content_slide(prs, eyebrow, title, footer):
-    """Standard frame: eyebrow (section tag), conclusion-style title, footer with source, page number."""
+    """Standard frame: optional section tag (plain small text, no numbering; pass "" for none),
+    conclusion-style title, a thin rule under it, footer with source, page number."""
     s = prs.slides.add_slide(_blank(prs))
     n = len(prs.slides)
-    text(s, MARGIN, 40, HEAD_W, 22, eyebrow.upper(), 12, True, ACCENT, spc=200, name="Eyebrow")
+    if eyebrow:
+        text(s, MARGIN, 38, HEAD_W, 20, eyebrow, 13, False, MUTED, name="Eyebrow")
     text(s, MARGIN, 61, HEAD_W, 54, title, 34, True, INK, anchor="ctr", line=1.0, name="Title")
+    _bar(s, MARGIN, 119, CONTENT_W, 0.75, RULE, "Title rule")
     text(s, MARGIN, 500, 684, 22, footer, 11, False, MUTED, name="Footer")
     text(s, 834, 500, 72, 22, str(n), 11, False, MUTED, align="r", name="Slide number")
     return s
@@ -157,7 +170,7 @@ def content_slide(prs, eyebrow, title, footer):
 
 def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10):
     """At most 5 items, each under 12 words (enforced by check_deck.py). A leading '**a** rest'
-    colours the first part in the accent colour."""
+    sets the first part in bold; use it rarely (a 'Head: text' pattern on every bullet looks templated)."""
     h = h or BOTTOM - y
     tb = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h))
     tb.name = "Bullets"
@@ -174,7 +187,7 @@ def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10)
         etree.SubElement(pPr, qn("a:buFont")).set("typeface", FONT)
         etree.SubElement(pPr, qn("a:buChar")).set("char", "•")
         m = re.match(r"\*\*(.+?)\*\*\s*(.*)", it)
-        parts = [(m.group(1) + " ", True, ACCENT), (m.group(2), False, BODY)] if m else [(it, False, BODY)]
+        parts = [(m.group(1) + " ", True, INK), (m.group(2), False, BODY)] if m else [(it, False, BODY)]
         for t, b, c in parts:
             r = p.add_run(); r.text = t
             r.font.name, r.font.size, r.font.bold = FONT, Pt(size), b
@@ -182,24 +195,26 @@ def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10)
     return tb
 
 
-def cards(slide, items, y=TOP, h=184, size_head=18, size_body=16):
-    """2-3 side by side cards: items = [(heading, body), ...]."""
+def cards(slide, items, y=TOP + 16, h=184, size_head=18, size_body=16):
+    """2-3 text columns side by side: items = [(heading, body), ...]. Plain columns under a thin
+    accent rule (no filled, rounded boxes). Use for genuinely parallel points, not on every slide."""
     n = len(items)
-    gap = 21
+    gap = 36
     w = (CONTENT_W - gap * (n - 1)) / n
     for i, (head, body) in enumerate(items):
         x = MARGIN + i * (w + gap)
-        _rounded(slide, x, y, w, h, CARD, 0.047, name=f"Card {i+1}")
-        text(slide, x + 22, y + 18, w - 44, 43, head, size_head, True, INK, name=f"Card {i+1} head")
-        text(slide, x + 22, y + 72, w - 44, h - 84, body, size_body, False, BODY, line=1.2, name=f"Card {i+1} body")
+        _bar(slide, x, y, w, 1.5, ACCENT, f"Card {i+1} rule")
+        text(slide, x, y + 14, w, 43, head, size_head, True, INK, name=f"Card {i+1} head")
+        text(slide, x, y + 60, w, h - 60, body, size_body, False, BODY, line=1.2, name=f"Card {i+1} body")
 
 
 def takeaway(slide, content, y=349, h=112, size=20, label=None):
-    """Highlighted box for the one sentence the audience should remember."""
-    _rounded(slide, MARGIN, y, CONTENT_W, h, ACCENT_TINT, 0.077, name="Key message")
+    """The one sentence to remember: bold text beside a thin accent bar, no filled box.
+    Use on 2-3 slides of a deck at most (results, conclusion), not on every slide."""
+    _bar(slide, MARGIN, y, 3, h, ACCENT, "Key message")
     if label:
-        text(slide, MARGIN + 29, y + 14, CONTENT_W - 58, 20, label.upper(), 11, True, ACCENT, spc=150)
-    text(slide, MARGIN + 29, y + (34 if label else 12), CONTENT_W - 58, h - (46 if label else 24),
+        text(slide, MARGIN + 20, y, CONTENT_W - 20, 20, label, 12, False, MUTED)
+    text(slide, MARGIN + 20, y + (20 if label else 0), CONTENT_W - 20, h - (20 if label else 0),
          content, size, True, INK, anchor="ctr", line=1.15, name="Key message text")
 
 
@@ -265,9 +280,10 @@ def figure(slide, path, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=
     return pic
 
 
-# Named plot colours: a caption or the speaker can say "đường xanh dương", "ô vuông cam".
-PLOT_COLORS = {"xanh dương": "#0050B0", "cam": "#D35400", "xanh lá": "#2CA02C", "đỏ": "#D62728",
-               "tím": "#7B3294", "đen": "#1B1F24", "xám": "#A0A4AB"}
+# Named plot colours: a caption or the speaker can say "đường xanh dương", "ô vuông xám".
+# Cool hues first; red only to flag a problem. One hue per meaning (never two shades of blue).
+PLOT_COLORS = {"xanh dương": "#1F5A96", "xanh ngọc": "#2A9D8F", "tím": "#6A4C93", "xám": "#8A94A3",
+               "đen": "#1B2430", "đỏ": "#C0392B"}
 
 
 def plot_figure(w, h):
@@ -352,9 +368,7 @@ def thanks_slide(prs, message="Cảm ơn thầy cô và các bạn đã lắng n
     small line for questions; contact (e-mail, lab website) only if the user gives it."""
     s = prs.slides.add_slide(_blank(prs))
     text(s, MARGIN, 190, CONTENT_W, 60, message, 40, True, INK, align="ctr", anchor="ctr", name="Title")
-    rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(SLIDE_W / 2 - 40), Pt(268), Pt(80), Pt(3))
-    rule.fill.solid(); rule.fill.fore_color.rgb = _rgb(ACCENT); rule.line.fill.background()
-    rule.shadow.inherit = False; rule.name = "Accent rule"
+    _bar(s, SLIDE_W / 2 - 28, 268, 56, 2.5, ACCENT, "Accent rule")
     text(s, MARGIN, 290, CONTENT_W, 30, sub, 20, False, BODY, align="ctr", name="Subtitle")
     if contact:
         text(s, MARGIN, 330, CONTENT_W, 24, contact, 14, False, MUTED, align="ctr", name="Contact")

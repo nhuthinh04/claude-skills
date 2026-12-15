@@ -23,7 +23,7 @@ Người dùng không nói gì thì hỏi một câu ngắn; nếu deck có nhi�
 
 - **PowerPoint**: `assets/lab_template.pptx`. Slide master nền trắng, logo HUST và logo AiRA Lab ở
   góc trên bên phải, không có slide mẫu. Nếu dự án có `template/lab_template.pptx` thì file đó được
-  ưu tiên. Mọi slide dựng trên layout **Blank** bằng text box, card bo góc và bảng; không dùng
+  ưu tiên. Mọi slide dựng trên layout **Blank** bằng text box, đường kẻ mảnh và bảng; không dùng
   placeholder của các layout Office khác, vì chúng mang màu và font khác.
 - **Beamer**: chép cả thư mục `assets/beamer/` (theme + hai logo + `example.tex`) vào thư mục slide
   rồi bắt đầu từ `example.tex`. Theme vẽ lại đúng bố cục của file pptx: khổ 16:9, logo ở cùng vị
@@ -34,14 +34,36 @@ Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cá
 | Thành phần | Quy ước |
 |---|---|
 | Font | Arial (Beamer: Arial nếu máy có, nếu không thì Liberation Sans / TeX Gyre Heros) |
-| Tiêu đề slide | 34 pt đậm, màu `1B1F24`, tối đa 1–2 dòng, không chạy xuống dưới logo |
-| Eyebrow (nhãn mục phía trên tiêu đề) | 12 pt đậm, in hoa, giãn chữ, màu nhấn `B5501E`, ví dụ `03 · KẾT QUẢ` |
-| Nội dung | 16–20 pt, màu `4A505C`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
-| Footer | 11 pt, màu `6B717C`: nguồn hoặc ghi chú bên trái, số trang bên phải |
-| Card | nền `F3F3F0`, bo góc, không viền, không đổ bóng |
-| Takeaway (ô thông điệp chính) | nền `FBEDE3`, chữ đậm `1B1F24` |
-| Bảng | header nền `ECECE7`, kẻ ngang `DCDCD6`, không kẻ dọc; dòng kết quả của mình nền `FBEDE3`, chữ màu nhấn |
-| Màu nhấn | chỉ một màu `B5501E`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
+| Tiêu đề slide | 34 pt đậm, màu `1B2430`, một dòng, không chạy xuống dưới logo; bên dưới là một đường kẻ mảnh `D3DAE2` |
+| Nhãn mục (tùy chọn, phía trên tiêu đề) | 13 pt thường, màu `6B7685`, chữ thường, không đánh số, ví dụ `Kết quả`; phần lớn slide không cần |
+| Nội dung | 16–20 pt, màu `3E4856`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
+| Footer | 11 pt, màu `6B7685`: nguồn hoặc ghi chú bên trái, số trang bên phải |
+| Cột ý (`cards`) | cột chữ thường dưới một đường kẻ màu nhấn, không nền, không bo góc |
+| Takeaway | chữ đậm `1B2430` cạnh một vạch dọc màu nhấn, không nền; tối đa 2–3 lần trong cả bài |
+| Bảng | header nền `E8EDF2`, kẻ ngang `D3DAE2`, không kẻ dọc; dòng kết quả của mình nền `EAF1F8`, chữ màu nhấn |
+| Màu nhấn | chỉ một màu lạnh: xanh nước biển `1F5A96`; dùng ít: bullet, con số quan trọng, dòng cần làm nổi bật |
+| Màu trong đồ thị | gam lạnh trước (`PLOT_COLORS`: xanh dương, xanh ngọc, tím, xám, đen); đỏ chỉ để chỉ ra lỗi/cảnh báo; không dùng cam |
+
+## Tránh cảm giác "slide do AI làm"
+
+Người nghe nhận ra deck làm theo khuôn khi mọi slide dùng cùng một thủ thuật. Những dấu hiệu cần tránh,
+và cách làm thay:
+
+- **Nhãn mục đánh số trên mọi slide** (`01 · BỐI CẢNH`, in hoa, giãn chữ): bỏ; chỉ ghi tên phần
+  bằng chữ thường khi bài dài và người nghe cần biết đang ở phần nào.
+- **Cùng một bố cục lặp lại** (ba ô bằng nhau, ô "thông điệp chính" tô màu, bullet dạng
+  `Đầu đề: nội dung` trên mọi slide): bố cục đi theo nội dung. Slide kết quả là hình lớn; slide so
+  sánh là bảng; slide phương pháp là sơ đồ hoặc công thức. Takeaway chỉ ở 2–3 slide quan trọng.
+- **Tiêu đề cùng một khuôn `X: Y`**: viết thành câu bình thường, như khi nói ("Tấm dị hướng 4 lớp,
+  DPNN kém FEM 1–22 %").
+- **Văn sáo rỗng**: không dùng "đột phá", "toàn diện", "mạnh mẽ", "vượt trội", "không chỉ … mà còn";
+  nói con số và điều kiện. Không in đậm rải rác, không dùng icon hay emoji trang trí.
+- **Mọi thứ đều tròn trịa**: giữ số liệu đúng độ chính xác của kết quả (+2.45 %, không phải "khoảng
+  2–3 %"), nêu cả case kém, nêu hạn chế.
+- **Nhiều chữ hơn hình**: một slide kết quả nên có hình chiếm phần lớn diện tích, chữ chỉ là caption.
+
+`check_deck.py` cảnh báo khi takeaway, cột ý, tiêu đề `X: Y`, nhãn mục đánh số hoặc bullet
+`Đầu đề:` xuất hiện trên quá nhiều slide.
 
 ## Hình ảnh, video và công thức: chỉ dùng nguồn thật
 
@@ -75,8 +97,9 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
      `crop_pdf(pdf, page, box, out)` rồi phóng to; nếu chữ trong panel vẫn nhỏ hơn ~11 pt thì cắt bỏ
      phần chữ đó và viết lại bằng text box.
    - Chỉ đặt nguyên figure khi đó là sơ đồ (tổng quan, kiến trúc) và chữ vẫn đọc được ở cỡ slide.
-   - Màu trên hình dùng màu **gọi được tên** (`PLOT_COLORS`: xanh dương, cam, xanh lá, đỏ, tím, đen,
-     xám), mỗi màu một ý nghĩa, để caption và lời nói nhắc được: "đường xanh dương là DPNN".
+   - Màu trên hình dùng màu **gọi được tên**, gam lạnh (`PLOT_COLORS`: xanh dương, xanh ngọc, tím,
+     xám, đen; đỏ chỉ cho cảnh báo), mỗi màu một ý nghĩa, để caption và lời nói nhắc được: "đường
+     xanh dương là DPNN".
 6. **Công thức phải đúng ký hiệu và có nguồn.** Chép từ bài báo hoặc manuscript, giữ đúng ký hiệu
    của nguồn (chữ nghiêng cho biến, chữ đứng cho chỉ số mô tả như $V_\mathrm{f}$, vector/ma trận
    in đậm như nguồn). Định nghĩa mọi ký hiệu ngay trên slide. Không tự viết công thức "cho hợp lý";
@@ -144,7 +167,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    prs = open_deck()            # template của dự án nếu có, không thì assets/lab_template.pptx
    title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...",
                presenter="[Tên người trình bày] · AiRA Lab, Đại học Bách khoa Hà Nội")
-   s = content_slide(prs, "03 · KẾT QUẢ", "Câu kết luận", "Nguồn · ghi chú")
+   s = content_slide(prs, "", "Câu kết luận", "Nguồn · ghi chú")   # nhãn mục: "" hoặc "Kết quả"
    figure(s, "results/fig.png", caption="Hình 1. ... Nguồn: results/fig.png", alt="...")
    # các khối khác: bullets, cards, table, equation, takeaway, big_number, video
    # hình kết quả vẽ lại ở đúng cỡ slide: fig = plot_figure(852, 280); ax = plot_axes(fig, 60, 30, 780, 200)
@@ -157,7 +180,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    `figure(..., x=, w=)` cạnh `bullets(..., w=)`.
 
    **Beamer**: chép `assets/beamer/*` vào thư mục slide và sửa từ `example.tex`. Mỗi frame có dạng
-   `\begin{frame}{Câu kết luận}{03 · Kết quả}` (đối số thứ hai là eyebrow) và `\source{...}` cho
+   `\begin{frame}{Câu kết luận}` (thêm `{Kết quả}` làm nhãn mục khi cần) và `\source{...}` cho
    footer. Các khối có sẵn: `takeaway`, `card`, `\keynumber`, bảng `booktabs` (tô dòng của mình
    bằng `\rowcolor{airaTint}`), `\thanksframe` ở cuối. Hình chèn bằng `\includegraphics` từ file
    có sẵn hoặc file do script vẽ.

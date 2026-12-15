@@ -103,7 +103,29 @@ and its supporting curves together.
 - Lines 0.8-1.0 pt, axes 0.5 pt, light dotted grid only if it helps reading values.
 - Number formats: keep 3-4 significant digits; use the same format for all values in one figure.
 - Scientific notation in text: `1.908×10⁻²` (Unicode superscripts) or mathtext `$1.908\times10^{-2}$`.
-- Colours: keep the same colour for the same method/quantity in every figure of the paper.
+- Colours: see "Colours that can be named" below.
+
+## Colours that can be named
+
+The text of the paper refers to the figure by colour ("the blue curve", "orange squares mark FEM-TO",
+"đường màu xanh lá"), so every colour that carries meaning must be one a reader names the same way
+at first sight. Rules:
+
+- Use `figkit.COLORS` (blue, orange, green, red, purple, brown, gray, black): plain hues that are far
+  apart. Do not use two shades of one hue for two different things (light blue vs dark blue), nor
+  colours sampled from a colormap (viridis, tab20) for categories, because the text cannot say which
+  is which.
+- One colour = one meaning in every figure of the paper (e.g. blue = DPNN-TO, orange = FEM-TO). Write
+  the mapping as a dict in the figure script (`METHOD_COLOR = {'DPNN': 'blue', ...}`) and look colours
+  up by name, so the caption and the plot cannot drift apart.
+- At most ~5 named colours in one panel; more categories → split the panel or use gray for the
+  "other" items (e.g. "gray lines: the other 25 cases").
+- Pair each colour with a marker or line style (circle/square, solid/dashed), so the figure still
+  reads in grayscale and for colour-blind readers, and the caption can say "blue circles".
+- Colormaps for continuous fields (density, stress) are fine; describe them by their ends
+  ("black = solid, white = void").
+- When proposing or finishing a figure, list the colour ↔ meaning pairs in the report so the user can
+  copy them into the caption.
 
 ## Fonts
 

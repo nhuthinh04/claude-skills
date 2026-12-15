@@ -265,6 +265,51 @@ def figure(slide, path, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=
     return pic
 
 
+# Named plot colours: a caption or the speaker can say "đường xanh dương", "ô vuông cam".
+PLOT_COLORS = {"xanh dương": "#0050B0", "cam": "#D35400", "xanh lá": "#2CA02C", "đỏ": "#D62728",
+               "tím": "#7B3294", "đen": "#1B1F24", "xám": "#A0A4AB"}
+
+
+def plot_figure(w, h):
+    """A matplotlib figure exactly w x h pt, so it is placed 1:1 by figure(..., w=w, h=h) and 14 pt text
+    stays 14 pt on the slide. Draw the plot from the data (not a shrunken paper figure); add axes with
+    plot_axes(). Save with fig.savefig(path, dpi=300, facecolor="white") (no bbox_inches="tight")."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({
+        "font.family": FONT, "font.size": 13, "axes.labelsize": 14, "xtick.labelsize": 13,
+        "ytick.labelsize": 13, "legend.fontsize": 13, "text.color": "#" + BODY,
+        "axes.labelcolor": "#" + BODY, "xtick.color": "#" + BODY, "ytick.color": "#" + BODY,
+        "axes.edgecolor": "#9A9FA8", "axes.linewidth": 0.8, "lines.linewidth": 2.0, "lines.markersize": 7,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "y",
+        "grid.color": "#" + RULE, "grid.linewidth": 0.6, "axes.axisbelow": True,
+        "mathtext.fontset": "custom", "mathtext.rm": FONT, "mathtext.it": FONT + ":italic"})
+    return plt.figure(figsize=(w / 72, h / 72), dpi=300)
+
+
+def plot_axes(fig, x, y, w, h):
+    """Axes box in pt measured from the top-left corner of a plot_figure()."""
+    W, H = fig.get_size_inches() * 72
+    return fig.add_axes([x / W, 1 - (y + h) / H, w / W, h / H])
+
+
+def crop_pdf(pdf, page, box, out, dpi=300):
+    """Cut ONE panel out of a figure PDF (paper or reference) when it cannot be redrawn from data.
+    box = (left, top, right, bottom) as fractions of the page. Needs pdftoppm (poppler)."""
+    import subprocess
+    import tempfile
+    from PIL import Image
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(page), "-l", str(page), "-png", pdf,
+                        os.path.join(d, "p")], check=True)
+        im = Image.open(os.path.join(d, sorted(os.listdir(d))[0]))
+        W, H = im.size
+        l, t, r, b = box
+        im.crop((round(l * W), round(t * H), round(r * W), round(b * H))).save(out)
+    return out
+
+
 def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=90, size=26):
     """Render a formula with matplotlib mathtext (no LaTeX install needed) and place it centred.
     Keep to ONE key formula per slide; define every symbol in the caption or next to it."""

@@ -62,7 +62,22 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    khung hình có sẵn hoặc trích bằng `ffmpeg -i x.mp4 -frames:v 1 frame.png`. GIF thì nhúng bằng
    `figure()`, PowerPoint sẽ phát khi trình chiếu. Beamer không phát video ổn định trên mọi trình
    đọc PDF: đặt poster frame và chèn link tới file video bằng `\href`.
-5. **Công thức phải đúng ký hiệu và có nguồn.** Chép từ bài báo hoặc manuscript, giữ đúng ký hiệu
+5. **Hình kết quả phải đọc được từ cuối phòng.** Figure của bài báo được vẽ cho khổ 183 mm với chữ
+   5–7 pt; đặt nguyên figure nhiều panel lên slide thì chữ còn khoảng 4–6 pt và các ảnh nhỏ như tem.
+   Vì vậy:
+   - **Chọn kết quả nổi bật**: 1–4 case nói đúng ý của tiêu đề (ví dụ case tốt nhất, case kém nhất,
+     case minh họa khác biệt rõ nhất). Số liệu của các case còn lại đưa vào caption hoặc notes.
+   - **Ưu tiên vẽ lại từ dữ liệu ở đúng cỡ trên slide**: `fig = plot_figure(w, h)` tạo figure đúng
+     w × h pt, `plot_axes(fig, x, y, w, h)` đặt trục; chữ 13–14 pt, đường 2 pt, marker 7 pt; rồi
+     `figure(slide, png, w=w, h=h)` đặt hình 1:1. Ghi số chính (sai số, ΔJ, ...) ngay dưới mỗi ảnh ở
+     cỡ 12–14 pt thay cho các dòng chữ nhỏ của bài báo. Lưu script vẽ cạnh file slide.
+   - Không vẽ lại được (hình của bài tham khảo, ảnh thí nghiệm) thì **cắt đúng một panel** bằng
+     `crop_pdf(pdf, page, box, out)` rồi phóng to; nếu chữ trong panel vẫn nhỏ hơn ~11 pt thì cắt bỏ
+     phần chữ đó và viết lại bằng text box.
+   - Chỉ đặt nguyên figure khi đó là sơ đồ (tổng quan, kiến trúc) và chữ vẫn đọc được ở cỡ slide.
+   - Màu trên hình dùng màu **gọi được tên** (`PLOT_COLORS`: xanh dương, cam, xanh lá, đỏ, tím, đen,
+     xám), mỗi màu một ý nghĩa, để caption và lời nói nhắc được: "đường xanh dương là DPNN".
+6. **Công thức phải đúng ký hiệu và có nguồn.** Chép từ bài báo hoặc manuscript, giữ đúng ký hiệu
    của nguồn (chữ nghiêng cho biến, chữ đứng cho chỉ số mô tả như $V_\mathrm{f}$, vector/ma trận
    in đậm như nguồn). Định nghĩa mọi ký hiệu ngay trên slide. Không tự viết công thức "cho hợp lý";
    chỗ nào không chắc thì đánh dấu `[kiểm tra]` và báo người dùng.
@@ -75,7 +90,7 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
 2. **Mỗi slide một ý.** Có hai ý thì tách thành hai slide.
 3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ.** Slide không phải bài đọc: phần giải thích đưa vào
    speaker notes (`notes()`); ưu tiên hình, bảng, công thức thay cho chữ.
-4. **Chữ đen/xám trên nền trắng, một màu nhấn.** Không gradient, không hình trang trí, không
+4. **Chữ đen/xám trên nền trắng, một màu nhấn** (màu trong đồ thị dữ liệu theo mục 5 ở trên). Không gradient, không hình trang trí, không
    clip-art.
 5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).
    Nguồn: ...`, kèm alt text. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
@@ -91,8 +106,9 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
 10. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
     mục lấy thêm có đường dẫn nguồn và được liệt kê riêng trong báo cáo cuối để người dùng duyệt.
 11. **Trang tiêu đề** ghi tên buổi họp và ngày đúng như người dùng viết (ví dụ
-    `ORIGAMI TECHNOLOGY MEETING · 26/12/10`); không thêm người trình bày hay đơn vị nếu người dùng
-    không yêu cầu.
+    `ORIGAMI TECHNOLOGY MEETING · 26/12/10`), và tên người trình bày kèm đơn vị
+    (`presenter="Nguyễn Văn A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Không biết tên thì hỏi người
+    dùng hoặc để `[Tên người trình bày]`; không đoán tên từ email, tên tài khoản hay tên thư mục.
 12. **Slide cuối luôn là slide cảm ơn** (`thanks_slide()` / `\thanksframe`): "Cảm ơn thầy cô và các
     bạn đã lắng nghe!" kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
     đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions".
@@ -126,10 +142,13 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    sys.path.insert(0, os.path.expanduser("~/.claude/skills/academic-slides/scripts"))
    from slides_lib import *
    prs = open_deck()            # template của dự án nếu có, không thì assets/lab_template.pptx
-   title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...")
+   title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...",
+               presenter="[Tên người trình bày] · AiRA Lab, Đại học Bách khoa Hà Nội")
    s = content_slide(prs, "03 · KẾT QUẢ", "Câu kết luận", "Nguồn · ghi chú")
    figure(s, "results/fig.png", caption="Hình 1. ... Nguồn: results/fig.png", alt="...")
    # các khối khác: bullets, cards, table, equation, takeaway, big_number, video
+   # hình kết quả vẽ lại ở đúng cỡ slide: fig = plot_figure(852, 280); ax = plot_axes(fig, 60, 30, 780, 200)
+   # (màu lấy từ PLOT_COLORS); hoặc crop_pdf(...) để cắt một panel
    notes(s, "Lời nói khi trình bày ...")
    thanks_slide(prs)
    save(prs, "slides/2026-01-31_ten-bao-cao.pptx")

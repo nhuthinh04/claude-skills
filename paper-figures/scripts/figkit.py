@@ -42,6 +42,11 @@ SIZE = dict(
 
 LW = dict(axes=0.5, line=0.9, grid=0.3, tick_len=2.0)
 
+# Colours a reader names the same way at first sight, so the text can refer to them ("the blue curve").
+# Look them up by name: COLORS['blue']. One colour = one meaning across all figures of a paper.
+COLORS = dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', purple='#7b3294',
+              brown='#8c564b', gray='#8c8c8c', black='#1a1a1a')
+
 
 def use_style():
     """Global matplotlib settings for the house style. Call once before drawing."""

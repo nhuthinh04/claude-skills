@@ -48,6 +48,12 @@ COLORS = dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', 
               brown='#8c564b', gray='#8c8c8c', black='#1a1a1a')
 
 
+# Subfigure titles sit lower than the panel letters, by the same amount in every figure:
+TITLE_DROP = 2.4                                  # top of a title below the top of its panel letter (mm)
+TITLE_LINE = SIZE['title'] * 0.3528 * 1.25        # height of one 7 pt title line (mm)
+TITLE_BELOW = TITLE_DROP + TITLE_LINE + 0.5       # content under a titled letter row starts this far down
+
+
 def use_style():
     """Global matplotlib settings for the house style. Call once before drawing."""
     plt.rcParams.update({
@@ -121,11 +127,19 @@ class Canvas:
         self.bottom = max(self.bottom, y + (kw['fontsize'] * 0.3528 * 1.25 if va == 'top' else 0))
         return t
 
-    def panel_title(self, x, y_letter, s, ha='left', gap=4.2):
-        """Title of a whole panel (7 pt) on its own line below the row of panel letters (y_letter = top of the
-        letters). Returns the y just below the title."""
+    def subfig_title(self, x, y_letter, s, ha='left'):
+        """Title of a subfigure or column (7 pt), set LOWER than the panel letters: its top is TITLE_DROP mm
+        below the top of the letters (y_letter), the same in every figure. Returns the y where the content
+        under the title starts (y_letter + TITLE_BELOW)."""
+        self.text(x, y_letter + TITLE_DROP, s, size=SIZE['title'], ha=ha)
+        return y_letter + TITLE_BELOW
+
+    def panel_title(self, x, y_letter, s, ha='left', gap=None):
+        """Same as subfig_title (kept for older scripts); gap overrides TITLE_DROP, e.g. for a figure
+        without panel letters. Returns the y just below the title."""
+        gap = TITLE_DROP if gap is None else gap
         self.text(x, y_letter + gap, s, size=SIZE['title'], ha=ha)
-        return y_letter + gap + SIZE['title'] * 0.3528 * 1.25
+        return y_letter + gap + TITLE_LINE
 
     def panel_label(self, letter, x, y):
         """Bold 8 pt panel letter whose top-left corner is at (x, y) mm."""

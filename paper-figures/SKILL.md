@@ -28,7 +28,7 @@ Reference figures the user made by hand (look at them before a new layout, if pr
 | Shared labels outside the subfigures (e.g. one legend row for the whole figure) | 7 pt, inside one light-gray rounded frame (`legend_row` draws it), so the labels do not float on the page |
 | Text lines under image panels (result values such as *J*, Iter, Time) | 7 pt |
 | Panel letters | a, b, c ... lower case, **Arial bold 8 pt**, top-left corner of each subfigure. |
-| Subfigure titles | None by default. Add a short one (7 pt) only when it makes the panel easier to read, e.g. method names over compared columns. A title for a whole panel ("Laminated plate") goes on its own line BELOW the row of panel letters, never on the same line as a, b, c: the bold letter stands alone in the corner and the title starts about 4 mm lower. Column titles over image pairs (e.g. Proposed / Baseline) may share the letter's line because they sit to its right over the images. |
+| Subfigure titles | None by default. Add a short one (7 pt) only when it makes the panel easier to read, e.g. method names over compared columns or the case of a plot ("Isotropic, SSSS"). **Every subfigure or column title sits LOWER than the panel letters, never on their line**: the bold letter stands alone in the corner and the title's top is `TITLE_DROP` = 2.4 mm below the top of the letter, the same in every figure of the paper. Use `cv.subfig_title(x, y_letter, s)`; it returns the y where the plot or image under it starts (`y_letter + TITLE_BELOW`). A header row of column titles over a grid gets the first row's letter at the header's level, so the titles still sit lower than it. Row titles written vertically on the left are not affected. |
 | Schematic figures (overview, workflow, model architecture) | All text inside boxes, next to arrows and on drawings is 7 pt (not 5 pt) - these figures are read for their text; panel titles 7 pt, panel letters bold 8 pt. Make boxes big enough for 7 pt rather than shrinking the font. |
 | Output | PDF (vector, fonts embedded as TrueType, images inside rasterized at 600 dpi). |
 | Plot frame | Result plots (curves, bars, scatter) show only the left and bottom axes: **no top and right spines**, so the frame does not box in the data (`use_style()` sets this). Keep a right spine only where it carries a second y-axis (`twinx`), and then drop the left one on that twin. Image panels (density fields) have no axes at all. |
@@ -46,7 +46,7 @@ rebuilt by hand.
   from the top-left corner; `cv.text(...)`, `cv.panel_label('a', x, y)`; `cv.save('fig.pdf')` sets
   the height from the content, saves at the exact page size and runs the checker.
 - `columns(n, gap, left, right, weights)` - x positions and widths of n columns that add up to 183 mm.
-- `cv.panel_title(x, y_letter, s)` - a 7 pt panel title on its own line below the panel letters.
+- `cv.subfig_title(x, y_letter, s, ha)` - a 7 pt subfigure/column title set `TITLE_DROP` mm lower than the panel letters; returns where the content below starts. (`panel_title` is the same, kept for older scripts.)
 - `legend_column(cv, x, y, items)` - the same framed legend as one column, to fill an empty corner (e.g. below a single image) instead of adding a row under the figure.
 - `legend_row(cv, y, items)` - one centred legend line (7 pt) shared by the whole figure, placed outside the panels.
 - `SIZE`, `LW` - the house sizes, use them instead of literal numbers.

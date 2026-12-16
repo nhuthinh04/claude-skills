@@ -24,7 +24,7 @@ Reference figures the user made by hand (look at them before a new layout, if pr
 | Math symbols | Quantity symbols in italic, as in the manuscript: *J*, *V*<sub>f</sub>, *θ*, *E*<sub>1</sub>, *x*. Upright: descriptive subscripts (the f in *V*<sub>f</sub>, "min", "max"), units, numbers, words (Iter, Time) and function names (sin, exp). In matplotlib write them as mathtext: `'$J$ = 0.019 N·m'`, `r'$V_\mathrm{f}$'`, `'$θ$'` (Unicode θ inside `$...$` keeps Arial; `\theta` may switch to another font). |
 | Axis names | 7 pt, always with the unit in parentheses: `Time (s)`, `Compliance (N·m)`. Dimensionless quantities get no unit (`Iteration`, `Volume fraction`). |
 | Tick numbers | 6 pt |
-| Labels inside a subfigure (legend or annotation inside a plot) | 5 pt |
+| Labels inside a subfigure (legend or annotation inside a plot) | 5 pt, in the same light-gray rounded frame as the shared labels outside (`use_style()` frames every `ax.legend`; for a text label use `ax.text(..., bbox=figkit.LABEL_BOX)`), so they stand apart from the data. Place the frame where it covers no data. |
 | Shared labels outside the subfigures (e.g. one legend row for the whole figure) | 7 pt, inside one light-gray rounded frame (`legend_row` draws it), so the labels do not float on the page |
 | Text lines under image panels (result values such as *J*, Iter, Time) | 7 pt |
 | Panel letters | a, b, c ... lower case, **Arial bold 8 pt**, top-left corner of each subfigure. |
@@ -49,6 +49,7 @@ rebuilt by hand.
 - `cv.subfig_title(x, y_letter, s, ha)` - a 7 pt subfigure/column title set `TITLE_DROP` mm lower than the panel letters; returns where the content below starts. (`panel_title` is the same, kept for older scripts.)
 - `legend_column(cv, x, y, items)` - the same framed legend as one column, to fill an empty corner (e.g. below a single image) instead of adding a row under the figure.
 - `legend_row(cv, y, items)` - one centred legend line (7 pt) shared by the whole figure, placed outside the panels.
+- `LABEL_BOX`, `FRAME` - the frame style of all label blocks; pass `bbox=LABEL_BOX` to a text label inside a plot.
 - `SIZE`, `LW` - the house sizes, use them instead of literal numbers.
 
 `scripts/check_figure.py fig.pdf ...` - checks width = 183 mm, height limit, every font Arial and

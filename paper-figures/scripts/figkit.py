@@ -48,6 +48,14 @@ COLORS = dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', 
               brown='#8c564b', gray='#8c8c8c', black='#1a1a1a')
 
 
+# Frame of every label block: the shared legends outside the panels (legend_row / legend_column) and,
+# with the same look, legends and free-standing text labels inside a subfigure.
+FRAME = dict(edgecolor='#bdbdbd', facecolor='white', linewidth=0.8, pad_x=3.0, pad_y=1.6, radius=0.8)
+# for a text label inside a plot: ax.text(x, y, s, bbox=LABEL_BOX)
+LABEL_BOX = dict(boxstyle='round,pad=0.35,rounding_size=0.3', ec=FRAME['edgecolor'], fc=FRAME['facecolor'],
+                 lw=FRAME['linewidth'])
+
+
 # Subfigure titles sit lower than the panel letters, by the same amount in every figure:
 TITLE_DROP = 2.4                                  # top of a title below the top of its panel letter (mm)
 TITLE_LINE = SIZE['title'] * 0.3528 * 1.25        # height of one 7 pt title line (mm)
@@ -65,7 +73,10 @@ def use_style():
         'xtick.labelsize': SIZE['tick'],
         'ytick.labelsize': SIZE['tick'],
         'legend.fontsize': SIZE['label_in'],
-        'legend.frameon': False,
+        # legends inside a plot get the same light-gray rounded frame as the shared labels outside (FRAME)
+        'legend.frameon': True, 'legend.fancybox': True, 'legend.framealpha': 1.0,
+        'legend.edgecolor': FRAME['edgecolor'], 'legend.facecolor': FRAME['facecolor'],
+        'legend.linewidth': FRAME['linewidth'], 'legend.borderpad': 0.4,
         'axes.linewidth': LW['axes'],
         'axes.spines.top': False, 'axes.spines.right': False,   # open frame: no box at the top/right
         'xtick.major.width': LW['axes'], 'ytick.major.width': LW['axes'],
@@ -208,7 +219,6 @@ class Canvas:
         return path
 
 
-FRAME = dict(edgecolor='#bdbdbd', facecolor='white', linewidth=0.8, pad_x=3.0, pad_y=1.6, radius=0.8)
 
 
 def legend_row(cv, y, items, x_center=None, size=None, gap=7.0, sample_w=7.0, frame=True):

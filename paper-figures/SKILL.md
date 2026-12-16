@@ -1,6 +1,7 @@
 ---
 name: paper-figures
 description: Build, redraw or propose multi-panel figures for the user's journal papers in their house style - 183 mm wide PDF, Arial with fixed font sizes, bold panel letters a, b, c, aligned subfigures, units on every axis. Use this whenever the user asks to make, assemble ("ghép"), redraw, resize or fix a paper figure, to combine subfigures/results into a figure, to export figures for a manuscript, or to suggest which figures a paper should have - even if they only say "vẽ hình cho bài báo", "ghép kết quả thành figure" or name a figure number.
+disable-model-invocation: true
 ---
 
 # Paper figures in the user's house style

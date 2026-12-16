@@ -1,6 +1,7 @@
 ---
 name: research-review
 description: "Review a concrete change (working-tree diff, branch, commit range, pull request) for research code on three axes: engineering, the requested specification, and scientific semantics (boundary conditions, units, metric definitions, success criteria, data inclusion, training vs inference, evidence comparability). Use when the user asks to review, check or audit a change, or wants to know whether an edit silently changed what a method, experiment or result means."
+disable-model-invocation: true
 ---
 
 # Research Review

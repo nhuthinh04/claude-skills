@@ -1,6 +1,7 @@
 ---
 name: academic-slides
 description: Làm slide học thuật (báo cáo nghiên cứu, seminar, họp nhóm, bảo vệ luận văn, báo cáo hội nghị) theo template của AiRA Lab — nền trắng, logo HUST và AiRA Lab ở góc trên bên phải, một màu nhấn, kết thúc bằng slide cảm ơn. Xuất ra PowerPoint (.pptx, dùng python-pptx) hoặc PDF bằng LaTeX Beamer. Dùng skill này mỗi khi người dùng nhờ làm slide, deck, bài trình bày, presentation, "slide báo cáo", hoặc muốn chuyển bài báo / báo cáo / kết quả mô phỏng thành slide, kể cả khi họ không nhắc tới PowerPoint, LaTeX hay template.
+disable-model-invocation: true
 ---
 
 # Slide học thuật theo template của AiRA Lab

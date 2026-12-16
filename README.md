@@ -36,6 +36,14 @@ mkdir -p ~/.gemini/config/skills && for s in $SKILLS; do ln -s ~/claude-skills/$
 
 Use `cp -r` instead of `ln -s` if the tool does not follow symlinks. Paths differ between tool versions; check the tool's skills documentation ([Codex](https://developers.openai.com/codex/skills), [Antigravity](https://antigravity.google/docs/skills)) if a skill is not found.
 
-How a skill starts: the agent reads each skill's `description` and loads the skill itself when the task matches (so the descriptions say when to use it); you can also start one by name (Claude Code: `/paper-figures <request>`; Codex: `$paper-figures`).
+How a skill starts: by default the agent reads each skill's `description` and loads the skill itself when the task matches. The four skills `paper-figures`, `academic-slides`, `research-review` and `design-audit` are **user-invoked only**: Claude Code via `disable-model-invocation: true` in the frontmatter, Codex via `agents/openai.yaml` (`policy.allow_implicit_invocation: false`). Start them by name (Claude Code: `/research-review <target>`; Codex: `$research-review <target>`). `research-debugging` stays automatic. Antigravity has no such switch that I could confirm, so there the skills may still trigger from their description. The Claude Code flag is not part of the shared `SKILL.md` standard; a tool with strict frontmatter validation may reject it (delete that line then).
+
+## Using `research-review` and `design-audit`
+
+Both read the project's instruction files first, so they work best in a repo that records its intent (method notes, claim registry, technical decisions). Neither commits or edits code; they return a short list of things for you to inspect.
+
+- `/research-review` checks a **change** (what moved). Name the boundary and, if you can, the intent: `/research-review working tree vs HEAD, I only meant to change the stopping rule`, or `/research-review branch fix-bc vs main`. Run it after a meaningful edit and before trusting new results; skip it for trivial refactors. Look first at the "scientific semantics" axis and the semantic-regression table: any row marked changed or unclear means earlier results may no longer be comparable.
+- `/design-audit` checks a **capability** (what exists). Name one capability, not the whole repo: `/design-audit the loss and stopping rules of the training loop`. Run it before writing a paper section about it, when a result looks too good, or when picking up code you did not write. Look first at the leakage findings and the intended-vs-actual table; every "consequential mismatch" needs a decision: accept, clarify, change, or reproduce evidence.
+- Typical order: `design-audit` once per component (understand it), then `research-review` on each later change (keep it consistent). Give them a narrow target and say what you intend; a vague target gives a vague audit.
 
 `paper-figures` needs matplotlib and the Arial font (see the Fonts section of its `SKILL.md`).

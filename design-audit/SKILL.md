@@ -1,6 +1,6 @@
 ---
 name: design-audit
-description: Audit an existing research capability (a model, solver, controller, planner, data pipeline, training/inference stack) to expose what it actually does: trace the runtime path, label every consequential choice as specified / inherited / AI-selected / assumed, look for hidden information leakage, and tabulate intended vs actual behaviour. Use when the user wants to understand or verify existing code without rereading it, or asks 'what does this really do / is this consistent with the paper'.
+description: "Audit an existing research capability (a model, solver, controller, planner, data pipeline, training/inference stack) to expose what it actually does: trace the runtime path, label every consequential choice as specified / inherited / AI-selected / assumed, look for hidden information leakage, and tabulate intended vs actual behaviour. Use when the user wants to understand or verify existing code without rereading it, or asks 'what does this really do / is this consistent with the paper'."
 ---
 
 # Design Audit

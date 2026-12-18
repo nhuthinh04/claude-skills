@@ -1,5 +1,6 @@
 ---
 name: research-debugging
+disable-model-invocation: true
 description: "Disciplined debugging for research code (simulation, numerical solvers, learning, control, hardware-facing workflows). Use whenever a concrete bug, failure, regression, instability, wrong or surprising number, or performance problem must be diagnosed: build a tight reproduction, minimize it, rank falsifiable hypotheses, instrument one question at a time, fix at the right seam without relaxing the success criterion, then re-verify. Use it even when the user only says 'why is this wrong / why does this diverge / it stopped working'."
 ---
 

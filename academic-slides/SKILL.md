@@ -1,382 +1,399 @@
 ---
 name: academic-slides
-description: Làm slide học thuật (báo cáo nghiên cứu, seminar, họp nhóm, bảo vệ luận văn, báo cáo hội nghị) theo template của AiRA Lab — nền trắng, logo HUST và AiRA Lab ở góc trên bên phải, một màu nhấn, kết thúc bằng slide cảm ơn. Mặc định xuất PDF bằng LaTeX Beamer (viết .tex rồi biên dịch); chỉ làm PowerPoint (.pptx) khi người dùng yêu cầu. Dùng skill này mỗi khi người dùng nhờ làm slide, deck, bài trình bày, presentation, "slide báo cáo", hoặc muốn chuyển bài báo / báo cáo / kết quả mô phỏng thành slide, kể cả khi họ không nhắc tới PowerPoint, LaTeX hay template.
+description: Build academic slides (research report, seminar, group meeting, thesis defense, conference talk, paper reading) in the AiRA Lab template - white background, HUST and AiRA Lab logos top right, one accent color, ending with a thank-you slide. Default output is a PDF made from LaTeX Beamer (write .tex, compile); make PowerPoint (.pptx) only when the user asks for it. Use this whenever the user asks for slides, a deck, a presentation, "slide báo cáo", "làm slide", or wants to turn a paper / report / simulation results into slides, even if they do not mention PowerPoint, LaTeX or the template.
 disable-model-invocation: true
 ---
 
-# Slide học thuật theo template của AiRA Lab
+# Academic slides in the AiRA Lab template
 
-Mục tiêu: người nghe nắm được câu chuyện trong khoảng 15 phút, và nhìn là biết slide của nhóm.
-Vì vậy mọi slide dùng chung một phong cách lấy từ template, và mỗi slide chỉ nói một ý.
+Goal: the audience follows the story in about 15 minutes, and recognizes the group's slides at a
+glance. So every slide uses one style taken from the template, and each slide makes one point.
 
-## Mặc định: LaTeX Beamer → PDF (tiết kiệm token nhất)
+The slides themselves are written in the user's language (Vietnamese by default for this group:
+Vietnamese text with English technical terms). The Vietnamese strings quoted below (footer
+`Nguồn:`, `Cảm ơn đã lắng nghe!`, ...) are literal slide text.
 
-**Làm PDF từ LaTeX Beamer, trừ khi người dùng nói rõ cần PowerPoint** (người khác cần sửa trong
-PowerPoint, hoặc cần nhúng video/GIF chạy trực tiếp). Không hỏi định dạng; chỉ hỏi nếu yêu cầu
-nhắc tới PowerPoint/pptx hay "cả hai". Lý do: một file `.tex` ngắn hơn nhiều so với code python-pptx
-đặt từng ô theo tọa độ, LaTeX tự xếp chữ và công thức, và kiểm tra chỉ cần xem một ảnh ghép các
-trang (`pdftoppm -r 40 -png` rồi ghép thành một ảnh).
+## Default: LaTeX Beamer → PDF (cheapest in tokens)
 
-| | PDF từ Beamer (mặc định) | PowerPoint (`.pptx`, chỉ khi được yêu cầu) |
+**Make a PDF from LaTeX Beamer unless the user explicitly needs PowerPoint** (someone else must
+edit it in PowerPoint, or video/GIF must play inline). Do not ask about the format; ask only if the
+request mentions PowerPoint/pptx or "both". Why: a short `.tex` file is far smaller than python-pptx
+code that places every box by coordinates, LaTeX lays out text and equations itself, and checking
+needs only one contact sheet of the pages (`pdftoppm -r 40 -png`, then tile them into one image).
+
+| | PDF from Beamer (default) | PowerPoint (`.pptx`, only on request) |
 |---|---|---|
-| Công cụ | `scripts/new_talk.sh`, `assets/beamer/beamerthemeAiRA.sty`, `scripts/check_beamer.py` | `scripts/slides_lib.py` (python-pptx), `scripts/check_deck.py` |
-| Công thức | LaTeX trực tiếp | Office Math sửa được (`equation()`, cần pandoc) |
-| Video/GIF | poster frame + `\href` tới file | nhúng chạy trực tiếp |
+| Tools | `scripts/new_talk.sh`, `assets/beamer/beamerthemeAiRA.sty`, `scripts/check_beamer.py` | `scripts/slides_lib.py` (python-pptx), `scripts/check_deck.py` |
+| Equations | LaTeX directly | editable Office Math (`equation()`, needs pandoc) |
+| Video/GIF | poster frame + `\href` to the file | embedded, plays inline |
 
-Số liệu vẫn đọc từ file kết quả: chép vào `.tex` kèm chú thích `% nguồn: ...`, hoặc sinh `.tex`
-bằng một script nhỏ khi có nhiều số. Làm **cả hai** bản thì dựng pptx rồi sinh `.tex` từ **cùng**
-số liệu và file hình.
+Numbers are still read from the result files: copy them into the `.tex` with a `% source: ...`
+comment, or generate the `.tex` with a small script when there are many numbers. To make **both**
+formats, build the pptx and generate the `.tex` from the **same** numbers and figure files.
 
-Cần XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other latexmk`, hoặc
-Overleaf với XeLaTeX). Máy không có TeX thì nói rõ, đưa lệnh cài/biên dịch, không tự tìm cách khác.
+Needs XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other latexmk`, or
+Overleaf with XeLaTeX). If TeX is not installed, say so and give the install/compile commands;
+do not look for other workarounds.
 
-## Tuân thủ template là bắt buộc (không ngoại lệ)
+## Template compliance is mandatory (no exceptions)
 
-Slide không theo template là lỗi lớn nhất của skill này, nên:
+A deck that does not follow the template is the biggest failure of this skill, so:
 
-1. **Luôn bắt đầu bằng `bash ~/.claude/skills/academic-slides/scripts/new_talk.sh slides <ten-file>`**:
-   lệnh chép đúng theme và hai logo vào thư mục slide và tạo `.tex` từ `example.tex`. Không tự
-   viết preamble, không tự tạo theme/màu/font, không dùng `\usetheme` khác, `\definecolor`,
-   `\setbeamercolor`, `\setbeamerfont`, `\setmainfont`. Chỉ `\usepackage` các gói toán/hình/bảng.
-2. Mọi frame dùng khối của theme (xem "Khung bố cục cố định" bên dưới): `\begin{frame}{Tiêu đề}{Eyebrow}`,
+1. **Always start with `bash ~/.claude/skills/academic-slides/scripts/new_talk.sh slides <file-name>`**:
+   it copies the exact theme and the two logos into the slide folder and creates the `.tex` from
+   `example.tex`. Do not write your own preamble, do not create a theme/color/font, do not use another
+   `\usetheme`, `\definecolor`, `\setbeamercolor`, `\setbeamerfont`, `\setmainfont`. Only
+   `\usepackage` math/figure/table packages.
+2. Every frame uses the theme's blocks (see "Fixed layout frame" below): `\begin{frame}{Title}{Eyebrow}`,
    `\source`, `takeaway`, `card`, `\collabel`, `airatable`, `\flow`, `\statustag`, `\keynumber`,
-   `\thanksframe`. **Không gõ `\fontsize`**: cỡ chữ chỉ lấy từ theme. Cần thêm kiểu mới thì hỏi
-   người dùng, không tự vẽ.
-3. Thiếu `assets/` (cài skill không đủ file) hoặc `new_talk.sh` báo lỗi thì **dừng và báo người
-   dùng** (clone lại repo skill); không làm tạm bằng theme khác, vì slide ra sẽ sai template.
-4. Trước khi báo xong phải chạy `python ~/.claude/skills/academic-slides/scripts/check_beamer.py
-   slides/<file>.tex --build` và sửa mọi `ERROR`. Kiểm tra này bắt: theme khác, màu/font tự chọn,
-   theme/logo bị sửa, `\fontsize` trong thân bài, quá 5 bullet, thiếu `\thanksframe`, biên dịch lỗi,
-   Overfull; và (từ PDF) quá nhiều cỡ chữ khác nhau, slide mà nội dung dừng quá cao để trống đáy.
-5. Nếu dự án có `.claude/skills/academic-slides` riêng (bản cũ), nó che bản trong `~/.claude/skills`;
-   thấy vậy thì báo người dùng và dùng bản ở `~/.claude/skills`.
+   `\thanksframe`. **Never type `\fontsize`**: font sizes come only from the theme. If a new kind of
+   block is needed, ask the user; do not invent one.
+3. If `assets/` is missing (incomplete skill install) or `new_talk.sh` reports an error, **stop and
+   tell the user** (re-clone the skill repo); do not fall back to another theme, because the slides
+   would not match the template.
+4. Before reporting done, run `python ~/.claude/skills/academic-slides/scripts/check_beamer.py
+   slides/<file>.tex --build` and fix every `ERROR`. The check catches: another theme, own colors/fonts,
+   a modified theme/logo, `\fontsize` in the body, more than 5 bullets, a missing `\thanksframe`,
+   compile errors, Overfull boxes; and (from the PDF) too many distinct font sizes, text larger than the
+   slide title, slides whose content stops too high and leaves the bottom empty.
+5. If the project has its own `.claude/skills/academic-slides` (an old copy), it shadows the one in
+   `~/.claude/skills`; tell the user and use the one in `~/.claude/skills`.
 
 ## Template
 
-- **PowerPoint**: `assets/lab_template.pptx`. Slide master nền trắng, logo HUST và logo AiRA Lab ở
-  góc trên bên phải, không có slide mẫu. Nếu dự án có `template/lab_template.pptx` thì file đó được
-  ưu tiên. Mọi slide dựng trên layout **Blank** bằng text box, card bo góc và bảng; không dùng
-  placeholder của các layout Office khác, vì chúng mang màu và font khác.
-- **Beamer**: chép cả thư mục `assets/beamer/` (theme + hai logo + `example.tex`) vào thư mục slide
-  rồi bắt đầu từ `example.tex`. Theme vẽ lại đúng bố cục của file pptx: khổ 16:9, logo ở cùng vị
-  trí, cùng bảng màu và cỡ chữ tương ứng.
+- **PowerPoint**: `assets/lab_template.pptx`. White slide master, HUST and AiRA Lab logos top right,
+  no sample slides. If the project has `template/lab_template.pptx`, that file takes priority. Every slide
+  is built on the **Blank** layout from text boxes, rounded cards and tables; do not use the
+  placeholders of other Office layouts, because they carry other colors and fonts.
+- **Beamer**: copy the whole `assets/beamer/` folder (theme + two logos + `example.tex`) into the slide
+  folder and start from `example.tex`. The theme redraws the layout of the pptx file: 16:9, logos in
+  the same place, the same palette and corresponding font sizes.
 
-Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cách đều đã cài sẵn):
+Do not choose colors or fonts yourself. Use exactly these values (both formats have them built in):
 
-| Thành phần | Quy ước |
+| Element | Convention |
 |---|---|
-| Font | Arial (Beamer: Arial nếu máy có, nếu không thì Liberation Sans / TeX Gyre Heros) |
-| Tiêu đề slide | 30 pt đậm, màu `1B1F24`, một dòng (khoảng 42 ký tự), không chạy xuống dưới logo |
-| Eyebrow (nhãn mục phía trên tiêu đề) | 12 pt đậm, in hoa, giãn chữ, màu nhấn `1F5A96`, ví dụ `03 · KẾT QUẢ` |
-| Nội dung | 16–20 pt, màu `4A505C`; lề trái/phải 54 pt; vùng nội dung y = 140 → 490 pt |
-| Footer | 11 pt, màu `6B717C`: nguồn hoặc ghi chú bên trái, số trang bên phải |
-| Card | nền `F3F5F8`, bo góc, không viền, không đổ bóng |
-| Takeaway (ô thông điệp chính) | nền `D3E2F1` (đậm hơn nền card một bậc, để ô kết luận không lẫn với card), chữ đậm `1B1F24` |
-| Bảng | header nền `E8EDF2`, kẻ ngang `D3DAE2`, không kẻ dọc; dòng kết quả của mình nền `EAF1F8`, chữ màu nhấn |
-| Màu nhấn | chỉ một màu `1F5A96`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
+| Font | Arial (Beamer: Arial if installed, otherwise Liberation Sans / TeX Gyre Heros) |
+| Slide title | 30 pt bold, color `1B1F24`, one line (about 42 characters), must not run under the logos |
+| Eyebrow (section label above the title) | 12 pt bold, uppercase, letter-spaced, accent `1F5A96`, e.g. `03 · KẾT QUẢ` |
+| Body | 16–20 pt, color `4A505C`; left/right margin 54 pt; content area y = 140 → 490 pt |
+| Footer | 11 pt, color `6B717C`: source or note on the left, page number on the right |
+| Card | fill `F3F5F8`, rounded, no border, no shadow |
+| Takeaway (key message box) | fill `D3E2F1` (one step darker than the card, so the conclusion box is not mistaken for a card), bold text `1B1F24` |
+| Table | header fill `E8EDF2`, horizontal rules `D3DAE2`, no vertical rules; the user's own result row filled `EAF1F8`, accent text |
+| Accent color | only one, `1F5A96`, used sparingly: eyebrow, key numbers, the row to highlight |
 
-## Khung bố cục cố định (Beamer): mọi slide giống nhau ở những chỗ giống nhau
+## Fixed layout frame (Beamer): every slide is the same where it should be
 
-Cảm giác "đều mắt" của một bộ slide đến từ việc mỗi thứ luôn nằm đúng một chỗ và chỉ có vài cỡ chữ.
-Theme đã khoá sẵn; việc của bạn là dùng đúng khối, không chỉnh tay.
+The "even" look of a deck comes from each thing always sitting in the same place and from only a few
+font sizes. The theme locks these; your job is to use the right block and not adjust by hand.
 
-- **Lề trái/phải đều nhau** (bằng đúng lề của GraphFES proposal: 54 pt trên khổ 960 pt = 9 mm trên 160 mm, thân slide của proposal đo được 9,0 → 150,8 mm): mọi thứ (eyebrow, tiêu đề, thẻ, hình, bảng, sơ đồ, takeaway, footer) bắt đầu
-  ở x = 9 mm và kết thúc ở x = 151 mm trên trang 160 mm. Theme bật `onlytextwidth` cho `columns` (mặc định
-  của Beamer cho cột tràn ra ngoài lề 3 mm mỗi bên, làm phần thân "phình" hơn tiêu đề và takeaway); các cột
-  trong một `columns` nên có tổng chiều rộng 0,93–1,0 \textwidth, phần dư được chia đều làm khe giữa cột.
-  Bảng `airatable` luôn rộng đúng bằng cột chứa nó. Kiểm tra bằng cách xuất ảnh và đo mép trái/phải của
-  phần thân so với takeaway, hoặc vẽ vạch đứng ở 9 và 151 mm lên ảnh trang.
-- **Khung dọc:** eyebrow → tiêu đề một dòng → nội dung bắt đầu ngay dưới tiêu đề, căn **trên** →
-  `takeaway` **ghim sát đáy** vùng chữ (cùng một y trên mọi slide) → footer. `takeaway` đặt ở mức
-  cao nhất của frame (không lồng trong `columns`), mỗi slide tối đa một cái, và đặt sau cùng.
-  Slide không cần kết luận thì bỏ takeaway, nhưng nội dung vẫn phải phủ tới khoảng 80% chiều cao.
-- **Cỡ chữ đóng** (đơn vị Beamer; ×2,1 ≈ pt của file pptx), đã đo từ GraphFES proposal (tiêu đề 33,
-  thân 12,7, nhãn thẻ 14, takeaway 15,3, caption 10,7 trên khổ 960 pt) rồi quy về khổ Beamer:
-  tiêu đề 14,2 · takeaway 9 · số lớn `\keynumber` 12,5 · tiêu đề thẻ 8 · **thân = chữ trong thẻ 7,2**
-  (mặc định) · `\smalltext` 6,5 (chú thích ký hiệu, chữ phụ) · caption 6 · `\collabel` 5,7 · footer 5,2.
-  Trang tiêu đề và `\thanksframe` là ngoại lệ (19). Không dùng cỡ nào khác. Cần chữ nhỏ hơn nghĩa
-  là slide nhiều chữ quá: tách slide hoặc cắt chữ.
-- **Hai quy tắc thứ bậc (người dùng đã yêu cầu):** (1) trong một thẻ, chữ nội dung **không bao giờ lớn
-  hơn tiêu đề thẻ** (theme đã khoá: tiêu đề 8 đậm, nội dung 7,2; đừng chèn `\large` hay `\keynumber`
-  vào thẻ); (2) **không có chữ nào trong slide lớn hơn tiêu đề slide**, kể cả số lớn; `check_beamer.py`
-  cảnh báo khi vi phạm. Câu `takeaway` giữ 9 pt, không phóng to theo proposal.
-- **Hình và sơ đồ:** mỗi slide nội dung nên có một hình hoặc sơ đồ khi nội dung có cấu trúc (quy trình,
-  kiến trúc, quan hệ, so sánh), nhưng chỉ dùng khi nó giúp hiểu, không rải đều. Thứ tự ưu tiên: hình
-  gốc từ bài báo; sơ đồ khối / flowchart / đồ thị mini tự vẽ bằng TikZ với style của theme
-  (`[airadiag]`, `abox`, `abox hl`, `adot`, `aarrow`; xem `example.tex`) hoặc `\flow`; chỉ cần
-  kiểu "hàng hộp nối mũi tên" thì dùng `\flow`. Sơ đồ có chữ và ký hiệu không tạo bằng AI. Chữ trong
-  sơ đồ ≤ 6,5 (đã đặt sẵn trong style), một sơ đồ ≤ 6 hộp; đặt `\newcommand` dùng `#1` ở preamble, không
-  đặt trong frame.
-- **Khối có sẵn:**
+- **Equal left/right margins** (exactly the margins of the GraphFES proposal: 54 pt on a 960 pt page =
+  9 mm on 160 mm; the proposal's body measures 9.0 → 150.8 mm): everything (eyebrow, title, cards,
+  figures, tables, diagrams, takeaway, footer) starts at x = 9 mm and ends at x = 151 mm on the 160 mm
+  page. The theme turns on `onlytextwidth` for `columns` (Beamer's default lets columns overhang the
+  margins by 3 mm on each side, which makes the body look "wider" than the title and takeaway); the
+  columns inside one `columns` should add up to 0.93–1.0 `\textwidth`, and the remainder is spread evenly
+  as gaps between columns. An `airatable` is always exactly as wide as the column that holds it. Check by
+  exporting images and measuring the left/right edge of the body against the takeaway, or by drawing
+  vertical lines at 9 and 151 mm over the page image.
+- **Vertical frame:** eyebrow → one-line title → content starting right under the title, **top**
+  aligned → `takeaway` **pinned to the bottom** of the text area (same y on every slide) → footer.
+  `takeaway` goes at the top level of the frame (not inside `columns`), at most one per slide, and last.
+  A slide that needs no conclusion drops the takeaway, but its content must still reach about 80% of the height.
+- **Closed font scale** (Beamer units; ×2.1 ≈ pt of the pptx file), measured from the GraphFES proposal
+  (title 33, body 12.7, card label 14, takeaway 15.3, caption 10.7 on a 960 pt page) and scaled to the
+  Beamer page: title 14.2 · takeaway 9 · `\keynumber` 12.5 · card heading 8 · **body = card text 7.2**
+  (default) · `\smalltext` 6.5 (symbol notes, secondary text) · caption 6 · `\collabel` 5.7 · footer 5.2.
+  The title page and `\thanksframe` are exceptions (19). Use no other size. Needing smaller text means the
+  slide has too much text: split the slide or cut words.
+- **Two hierarchy rules (requested by the user):** (1) inside a card, body text is **never larger than the
+  card heading** (the theme locks it: heading 8 bold, body 7.2; do not put `\large` or `\keynumber` in a
+  card); (2) **no text on a slide is larger than the slide title**, big numbers included;
+  `check_beamer.py` warns on a violation. The `takeaway` sentence stays at 9 pt; do not enlarge it to the
+  proposal's size.
+- **Figures and diagrams:** every content slide should have a figure or diagram when the content has
+  structure (process, architecture, relations, comparison), but only when it helps understanding, not
+  spread evenly. Priority: the original figure from the paper; a block diagram / flowchart / mini graph
+  drawn in TikZ with the theme's styles (`[airadiag]`, `abox`, `abox hl`, `adot`, `aarrow`; see
+  `example.tex`) or `\flow`; when only a "row of boxes with arrows" is needed use `\flow`. A diagram with
+  text or symbols is never AI-generated. Text in a diagram ≤ 6.5 (already set in the styles), at most 6
+  boxes per diagram; put a `\newcommand` that uses `#1` in the preamble, never inside a frame.
+- **Available blocks:**
 
-| Khối | Dùng để |
+| Block | Use for |
 |---|---|
-| `\collabel{Nhãn cột}` | nhãn chữ in hoa màu nhấn đặt trên mỗi cột / hình / bảng (hai cột: mỗi cột một nhãn) |
-| `card` | 2–3 thẻ cạnh nhau trong `columns`; tiêu đề thẻ ngắn, nội dung ≤ 30 từ |
-| `airatable` | bảng rộng đúng bằng cột chứa nó: `\begin{airatable}{lYYY}` (`l` vừa nội dung, `Y` cột chữ chia phần dư, `R` cột số căn phải, `L{22mm}` rộng cố định); chỉ dùng `l`/`r` thì phần dư thành khe trắng trong dải màu header. `\hdr \hc{A} & \hc{B} \\ \midrule`, dòng của mình `\hit`, giá trị tốt nhất `\best{..}`; mỗi dòng kết thúc bằng `\\` |
-| `\refhead{..}` `\refitem{..}` | slide Tài liệu tham khảo: nhóm và từng mục (xem quy tắc 13) |
-| `\flow{Bước 1,Bước 2,Bước 3}` | quy trình / kiến trúc dạng hàng hộp nối mũi tên (không dùng dấu phẩy trong hộp) |
-| `\statustag{Dự kiến · chưa chạy}` | nhãn góc trên phải cho phần chưa kiểm chứng, đề xuất, hoặc ngoài bài báo gốc |
-| `takeaway` | một câu người nghe cần nhớ, pin ở đáy |
-| `\keynumber{3,31 nm}{ý nghĩa}` | số chính kèm một dòng giải thích (12,5 pt, nhỏ hơn tiêu đề slide); xếp 2–3 số dọc trong một cột |
+| `\collabel{Column label}` | small uppercase accent label above each column / figure / table (two columns: one label each) |
+| `card` | 2–3 cards side by side in `columns`; short card heading, body ≤ 30 words |
+| `airatable` | table exactly as wide as its column: `\begin{airatable}{lYYY}` (`l` fits the content, `Y` text column sharing the slack, `R` right-aligned number column, `L{22mm}` fixed width); with only `l`/`r` the slack becomes white gaps in the header band. `\hdr \hc{A} & \hc{B} \\ \midrule`, the user's own row `\hit`, best value `\best{..}`; end every row with `\\` |
+| `\refhead{..}` `\refitem{..}` | reference slide: groups and entries (see rule 13) |
+| `\flow{Step 1,Step 2,Step 3}` | process / architecture as a row of boxes joined by arrows (no commas inside a box) |
+| `\statustag{Dự kiến · chưa chạy}` | top-right label for unverified, proposed, or out-of-the-source-paper material |
+| `takeaway` | one sentence the audience must remember, pinned to the bottom |
+| `\keynumber{3,31 nm}{meaning}` | main number with a one-line explanation (12.5 pt, smaller than the slide title); stack 2–3 numbers in a column |
 
-- Bảng: tiêu đề cột ghi đơn vị và chiều tốt hơn (↑/↓), con số tốt nhất mỗi cột/hàng dùng `\best`,
-  trạng thái viết bằng chữ ("Đạt", "Không đạt"), không chỉ bằng màu.
-- Khoảng cách giữa các khối và lề thẻ do theme đặt; không chèn `\vspace` lớn để "căn cho đẹp".
+- Tables: column headers carry the unit and the better direction (↑/↓), the best number of each
+  column/row uses `\best`, status is written in words ("Đạt", "Không đạt"), not by color alone.
+- Spacing between blocks and card padding are set by the theme; do not add large `\vspace` to "align" things.
 
-## Hình ảnh, video và công thức: ưu tiên nguồn thật
+## Images, video and equations: prefer real sources
 
-Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, nên:
+A scientific slide must show exactly what was done or read, so:
 
-1. **Ảnh do AI tạo chỉ là lựa chọn cuối cùng, dùng ít và chỉ khi thật cần** (xem mục "Ảnh do AI
-   tạo" bên dưới). Mô hình tạo ảnh hay bịa chi tiết (chữ, nhãn, ký hiệu, cấu tạo, hiện tượng vật lý
-   sai), nên ảnh kết quả, đồ thị, số liệu, công thức và sơ đồ có chữ thì **không bao giờ** tạo bằng AI.
-2. Lấy hình theo thứ tự ưu tiên:
-   - **Hình và video kết quả có sẵn trong thư mục dự án** (`outputs/`, `results/`, `figures/`,
-     file `.png/.pdf/.gif/.mp4`). Footer ghi tên người báo cáo; thư mục kết quả ghi trong notes (quy tắc 5).
-   - **Hình trong bài báo đang trình bày hoặc bài tham khảo**: cắt trực tiếp từ PDF (ví dụ
-     `pdftoppm -r 300 -f N -l N` rồi crop, hoặc PyMuPDF), giữ nguyên nội dung, ghi
-     `Nguồn: Tác giả et al., Tạp chí` (xem quy tắc 5).
-   - **Hình vẽ bằng script** từ dữ liệu thật hoặc sơ đồ đơn giản: matplotlib cho đồ thị, TikZ hoặc
-     matplotlib patches cho sơ đồ khối. Lưu script cạnh file slide để vẽ lại được.
-   - **Hình tìm trên mạng** (trang của tác giả, bài báo, Wikimedia Commons, trang nhà sản xuất...):
-     lấy hình gốc, ghi `Nguồn: Tác giả/đơn vị, nơi đăng` và để link trong speaker notes; ưu tiên hình
-     có giấy phép dùng lại.
-   - **Ảnh do AI tạo**: chỉ khi các nguồn trên không có hình phù hợp (xem bên dưới).
-3. **Hình minh họa giải thích, vẽ bằng script, được phép và nên dùng** khi một slide khó hiểu nếu
-   chỉ có chữ: sơ đồ quy trình (ví dụ dữ liệu → xử lý → chỉ số), hình tấm/miền tính với điều kiện
-   biên và tải, so sánh hai cách làm, trục thời gian. Vẽ bằng matplotlib (patches, mũi tên) hoặc
-   TikZ, ở đúng cỡ trên slide, chữ ≥ 13 pt, màu theo quy ước của bài; ảnh nhỏ bên trong (ví dụ một
-   thiết kế) lấy từ kết quả thật. Caption ghi rõ `Hình minh họa` và nguồn của dữ liệu dùng trong
-   đó; lưu script cạnh file slide. Không vẽ thứ trông như kết quả mà không có dữ liệu.
-   Không tìm được hình kết quả phù hợp thì để khung trống ghi `[Hình: nội dung cần có]` và nêu
-   trong báo cáo cuối, không tự tạo hình kết quả thay thế.
-   **Ảnh do AI tạo.** Chỉ dùng khi đã tìm trong dự án, tài liệu tham khảo và trên mạng mà không có
-   hình phù hợp, và slide thật sự cần một hình để hiểu (ví dụ ảnh bối cảnh ứng dụng: cánh máy bay
-   composite, một con robot, một công trình). Mỗi bài trình bày chỉ vài ảnh như vậy. Khi dùng:
-   - chỉ cho hình bối cảnh/khái niệm; không cho kết quả, dữ liệu, đồ thị, công thức, sơ đồ có chữ;
-   - nhìn kỹ ảnh trước khi dùng: bỏ ảnh có chữ vô nghĩa, nhãn sai, cấu tạo hay hiện tượng sai;
-   - footer ghi `Hình minh họa (AI tạo)`, prompt và công cụ ghi trong speaker notes;
-   - nêu trong báo cáo cuối slide nào dùng ảnh AI để người dùng duyệt hoặc thay bằng ảnh thật.
-4. **Video kết quả**: pptx dùng `video(slide, "x.mp4", poster="frame.png", ...)`; poster là một
-   khung hình có sẵn hoặc trích bằng `ffmpeg -i x.mp4 -frames:v 1 frame.png`. GIF thì nhúng bằng
-   `figure()`, PowerPoint sẽ phát khi trình chiếu. Beamer không phát video ổn định trên mọi trình
-   đọc PDF: đặt poster frame và chèn link tới file video bằng `\href`.
-5. **Hình kết quả phải đọc được từ cuối phòng.** Figure của bài báo được vẽ cho khổ 183 mm với chữ
-   5–7 pt; đặt nguyên figure nhiều panel lên slide thì chữ còn khoảng 4–6 pt và các ảnh nhỏ như tem.
-   Vì vậy:
-   - **Chọn kết quả nổi bật**: 1–4 case nói đúng ý của tiêu đề (ví dụ case tốt nhất, case kém nhất,
-     case minh họa khác biệt rõ nhất). Số liệu của các case còn lại đưa vào caption hoặc notes.
-   - **Ưu tiên vẽ lại từ dữ liệu ở đúng cỡ trên slide**: `fig = plot_figure(w, h)` tạo figure đúng
-     w × h pt, `plot_axes(fig, x, y, w, h)` đặt trục; chữ 13–14 pt, đường 2 pt, marker 7 pt; rồi
-     `figure(slide, png, w=w, h=h)` đặt hình 1:1. Ghi số chính (sai số, ΔJ, ...) ngay dưới mỗi ảnh ở
-     cỡ 12–14 pt thay cho các dòng chữ nhỏ của bài báo. Lưu script vẽ cạnh file slide.
-   - Không vẽ lại được (hình của bài tham khảo, ảnh thí nghiệm) thì **cắt đúng một panel** bằng
-     `crop_pdf(pdf, page, box, out)` rồi phóng to; nếu chữ trong panel vẫn nhỏ hơn ~11 pt thì cắt bỏ
-     phần chữ đó và viết lại bằng text box.
-   - Chỉ đặt nguyên figure khi đó là sơ đồ (tổng quan, kiến trúc) và chữ vẫn đọc được ở cỡ slide.
-   - **Cỡ hình đồng đều giữa các slide**, không quá to, không quá nhỏ: hình chiếm khoảng một nửa
-     đến hai phần ba vùng nội dung, chừa chỗ cho chữ. Dùng hai bố cục chuẩn của `slides_lib`:
-     `FIG_WIDE` (hình rộng hết khổ, cao ≈ 245 pt, bên dưới là caption rồi một ô kết luận một dòng)
-     và `FIG_LEFT` (hình bên trái rộng 520 pt, bên phải `TEXT_RIGHT` cho 2–3 bullet hoặc ô kết
-     luận). Khi vẽ lại từ dữ liệu, tạo figure đúng cỡ của bố cục (ví dụ `plot_figure(852, 245)`).
-     `check_deck.py` cảnh báo hình chiếm quá nhiều chỗ hoặc to/nhỏ khác hẳn các slide còn lại.
-   - Màu trên hình **giữ đúng màu của figure gốc trong bài** (ví dụ DPNN xanh dương, FEM cam),
-     không đổi theo màu nhấn của slide, để người nghe thấy cùng một màu cho cùng một phương pháp ở
-     slide và trong bài. Dùng màu **gọi được tên** (`PLOT_COLORS`), mỗi màu một ý nghĩa, để caption
-     và lời nói nhắc được: "đường xanh dương là DPNN".
-6. **Công thức phải đúng ký hiệu và có nguồn.** Chép từ bài báo hoặc manuscript, giữ đúng ký hiệu
-   của nguồn (chữ nghiêng cho biến, chữ đứng cho chỉ số mô tả như $V_\mathrm{f}$, vector/ma trận
-   in đậm như nguồn). Định nghĩa mọi ký hiệu ngay trên slide. Không tự viết công thức "cho hợp lý";
-   chỗ nào không chắc thì đánh dấu `[kiểm tra]` và báo người dùng.
-   **Công thức phải sửa được**: trong pptx, `equation(slide, latex, png)` tạo phương trình
-   PowerPoint thật (Office Math, bấm vào là sửa được trong Equation Editor) từ chuỗi LaTeX, và
-   `math_text(slide, lines, png)` viết các dòng định nghĩa ký hiệu có công thức nội dòng `$...$`,
-   cũng sửa được. Hai hàm cần pandoc (`apt install pandoc` hoặc `pip install pypandoc_binary`);
-   file PNG chỉ là ảnh dự phòng cho trình xem không hỗ trợ Office Math (LibreOffice, ảnh preview).
-   Không chèn công thức dưới dạng ảnh. Trong Beamer, viết LaTeX trực tiếp.
+1. **AI-generated images are the last resort, used sparingly and only when really needed** (see
+   "AI-generated images" below). Image models invent details (text, labels, symbols, structure, wrong
+   physics), so result images, plots, numbers, equations and diagrams with text are **never** AI-generated.
+2. Get figures in this order of priority:
+   - **Figures and videos of results already in the project folder** (`outputs/`, `results/`, `figures/`,
+     `.png/.pdf/.gif/.mp4` files). The footer names the presenter; the result folder goes in the notes (rule 5).
+   - **Figures from the paper being presented or from reference papers**: crop directly from the PDF
+     (e.g. `pdftoppm -r 300 -f N -l N` then crop, or PyMuPDF), keep the content unchanged, write
+     `Nguồn: Author et al., Journal` (see rule 5).
+   - **Figures drawn by script** from real data or simple diagrams: matplotlib for plots, TikZ or
+     matplotlib patches for block diagrams. Keep the script next to the slide file so the figure can be redrawn.
+   - **Figures found on the web** (the authors' page, the paper, Wikimedia Commons, a manufacturer's
+     page...): take the original image, write `Nguồn: Author/organization, where published` and put the link
+     in the speaker notes; prefer images with a reuse license.
+   - **AI-generated images**: only when the sources above have no suitable figure (see below).
+3. **Explanatory illustrations drawn by script are allowed and encouraged** when a slide is hard to
+   understand from text alone: a process diagram (e.g. data → processing → metric), a plate/domain with
+   boundary conditions and loads, a comparison of two approaches, a timeline. Draw with matplotlib
+   (patches, arrows) or TikZ at the real size on the slide, text ≥ 13 pt, colors following the paper's
+   convention; small images inside (e.g. a design) come from real results. The caption says `Hình minh họa`
+   and the source of the data used in it; keep the script. Do not draw something that looks like a result
+   without data. If no suitable result figure can be found, leave an empty frame labeled
+   `[Hình: nội dung cần có]` and say so in the final report; do not create a substitute result figure.
+   **AI-generated images.** Use only after searching the project, the references and the web with no
+   suitable figure, and when the slide truly needs an image to be understood (e.g. an application
+   background image: a composite wing, a robot, a structure). Only a few such images per talk. When used:
+   - only for background/concept images; never for results, data, plots, equations, or diagrams with text;
+   - look at the image carefully before using it: drop images with meaningless text, wrong labels, wrong
+     structure or phenomena;
+   - the footer says `Hình minh họa (AI tạo)`, the prompt and tool go in the speaker notes;
+   - say in the final report which slides use AI images so the user can review or replace them with real photos.
+4. **Result videos**: pptx uses `video(slide, "x.mp4", poster="frame.png", ...)`; the poster is an
+   existing frame or one extracted with `ffmpeg -i x.mp4 -frames:v 1 frame.png`. A GIF is embedded with
+   `figure()` and PowerPoint plays it in slideshow mode. Beamer does not play video reliably in every PDF
+   reader: put a poster frame and link to the video file with `\href`.
+5. **Result figures must be readable from the back of the room.** A paper figure is drawn for 183 mm
+   with 5–7 pt text; placing a whole multi-panel figure on a slide leaves text at about 4–6 pt and
+   images as small as stamps. Therefore:
+   - **Pick the standout results**: 1–4 cases that say exactly what the title says (e.g. the best case,
+     the worst case, the case that shows the difference most clearly). Put the numbers of the other cases
+     in the caption or notes.
+   - **Prefer redrawing from data at the real slide size**: `fig = plot_figure(w, h)` creates a figure of
+     exactly w × h pt, `plot_axes(fig, x, y, w, h)` places the axes; text 13–14 pt, lines 2 pt, markers
+     7 pt; then `figure(slide, png, w=w, h=h)` places it 1:1. Write the main number (error, ΔJ, ...) right
+     under each image at 12–14 pt instead of the paper's small text lines. Keep the plotting script.
+   - If it cannot be redrawn (a figure from a reference paper, an experiment photo), **crop exactly one panel**
+     with `crop_pdf(pdf, page, box, out)` and enlarge it; if text inside the panel is still smaller than
+     about 11 pt, crop that text away and rewrite it in a text box.
+   - Place a whole figure only when it is a diagram (overview, architecture) and the text is still legible at
+     slide size.
+   - **Figure size consistent across slides**, not too big or too small: a figure takes about one half to
+     two thirds of the content area, leaving room for text. Use the two standard layouts of `slides_lib`:
+     `FIG_WIDE` (full-width figure, about 245 pt high, then the caption and a one-line conclusion box) and
+     `FIG_LEFT` (figure on the left 520 pt wide, `TEXT_RIGHT` on the right for 2–3 bullets or a conclusion
+     box). When redrawing from data, create the figure at the layout's size (e.g. `plot_figure(852, 245)`).
+     `check_deck.py` warns when a figure takes too much room or is much bigger/smaller than the other slides.
+   - Colors in the figure **keep the colors of the original figure in the paper** (e.g. DPNN blue, FEM
+     orange), do not change them to the slide accent, so the audience sees the same color for the same
+     method on the slide and in the paper. Use **nameable** colors (`PLOT_COLORS`), one meaning per color, so
+     captions and speech can refer to them: "the blue line is DPNN".
+6. **Equations must have the right symbols and a source.** Copy from the paper or manuscript, keeping
+   the source's symbols (italic for variables, upright for descriptive subscripts like $V_\mathrm{f}$,
+   bold vectors/matrices as in the source). Define every symbol on the slide itself. Do not write an
+   equation "to make sense"; where unsure, mark `[kiểm tra]` and tell the user.
+   **Equations must be editable**: in pptx, `equation(slide, latex, png)` creates a real PowerPoint
+   equation (Office Math, editable in the Equation Editor) from a LaTeX string, and
+   `math_text(slide, lines, png)` writes lines of symbol definitions with inline `$...$` formulas, also
+   editable. Both need pandoc (`apt install pandoc` or `pip install pypandoc_binary`); the PNG file is
+   only a fallback image for viewers without Office Math (LibreOffice, preview images). Do not insert
+   equations as images. In Beamer, write LaTeX directly.
 
-## Quy tắc nội dung (và lý do)
+## Content rules (and why)
 
-1. **Tiêu đề là một câu kết luận ngắn** ("Thêm ràng buộc vật lý giảm sai số 40%"), không phải tên
-   chủ đề ("Kết quả"). Người nghe đọc tiêu đề trước; chỉ đọc các tiêu đề cũng phải hiểu được mạch
-   của cả bài.
-2. **Mỗi slide một ý.** Có hai ý thì tách thành hai slide.
-3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ; thẻ (`card`) tối đa khoảng 30 từ.** Slide không phải bài đọc: phần giải thích dài đưa
-   vào speaker notes (`notes()`); ưu tiên hình, bảng, công thức thay cho chữ.
-   Nhưng **slide nào cũng có một ít chữ nói lên điều slide muốn nói**: 1–3 dòng ngắn (bullet bên
-   cạnh hình, hoặc một câu kết luận). Slide chỉ có hình và caption thì người xem lại slide sau buổi
-   họp không biết cần nhìn vào đâu.
-4. **Chữ đen/xám trên nền trắng, một màu nhấn** (màu trong đồ thị dữ liệu theo mục 5 ở trên). Không gradient, không hình trang trí, không
-   clip-art.
-5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).`,
-   kèm alt text. Dòng footer `Nguồn: ...` **ngắn gọn, chỉ ghi tên**, không đường dẫn. Báo cáo đọc
-   bài thì thêm vị trí trong bài (`· Fig. 3`, `· Table 2`, `· Mục 4.1`) để người nghe tra lại:
-   - Kết quả của chính người báo cáo (thư mục kết quả của dự án): `Nguồn: Nguyen Van A`.
-   - Lấy từ bản thảo đang viết: `Nguồn: Nguyen Van A et al., Manuscript` (tác giả đầu của bản thảo).
-   - Lấy từ bài đã đăng: tác giả đầu và tạp chí, `Nguồn: Zang et al., Nature`.
-   - Hình minh họa vẽ từ dữ liệu của mình: `Hình minh họa · Nguồn: Nguyen Van A`.
-   Tên viết kiểu tiếng Anh, không dấu (`Nguyen Van A`), giống cách ghi trên bài báo.
-   Chưa biết tên thì để `[Tên người trình bày]` / `[Tác giả]` và nêu trong báo cáo cuối, không đoán
-   tên từ email, tài khoản hay thư mục. Thư mục kết quả, file và script vẽ ghi trong speaker notes
-   (`Dữ liệu: ...`) để còn truy lại được. Số liệu luôn có đơn vị; header của bảng ghi đơn vị và chiều tốt hơn
-   (↑/↓).
-6. **Không dùng hiệu ứng chuyển slide hay animation**, trừ khi người dùng yêu cầu.
-7. **Ưu tiên hình, chữ vừa đủ.** Slide kết quả gồm hình hoặc video, một câu caption có con số
-   chính, và kết luận của slide **đặt trong khung** (`takeaway()`, nền màu nhấn nhạt).
-   Với báo cáo nhóm, phần mở đầu chỉ 2–3 slide (bối cảnh, mô hình, phương trình) rồi vào kết quả.
-   Chỉ đưa những kết quả người dùng nhắc tới.
-8. **Mỗi slide tối đa một công thức chính**, căn giữa (pptx: `equation(..., x=(960 − w)/2, w ≈
-   500–700, h ≈ 60–70)`), các ký hiệu định nghĩa ngay bên dưới bằng `math_text()`.
-   **Cỡ chữ công thức 22–26 pt, không quá 28 pt** (luôn nhỏ hơn tiêu đề 30 pt); `equation()` từ
-   chối cỡ lớn hơn và `check_deck.py` báo lỗi. Ký hiệu định nghĩa 16 pt. Trong Beamer, công thức
-   dùng cỡ chữ thân bài (không bọc `\Large`, `\huge`).
-9. **Không bịa số liệu, tên tác giả hay nguồn.** Thiếu thông tin thì để `[Tên]`, `[Ngày]` và nêu
-   trong báo cáo cuối. Số liệu phải đọc từ file kết quả, không lấy từ trí nhớ.
-    **Kết luận không mạnh hơn bằng chứng.** Nếu dự án có bảng kết luận (claim registry, ví dụ
-    `CLAIMS.md`: mỗi kết luận kèm trạng thái, số liệu, file nguồn, giới hạn) thì tiêu đề, takeaway
-    và con số trên slide lấy từ đó, giữ nguyên phạm vi và điều kiện của nó; kết luận ghi "chưa xác
-    lập" hay "bác bỏ" không được trình bày như kết quả. Không có bảng thì tự kiểm: mỗi tiêu đề
-    dạng kết luận phải chỉ ra được file kết quả nào chứng minh nó. Cụ thể:
-    - Phân biệt rõ "đã kiểm chứng" với "dự kiến / đang chạy / chưa kiểm chứng" (ghi thẳng trên
-      slide, ví dụ `(dự kiến)`).
-    - So sánh hai phương pháp chỉ khi cùng thước đo và cùng điều kiện đánh giá; so thời gian thì
-      ghi phần cứng của từng bên.
-    - Một seed, một case hay một lần chạy thì nói là một; có thống kê nhiều lần chạy thì dùng
-      thống kê (trung bình ± độ lệch chuẩn, khoảng min–max).
-10. **Giữ kết quả âm và giới hạn.** Case thất bại, kết quả kém hơn baseline và giới hạn của phương
-    pháp được trình bày như kết quả (ít nhất một slide hoặc một khung ở slide kết luận), không bị
-    lược đi để câu chuyện đẹp hơn. Người nghe tin phần tích cực hơn khi thấy phần tiêu cực được
-    nói thẳng.
-11. **Được tự lấy thêm hình/số liệu trong dự án** khi người dùng chỉ đưa vài ý, với điều kiện mỗi
-    mục lấy thêm có đường dẫn nguồn và được liệt kê riêng trong báo cáo cuối để người dùng duyệt.
-12. **Trang tiêu đề** ghi tên buổi họp và ngày đúng như người dùng viết (ví dụ
-    `ORIGAMI TECHNOLOGY MEETING · 26/12/10`), và tên người trình bày kèm đơn vị
-    (`presenter="Nguyen Van A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Ba thông tin này hỏi người
-    dùng ở bước 1 của quy trình; không đoán tên từ email, tên tài khoản hay tên thư mục.
-13. **Slide Tài liệu tham khảo đứng trước, slide cảm ơn luôn là slide cuối** (`thanks_slide()` /
-    `\thanksframe`). Slide cảm ơn ghi "Cảm ơn đã lắng nghe!" (dùng được cho mọi đối tượng, không xưng
-    hô "thầy cô", "các bạn") kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
-    đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions". Slide Tài liệu tham
-    khảo (bài báo, nguồn hình, phương pháp liên quan) theo mẫu GraphFES: hai cột, nhóm `\refhead{..}`,
-    mục `\refitem{..}` (khung `columns[t]`, footer ghi nơi có danh sách đầy đủ). Mọi bài có trích dẫn hay
-    hình lấy từ nguồn ngoài đều phải có slide này; `check_beamer.py` cảnh báo khi thiếu. Chỉ liệt kê tài
-    liệu đã đọc hoặc đã dùng, chép đúng từ danh mục của bài gốc, không bịa số trang hay năm.
+1. **The title is a short conclusion sentence** ("Thêm ràng buộc vật lý giảm sai số 40%"), not a topic name
+   ("Kết quả"). The audience reads the title first; reading only the titles should convey the flow of the
+   whole talk.
+2. **One point per slide.** Two points mean two slides.
+3. **At most 5 bullets, each under 12 words; a card (`card`) at most about 30 words.** A slide is not a
+   reading text: put long explanations in the speaker notes (`notes()`); prefer figures, tables and
+   equations over text. But **every slide has a little text saying what the slide wants to say**: 1–3 short
+   lines (a bullet next to the figure, or a conclusion sentence). A slide with only a figure and a caption
+   leaves someone re-reading it after the meeting not knowing where to look.
+4. **Black/gray text on white, one accent color** (colors in data plots follow item 5 above). No
+   gradients, no decorative images, no clip-art.
+5. **Every figure has a caption and a source**: `Hình N. What the figure shows (unit, conditions).`, with
+   alt text. The footer line `Nguồn: ...` is **short, names only**, no paths. For paper reading add the
+   location in the paper (`· Fig. 3`, `· Table 2`, `· Mục 4.1`) so the audience can look it up:
+   - The presenter's own results (the project's result folder): `Nguồn: Nguyen Van A`.
+   - From a manuscript being written: `Nguồn: Nguyen Van A et al., Manuscript` (first author of the manuscript).
+   - From a published paper: first author and journal, `Nguồn: Zang et al., Nature`.
+   - An explanatory figure drawn from the user's own data: `Hình minh họa · Nguồn: Nguyen Van A`.
+   Names are written English style, without diacritics (`Nguyen Van A`), as on the paper.
+   If the name is unknown, leave `[Tên người trình bày]` / `[Tác giả]` and say so in the final report; do
+   not guess a name from an email, account or folder. The result folder, files and plotting scripts go in
+   the speaker notes (`Dữ liệu: ...`) so they can be traced. Numbers always carry units; table headers give
+   the unit and the better direction (↑/↓).
+6. **No slide transitions or animation**, unless the user asks.
+7. **Prefer figures, just enough text.** A result slide has a figure or video, one caption sentence with
+   the main number, and the slide's conclusion **in a box** (`takeaway()`, light accent fill).
+   For a group report the opening takes only 2–3 slides (context, model, equation) and then goes to the
+   results. Include only the results the user mentioned.
+8. **At most one main equation per slide**, centered (pptx: `equation(..., x=(960 − w)/2, w ≈ 500–700,
+   h ≈ 60–70)`), with the symbols defined right below using `math_text()`.
+   **Equation size 22–26 pt, never above 28 pt** (always smaller than the 30 pt title); `equation()`
+   refuses a larger size and `check_deck.py` reports an error. Symbol definitions 16 pt. In Beamer the
+   equation uses the body font size (no `\Large`, `\huge`).
+9. **Do not invent numbers, author names or sources.** If information is missing, leave `[Tên]`, `[Ngày]`
+   and say so in the final report. Numbers must be read from the result files, not from memory.
+   **A conclusion is never stronger than its evidence.** If the project has a conclusion table (a claim
+   registry, e.g. `CLAIMS.md`: each claim with status, numbers, source file, limits), then titles,
+   takeaways and numbers on the slides come from it, keeping its scope and conditions; a claim marked
+   "not established" or "rejected" must not be presented as a result. Without such a table, self-check:
+   every conclusion-style title must point to the result file that proves it. In particular:
+   - Clearly separate "verified" from "planned / running / unverified" (write it on the slide, e.g.
+     `(dự kiến)`).
+   - Compare two methods only with the same metric and the same evaluation conditions; when comparing time,
+     state each side's hardware.
+   - One seed, one case or one run is said to be one; with statistics over several runs use the statistics
+     (mean ± standard deviation, min–max range).
+10. **Keep negative results and limits.** Failed cases, results worse than the baseline and the method's
+    limits are presented as results (at least one slide or one box on the conclusion slide), not dropped to
+    make the story prettier. The audience trusts the positive part more when the negative part is stated
+    plainly.
+11. **You may fetch extra figures/numbers from the project** when the user gives only a few ideas, provided
+    every extra item has a source path and is listed separately in the final report for the user to review.
+12. **Title page** states the meeting name and date exactly as the user wrote them (e.g.
+    `ORIGAMI TECHNOLOGY MEETING · 26/12/10`), and the presenter's name with affiliation
+    (`presenter="Nguyen Van A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Ask the user for these three items
+    in step 1 of the workflow; do not guess a name from an email, account name or folder name.
+13. **The reference slide comes before the thank-you slide, and the thank-you slide is always last**
+    (`thanks_slide()` / `\thanksframe`). The thank-you slide reads "Cảm ơn đã lắng nghe!" (works for any
+    audience; no "thầy cô", "các bạn" addressing) with the line "Câu hỏi và thảo luận"; add an email or
+    website only if the user gives one. An English talk uses "Thank you for your attention" / "Questions".
+    The reference slide (papers, figure sources, related methods) follows the GraphFES proposal: two
+    columns, groups with `\refhead{..}`, entries with `\refitem{..}` (a `columns[t]` frame, the footer says
+    where the full list is). Every talk that cites or takes figures from outside sources must have this
+    slide; `check_beamer.py` warns when it is missing. List only works that were read or used, copied
+    exactly from the source paper's own bibliography; never invent page numbers or years.
 
-## Cấu trúc bài trình bày (12–15 slide cho 15 phút, khoảng 1 phút mỗi slide)
+## Talk structure (12–15 slides for 15 minutes, about 1 minute per slide)
 
-1. Trang tiêu đề
-2. Bối cảnh và vấn đề (1–2 slide)
-3. Research gap: điều gì còn thiếu, vì sao quan trọng
-4. Mục tiêu và đóng góp (tối đa ba đóng góp, mỗi đóng góp một câu)
-5. Phương pháp: một sơ đồ và một công thức chính
-6. Kết quả: mỗi kết quả chính một slide, tiêu đề trả lời luôn câu "vậy thì sao?"
-7. Kết luận và hướng tiếp theo (take-away, hạn chế, việc sắp làm)
-8. Tài liệu tham khảo
-9. Slide cảm ơn (luôn cuối cùng)
+1. Title page
+2. Context and problem (1–2 slides)
+3. Research gap: what is missing, why it matters
+4. Goal and contributions (at most three, one sentence each)
+5. Method: one diagram and one main equation
+6. Results: one slide per main result, the title answering "so what?"
+7. Conclusion and next steps (take-aways, limits, upcoming work)
+8. References
+9. Thank-you slide (always last)
 
-Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slide ở mục 5–6, không nhồi thêm chữ.
+A longer talk (thesis defense, 30–45 minutes) adds slides in items 5–6; do not pack in more text.
 
-## Báo cáo đọc bài (paper reading): cách trình bày nội dung
+## Paper reading: how to present the content
 
-Học từ các bộ slide tham chiếu của nhóm (`Lab/Template/PointZero_paper_reading.pptx`,
-`GraphFES_DNA_Research_Proposal.pdf`). Mạch 12–15 slide:
+Learned from the group's reference decks (`Lab/Template/PointZero_paper_reading.pptx`,
+`GraphFES_DNA_Research_Proposal.pdf`). A flow of 12–15 slides:
 
-1. **Trang tiêu đề**: eyebrow ghi nơi đăng (`PAPER READING · NeurIPS 2026 · Oral`), tên bài, danh sách
-   tác giả, đơn vị, link (arXiv, trang dự án, code), người trình bày và ngày. Notes của slide 1 nói
-   mạch báo cáo (ví dụ "đi theo 6 phần: …").
-2. **Động lực**: 3 thẻ (vì sao vấn đề này khó, ai đã làm gì) và một câu hỏi trung tâm của bài, đặt
-   trong dấu ngoặc kép.
-3. **Research gap**: một bảng `Hướng tiếp cận | Đại diện | Hạn chế`, kết bằng takeaway nêu đúng khoảng
-   trống mà bài lấp.
-4. **Ý tưởng chính**: hình tổng quan của bài + ba thẻ `INPUT / OUTPUT / VÌ SAO ĐÁNG GIÁ`.
-5. **Đóng góp**: ba thẻ đánh số 1, 2, 3, kèm một dòng "đánh giá trên: …".
-6. **Phương pháp**: sơ đồ kiến trúc (cắt từ bài hoặc `\flow`) + thẻ giải thích từng thành phần; mỗi
-   công thức chính một slide; dữ liệu/dataset có slide riêng với các số lớn (`\keynumber`).
-7. **Kết quả**: mỗi bảng/hình chính một slide; tiêu đề là kết luận ("Vượt mọi baseline trên cùng dữ
-   liệu"), giá trị tốt nhất in đậm màu nhấn, và **một dòng lưu ý về giao thức đánh giá** (cùng dữ
-   liệu? baseline có train lại không? số là trung bình hay chọn mẫu tốt nhất?).
-8. **Kết luận 3 cột**: `Take-aways` · `Hạn chế (tác giả nêu)` · `Câu hỏi cho nhóm` (một câu hỏi nối
-   với hướng nghiên cứu của nhóm; chưa biết thì để `[bài toán của nhóm]`).
+1. **Title page**: eyebrow with the venue (`PAPER READING · NeurIPS 2026 · Oral`), paper title, author
+   list, affiliation, links (arXiv, project page, code), presenter and date. The notes of slide 1 state the
+   flow of the talk (e.g. "I go through 6 parts: …").
+2. **Motivation**: 3 cards (why this problem is hard, who did what) and the paper's central question,
+   in quotation marks.
+3. **Research gap**: a table `Approach | Representative | Limitation`, ending with a takeaway that states
+   exactly the gap the paper fills.
+4. **Main idea**: the paper's overview figure + three cards `INPUT / OUTPUT / WHY IT MATTERS`.
+5. **Contributions**: three numbered cards 1, 2, 3, with a line "evaluated on: …".
+6. **Method**: architecture diagram (cropped from the paper or `\flow`) + cards explaining each component;
+   one slide per main equation; data/dataset gets its own slide with big numbers (`\keynumber`).
+7. **Results**: one slide per main table/figure; the title is the conclusion ("Vượt mọi baseline trên cùng
+   dữ liệu"), the best value in bold accent, and **one line on the evaluation protocol** (same data?
+   baselines retrained? mean or best sample?).
+8. **Three-column conclusion**: `Take-aways` · `Hạn chế (tác giả nêu)` · `Câu hỏi cho nhóm` (one question
+   tied to the group's research direction; if unknown, leave `[bài toán của nhóm]`).
 
-**Đọc phản biện.** Người trình bày không chỉ tóm tắt: trong notes, mỗi slide kết quả có một câu "cần
-đặt câu hỏi ở đâu" (baseline có công bằng không, con số nào là oracle, tác giả có cùng nhóm với
-baseline không). Điều gì paper chưa chứng minh thì nói là chưa chứng minh.
+**Critical reading.** The presenter does not only summarize: in the notes, every result slide has one
+sentence "where to ask questions" (is the baseline fair, which number is an oracle, are the authors in the
+same group as the baseline). What the paper has not proven is said to be unproven.
 
-**Speaker notes** viết bằng câu đầy đủ như lời nói (3–6 câu mỗi slide), không phải gạch đầu dòng.
-Trong Beamer đặt `\note{...}` trong frame; muốn xuất PDF ghi chú thì thêm
-`\setbeameroption{show only notes}` trước `\begin{document}` rồi biên dịch lại.
+**Speaker notes** are written in full sentences as speech (3–6 sentences per slide), not bullet points.
+In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
+`\setbeameroption{show only notes}` before `\begin{document}` and recompile.
 
-## Quy trình
+## Workflow
 
-1. **Hỏi người dùng trước khi làm slide** (một lần, gộp trong một câu hỏi), trừ những mục họ đã
-   cho trong yêu cầu:
-   - **tiêu đề buổi họp** (ví dụ `ORIGAMI TECHNOLOGY MEETING`, `Họp nhóm AiRA Lab`),
-   - **ngày** trình bày,
-   - **tên người trình bày** (viết không dấu kiểu tiếng Anh, ví dụ `Nguyen Van A`); nếu deck dùng
-     bản thảo thì hỏi luôn tên tác giả đầu của bản thảo,
-   - (định dạng mặc định là pdf từ LaTeX; chỉ hỏi nếu họ nhắc tới PowerPoint.)
-   Chưa có các thông tin này thì chưa dựng file: chúng nằm trên trang tiêu đề và trong dòng `Nguồn`
-   của gần như mọi slide. Người dùng muốn để trống thì dùng `[Tên buổi họp]`, `[Ngày]`,
-   `[Tên người trình bày]` và nhắc lại trong báo cáo cuối.
-   Đồng thời **đọc đầu vào**: dàn ý, bài báo, báo cáo, số liệu, hình có sẵn. Với kết quả mô phỏng
-   hoặc thí nghiệm, tự tìm hình, video và bảng trong thư mục kết quả trước khi hỏi. Có bảng kết
-   luận (`CLAIMS.md` hoặc tương tự) thì đọc nó trước tiên (quy tắc 9).
-2. **Đề xuất dàn ý và chờ người dùng duyệt.** Mỗi dòng gồm số thứ tự, tiêu đề dạng câu kết luận, và
-   thứ sẽ đặt trên slide (hình nào, lấy từ đâu; bảng nào; công thức nào). Chưa dựng file trước khi
-   duyệt: sửa dàn ý nhanh hơn nhiều so với sửa slide.
-3. **Dựng file** `slides/YYYY-MM-DD_ten-bao-cao.tex` (mặc định; `.pptx` chỉ khi được yêu cầu) (ngày hôm nay, tên không dấu,
-   nối bằng gạch ngang).
+1. **Ask the user before making slides** (once, in a single question), except for what they already gave
+   in the request:
+   - the **meeting title** (e.g. `ORIGAMI TECHNOLOGY MEETING`, `Họp nhóm AiRA Lab`),
+   - the presentation **date**,
+   - the **presenter's name** (without diacritics, English style, e.g. `Nguyen Van A`); if the deck uses a
+     manuscript, also ask for the manuscript's first author,
+   - (the default format is a PDF from LaTeX; ask only if they mention PowerPoint.)
+   Do not build the file before you have these: they appear on the title page and in the `Nguồn` line of
+   almost every slide. If the user wants to leave them blank, use `[Tên buổi họp]`, `[Ngày]`,
+   `[Tên người trình bày]` and repeat that in the final report.
+   Also **read the inputs**: outline, paper, report, data, existing figures. For simulation or experiment
+   results, find the figures, videos and tables in the result folder yourself before asking. If there is a
+   conclusion table (`CLAIMS.md` or similar), read it first (rule 9).
+2. **Propose an outline and wait for the user's approval.** Each line has a number, a conclusion-style
+   title, and what goes on the slide (which figure, from where; which table; which equation). Do not build
+   the file before approval: editing an outline is much faster than editing slides.
+3. **Build the file** `slides/YYYY-MM-DD_report-name.tex` (default; `.pptx` only on request) (today's
+   date, name without diacritics, joined by hyphens).
 
-   **PowerPoint** (cần `python-pptx`, `pillow`, `matplotlib`; thiếu thì tạo venv và `pip install`):
+   **PowerPoint** (needs `python-pptx`, `pillow`, `matplotlib`; if missing, create a venv and `pip install`):
    ```python
    import os, sys
    sys.path.insert(0, os.path.expanduser("~/.claude/skills/academic-slides/scripts"))
    from slides_lib import *
-   prs = open_deck()            # template của dự án nếu có, không thì assets/lab_template.pptx
+   prs = open_deck()            # the project's template if there is one, else assets/lab_template.pptx
    title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...",
                presenter="[Tên người trình bày] · AiRA Lab, Đại học Bách khoa Hà Nội")
-   s = content_slide(prs, "03 · KẾT QUẢ", "Câu kết luận",
+   s = content_slide(prs, "03 · KẾT QUẢ", "Conclusion sentence",
                      "Nguồn: [Tên người trình bày]")
    figure(s, "results/fig.png", caption="Hình 1. ...", alt="...")
-   # các khối khác: bullets, cards, table, equation, takeaway, big_number, video
-   # hình kết quả vẽ lại ở đúng cỡ slide: fig = plot_figure(852, 280); ax = plot_axes(fig, 60, 30, 780, 200)
-   # (màu lấy từ PLOT_COLORS); hoặc crop_pdf(...) để cắt một panel
-   notes(s, "Lời nói khi trình bày ...")
+   # other blocks: bullets, cards, table, equation, takeaway, big_number, video
+   # result figure redrawn at the real slide size: fig = plot_figure(852, 280); ax = plot_axes(fig, 60, 30, 780, 200)
+   # (colors from PLOT_COLORS); or crop_pdf(...) to cut one panel
+   notes(s, "Speech for the presentation ...")
    thanks_slide(prs)
-   save(prs, "slides/2026-01-31_ten-bao-cao.pptx")
+   save(prs, "slides/2026-01-31_report-name.pptx")
    ```
-   Tham số của từng khối nằm trong docstring của `slides_lib.py`. Bố cục hai cột: đặt
-   `figure(..., x=, w=)` cạnh `bullets(..., w=)`.
+   The parameters of each block are in the docstrings of `slides_lib.py`. Two-column layout: put
+   `figure(..., x=, w=)` next to `bullets(..., w=)`.
 
-   **Beamer**: chép `assets/beamer/*` vào thư mục slide và sửa từ `example.tex`. Mỗi frame có dạng
-   `\begin{frame}{Câu kết luận}{03 · Kết quả}` (đối số thứ hai là eyebrow) và `\source{...}` cho
-   footer. Các khối có sẵn: `takeaway`, `card`, `\keynumber`, bảng `booktabs` (tô dòng của mình
-   bằng `\rowcolor{airaTint}`), `\thanksframe` ở cuối. Hình chèn bằng `\includegraphics` từ file
-   có sẵn hoặc file do script vẽ.
-4. **Kiểm tra.**
-   - pptx: `python ~/.claude/skills/academic-slides/scripts/check_deck.py <file.pptx>`. Sửa mọi
-     `ERROR` (layout, font/màu ngoài bảng màu, hiệu ứng, quá 5 bullet hoặc bullet từ 12 từ trở lên,
-     hình thiếu caption/alt text, thiếu footer nguồn, tiêu đề chạy xuống dưới logo) và cân nhắc từng
-     `WARN` (slide quá nhiều chữ, tiêu đề dài, ô tràn xuống footer, slide cuối không phải slide cảm
-     ơn). Có LibreOffice thì xuất ra ảnh để xem bố cục; không có thì nói rõ là chưa xem trực quan.
-   - Beamer: `latexmk -xelatex <file.tex>`, sửa mọi lỗi và cảnh báo `Overfull`, rồi xem các trang
-     PDF trên một ảnh ghép (ví dụ `pdftoppm -r 40 -png talk.pdf p` rồi ghép 4×4 bằng PIL), chỉ mở
-     riêng trang nào trông có vấn đề.
-   - Kiểm tra nội dung (cả hai định dạng): đối chiếu từng con số trên slide với file nguồn ghi
-     trong notes; đọc lại các tiêu đề và takeaway, câu nào mạnh hơn bằng chứng (hoặc mạnh hơn
-     dòng tương ứng trong bảng kết luận) thì sửa câu, không sửa số. Kiểm tra bố cục đạt không có
-     nghĩa là nội dung đúng: báo cáo hai việc này riêng.
-5. **Báo cáo ngắn** cho người dùng: số slide, đường dẫn file, những điểm cần họ quyết định (chỗ còn
-   `[...]`, hình chưa có, số liệu hay công thức cần xác nhận, slide bị lược, các mục đã tự lấy thêm).
+   **Beamer**: copy `assets/beamer/*` into the slide folder and edit from `example.tex`. Each frame looks
+   like `\begin{frame}{Conclusion sentence}{03 · Kết quả}` (the second argument is the eyebrow) with
+   `\source{...}` for the footer. Available blocks: `takeaway`, `card`, `\keynumber`, `booktabs` tables
+   (highlight your own row with `\rowcolor{airaTint}`), `\thanksframe` at the end. Figures are inserted
+   with `\includegraphics` from existing files or files drawn by a script.
+4. **Check.**
+   - pptx: `python ~/.claude/skills/academic-slides/scripts/check_deck.py <file.pptx>`. Fix every
+     `ERROR` (layout, font/color outside the palette, effects, more than 5 bullets or a bullet of 12 words
+     or more, a figure without caption/alt text, a missing source footer, a title running under the logos)
+     and weigh each `WARN` (too much text on a slide, a long title, a box overflowing into the footer, a
+     last slide that is not the thank-you slide). If LibreOffice is available, export to images to look at
+     the layout; if not, say plainly that it was not checked visually.
+   - Beamer: `latexmk -xelatex <file.tex>`, fix every error and `Overfull` warning, then look at the PDF
+     pages on one contact sheet (e.g. `pdftoppm -r 40 -png talk.pdf p`, then tile 4×4 with PIL), opening
+     only the pages that look wrong.
+   - Content check (both formats): compare every number on the slides against the source file named in
+     the notes; reread the titles and takeaways, and any sentence stronger than the evidence (or stronger
+     than the matching line of the conclusion table) gets its wording fixed, not its number. A passing layout
+     check does not mean the content is right: report the two separately.
+5. **Short report** to the user: number of slides, the file path, the points they need to decide (remaining
+   `[...]`, missing figures, numbers or equations needing confirmation, slides cut, items fetched on your own).
 
-## Lưu ý
+## Notes
 
-- Chữ phải nằm gọn trong ô; text box không tự co. Ô tiêu đề mặc định chỉ đủ **một dòng**: ở 30 pt
-  bề rộng 754 pt chứa khoảng 40–45 ký tự, nên rút gọn câu chứ không giảm cỡ chữ. `check_deck.py` đo
-  chữ bằng font Arial thật và báo `ERROR` khi tiêu đề không vừa. Chữ thân bài không nhỏ hơn 14 pt
-  (caption 12 pt).
-- Arial thiếu một số ký tự toán (gạch ngang trên V̄, chỉ số dưới ₀, chỉ số trên ˢ): trong text box
-  thì viết lại câu bằng chữ, còn ký hiệu thì viết bằng `math_text()` (Office Math, font Cambria Math).
-- Slide kết luận chỉ nhắc lại các kết quả đã trình bày, không thêm khẳng định mới; hạn chế của
-  nghiên cứu nói thẳng, đặt cạnh hướng tiếp theo.
+- Text must fit in its box; text boxes do not shrink. The title box by default fits only **one line**: at
+  30 pt, 754 pt of width holds about 40–45 characters, so shorten the sentence instead of lowering the font
+  size. `check_deck.py` measures text with the real Arial font and reports an `ERROR` when a title does not
+  fit. Body text is not smaller than 14 pt (caption 12 pt).
+- Arial lacks some math characters (overbar on V̄, subscript ₀, superscript ˢ): in a text box rewrite the
+  sentence in words, and write symbols with `math_text()` (Office Math, Cambria Math font).
+- The conclusion slide only repeats results already shown and adds no new claims; the study's limits are
+  stated plainly, next to the next steps.

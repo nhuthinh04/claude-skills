@@ -1,6 +1,6 @@
 ---
 name: academic-slides
-description: Làm slide học thuật (báo cáo nghiên cứu, seminar, họp nhóm, bảo vệ luận văn, báo cáo hội nghị) theo template của AiRA Lab — nền trắng, logo HUST và AiRA Lab ở góc trên bên phải, một màu nhấn, kết thúc bằng slide cảm ơn. Xuất ra PowerPoint (.pptx, dùng python-pptx) hoặc PDF bằng LaTeX Beamer. Dùng skill này mỗi khi người dùng nhờ làm slide, deck, bài trình bày, presentation, "slide báo cáo", hoặc muốn chuyển bài báo / báo cáo / kết quả mô phỏng thành slide, kể cả khi họ không nhắc tới PowerPoint, LaTeX hay template.
+description: Làm slide học thuật (báo cáo nghiên cứu, seminar, họp nhóm, bảo vệ luận văn, báo cáo hội nghị) theo template của AiRA Lab — nền trắng, logo HUST và AiRA Lab ở góc trên bên phải, một màu nhấn, kết thúc bằng slide cảm ơn. Mặc định xuất PDF bằng LaTeX Beamer (viết .tex rồi biên dịch); chỉ làm PowerPoint (.pptx) khi người dùng yêu cầu. Dùng skill này mỗi khi người dùng nhờ làm slide, deck, bài trình bày, presentation, "slide báo cáo", hoặc muốn chuyển bài báo / báo cáo / kết quả mô phỏng thành slide, kể cả khi họ không nhắc tới PowerPoint, LaTeX hay template.
 disable-model-invocation: true
 ---
 
@@ -9,29 +9,44 @@ disable-model-invocation: true
 Mục tiêu: người nghe nắm được câu chuyện trong khoảng 15 phút, và nhìn là biết slide của nhóm.
 Vì vậy mọi slide dùng chung một phong cách lấy từ template, và mỗi slide chỉ nói một ý.
 
-## Chọn cách làm: PowerPoint, PDF từ LaTeX, hay cả hai
+## Mặc định: LaTeX Beamer → PDF (tiết kiệm token nhất)
 
-Định dạng (**pptx**, **pdf** từ LaTeX Beamer, hay **cả hai**) hỏi cùng các thông tin ở bước 1 của
-quy trình.
+**Làm PDF từ LaTeX Beamer, trừ khi người dùng nói rõ cần PowerPoint** (người khác cần sửa trong
+PowerPoint, hoặc cần nhúng video/GIF chạy trực tiếp). Không hỏi định dạng; chỉ hỏi nếu yêu cầu
+nhắc tới PowerPoint/pptx hay "cả hai". Lý do: một file `.tex` ngắn hơn nhiều so với code python-pptx
+đặt từng ô theo tọa độ, LaTeX tự xếp chữ và công thức, và kiểm tra chỉ cần xem một ảnh ghép các
+trang (`pdftoppm -r 40 -png` rồi ghép thành một ảnh).
 
-| | PowerPoint (`.pptx`) | PDF từ LaTeX Beamer (`.tex` → `.pdf`) |
+| | PDF từ Beamer (mặc định) | PowerPoint (`.pptx`, chỉ khi được yêu cầu) |
 |---|---|---|
-| Nên dùng khi | Người khác cần sửa tiếp trong PowerPoint; cần nhúng video/GIF chạy trực tiếp | Nhiều công thức; chỉ cần trình chiếu hoặc gửi PDF; muốn làm nhanh, tốn ít token |
-| Công cụ | `scripts/slides_lib.py` (python-pptx) | `assets/beamer/beamerthemeAiRA.sty` |
-| Công thức | Phương trình PowerPoint sửa được (`equation()`, Office Math qua pandoc) | Viết LaTeX trực tiếp, ký hiệu chuẩn nhất |
-| Kiểm tra | `scripts/check_deck.py` + ảnh xem trước | `latexmk -xelatex`, sửa lỗi/`Overfull`, xem PDF thu nhỏ |
+| Công cụ | `scripts/new_talk.sh`, `assets/beamer/beamerthemeAiRA.sty`, `scripts/check_beamer.py` | `scripts/slides_lib.py` (python-pptx), `scripts/check_deck.py` |
+| Công thức | LaTeX trực tiếp | Office Math sửa được (`equation()`, cần pandoc) |
+| Video/GIF | poster frame + `\href` tới file | nhúng chạy trực tiếp |
 
-**Chọn pdf thì viết thẳng file `.tex` và biên dịch ra PDF**, không dựng pptx: một file `.tex` ngắn
-hơn nhiều so với code python-pptx đặt từng ô theo tọa độ, LaTeX tự xếp chữ và công thức, và kiểm
-tra chỉ cần xem một ảnh ghép các trang (`pdftoppm -r 40 -png` rồi ghép thành một ảnh), nên tốn ít
-token hơn. Số liệu vẫn đọc từ file kết quả: chép vào `.tex` kèm chú thích `% nguồn: ...`, hoặc
-sinh `.tex` bằng một script nhỏ khi có nhiều số.
+Số liệu vẫn đọc từ file kết quả: chép vào `.tex` kèm chú thích `% nguồn: ...`, hoặc sinh `.tex`
+bằng một script nhỏ khi có nhiều số. Làm **cả hai** bản thì dựng pptx rồi sinh `.tex` từ **cùng**
+số liệu và file hình.
 
-**Cả hai bản**: dựng pptx rồi sinh `.tex` bằng một script đọc **cùng** số liệu và dùng **cùng** các
-file hình (hình vẽ lại ở cỡ slide dùng được cho cả hai), để hai bản không lệch nhau.
-
-Biên dịch cần XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other latexmk`, hoặc
+Cần XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other latexmk`, hoặc
 Overleaf với XeLaTeX). Máy không có TeX thì nói rõ, đưa lệnh cài/biên dịch, không tự tìm cách khác.
+
+## Tuân thủ template là bắt buộc (không ngoại lệ)
+
+Slide không theo template là lỗi lớn nhất của skill này, nên:
+
+1. **Luôn bắt đầu bằng `bash ~/.claude/skills/academic-slides/scripts/new_talk.sh slides <ten-file>`**:
+   lệnh chép đúng theme và hai logo vào thư mục slide và tạo `.tex` từ `example.tex`. Không tự
+   viết preamble, không tự tạo theme/màu/font, không dùng `\usetheme` khác, `\definecolor`,
+   `\setbeamercolor`, `\setbeamerfont`, `\setmainfont`. Chỉ `\usepackage` các gói toán/hình/bảng.
+2. Mọi frame dùng khối của theme: `\begin{frame}{Tiêu đề}{Eyebrow}`, `\source`, `takeaway`, `card`,
+   `\keynumber`, `\thanksframe`. Cần thêm kiểu mới thì hỏi người dùng, không tự vẽ.
+3. Thiếu `assets/` (cài skill không đủ file) hoặc `new_talk.sh` báo lỗi thì **dừng và báo người
+   dùng** (clone lại repo skill); không làm tạm bằng theme khác, vì slide ra sẽ sai template.
+4. Trước khi báo xong phải chạy `python ~/.claude/skills/academic-slides/scripts/check_beamer.py
+   slides/<file>.tex --build` và sửa mọi `ERROR`. Kiểm tra này bắt: theme khác, màu/font tự chọn,
+   theme/logo bị sửa, quá 5 bullet, thiếu `\thanksframe`, biên dịch lỗi, Overfull.
+5. Nếu dự án có `.claude/skills/academic-slides` riêng (bản cũ), nó che bản trong `~/.claude/skills`;
+   thấy vậy thì báo người dùng và dùng bản ở `~/.claude/skills`.
 
 ## Template
 
@@ -211,7 +226,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
    - **ngày** trình bày,
    - **tên người trình bày** (viết không dấu kiểu tiếng Anh, ví dụ `Nguyen Van A`); nếu deck dùng
      bản thảo thì hỏi luôn tên tác giả đầu của bản thảo,
-   - định dạng: pptx, pdf (LaTeX) hay cả hai.
+   - (định dạng mặc định là pdf từ LaTeX; chỉ hỏi nếu họ nhắc tới PowerPoint.)
    Chưa có các thông tin này thì chưa dựng file: chúng nằm trên trang tiêu đề và trong dòng `Nguồn`
    của gần như mọi slide. Người dùng muốn để trống thì dùng `[Tên buổi họp]`, `[Ngày]`,
    `[Tên người trình bày]` và nhắc lại trong báo cáo cuối.
@@ -221,7 +236,7 @@ Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slid
 2. **Đề xuất dàn ý và chờ người dùng duyệt.** Mỗi dòng gồm số thứ tự, tiêu đề dạng câu kết luận, và
    thứ sẽ đặt trên slide (hình nào, lấy từ đâu; bảng nào; công thức nào). Chưa dựng file trước khi
    duyệt: sửa dàn ý nhanh hơn nhiều so với sửa slide.
-3. **Dựng file** `slides/YYYY-MM-DD_ten-bao-cao.pptx` hoặc `.tex` (ngày hôm nay, tên không dấu,
+3. **Dựng file** `slides/YYYY-MM-DD_ten-bao-cao.tex` (mặc định; `.pptx` chỉ khi được yêu cầu) (ngày hôm nay, tên không dấu,
    nối bằng gạch ngang).
 
    **PowerPoint** (cần `python-pptx`, `pillow`, `matplotlib`; thiếu thì tạo venv và `pip install`):

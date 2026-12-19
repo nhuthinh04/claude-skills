@@ -38,13 +38,16 @@ Slide không theo template là lỗi lớn nhất của skill này, nên:
    lệnh chép đúng theme và hai logo vào thư mục slide và tạo `.tex` từ `example.tex`. Không tự
    viết preamble, không tự tạo theme/màu/font, không dùng `\usetheme` khác, `\definecolor`,
    `\setbeamercolor`, `\setbeamerfont`, `\setmainfont`. Chỉ `\usepackage` các gói toán/hình/bảng.
-2. Mọi frame dùng khối của theme: `\begin{frame}{Tiêu đề}{Eyebrow}`, `\source`, `takeaway`, `card`,
-   `\keynumber`, `\thanksframe`. Cần thêm kiểu mới thì hỏi người dùng, không tự vẽ.
+2. Mọi frame dùng khối của theme (xem "Khung bố cục cố định" bên dưới): `\begin{frame}{Tiêu đề}{Eyebrow}`,
+   `\source`, `takeaway`, `card`, `\collabel`, `airatable`, `\flow`, `\statustag`, `\keynumber`,
+   `\thanksframe`. **Không gõ `\fontsize`**: cỡ chữ chỉ lấy từ theme. Cần thêm kiểu mới thì hỏi
+   người dùng, không tự vẽ.
 3. Thiếu `assets/` (cài skill không đủ file) hoặc `new_talk.sh` báo lỗi thì **dừng và báo người
    dùng** (clone lại repo skill); không làm tạm bằng theme khác, vì slide ra sẽ sai template.
 4. Trước khi báo xong phải chạy `python ~/.claude/skills/academic-slides/scripts/check_beamer.py
    slides/<file>.tex --build` và sửa mọi `ERROR`. Kiểm tra này bắt: theme khác, màu/font tự chọn,
-   theme/logo bị sửa, quá 5 bullet, thiếu `\thanksframe`, biên dịch lỗi, Overfull.
+   theme/logo bị sửa, `\fontsize` trong thân bài, quá 5 bullet, thiếu `\thanksframe`, biên dịch lỗi,
+   Overfull; và (từ PDF) quá nhiều cỡ chữ khác nhau, slide mà nội dung dừng quá cao để trống đáy.
 5. Nếu dự án có `.claude/skills/academic-slides` riêng (bản cũ), nó che bản trong `~/.claude/skills`;
    thấy vậy thì báo người dùng và dùng bản ở `~/.claude/skills`.
 
@@ -71,6 +74,55 @@ Không tự chọn màu hay font. Dùng đúng các giá trị sau (cả hai cá
 | Takeaway (ô thông điệp chính) | nền `D3E2F1` (đậm hơn nền card một bậc, để ô kết luận không lẫn với card), chữ đậm `1B1F24` |
 | Bảng | header nền `E8EDF2`, kẻ ngang `D3DAE2`, không kẻ dọc; dòng kết quả của mình nền `EAF1F8`, chữ màu nhấn |
 | Màu nhấn | chỉ một màu `1F5A96`, dùng ít: eyebrow, con số quan trọng, dòng cần làm nổi bật |
+
+## Khung bố cục cố định (Beamer): mọi slide giống nhau ở những chỗ giống nhau
+
+Cảm giác "đều mắt" của một bộ slide đến từ việc mỗi thứ luôn nằm đúng một chỗ và chỉ có vài cỡ chữ.
+Theme đã khoá sẵn; việc của bạn là dùng đúng khối, không chỉnh tay.
+
+- **Lề trái/phải đều nhau** (bằng đúng lề của GraphFES proposal: 54 pt trên khổ 960 pt = 9 mm trên 160 mm, thân slide của proposal đo được 9,0 → 150,8 mm): mọi thứ (eyebrow, tiêu đề, thẻ, hình, bảng, sơ đồ, takeaway, footer) bắt đầu
+  ở x = 9 mm và kết thúc ở x = 151 mm trên trang 160 mm. Theme bật `onlytextwidth` cho `columns` (mặc định
+  của Beamer cho cột tràn ra ngoài lề 3 mm mỗi bên, làm phần thân "phình" hơn tiêu đề và takeaway); các cột
+  trong một `columns` nên có tổng chiều rộng 0,93–1,0 \textwidth, phần dư được chia đều làm khe giữa cột.
+  Bảng `airatable` luôn rộng đúng bằng cột chứa nó. Kiểm tra bằng cách xuất ảnh và đo mép trái/phải của
+  phần thân so với takeaway, hoặc vẽ vạch đứng ở 9 và 151 mm lên ảnh trang.
+- **Khung dọc:** eyebrow → tiêu đề một dòng → nội dung bắt đầu ngay dưới tiêu đề, căn **trên** →
+  `takeaway` **ghim sát đáy** vùng chữ (cùng một y trên mọi slide) → footer. `takeaway` đặt ở mức
+  cao nhất của frame (không lồng trong `columns`), mỗi slide tối đa một cái, và đặt sau cùng.
+  Slide không cần kết luận thì bỏ takeaway, nhưng nội dung vẫn phải phủ tới khoảng 80% chiều cao.
+- **Cỡ chữ đóng** (đơn vị Beamer; ×2,1 ≈ pt của file pptx), đã đo từ GraphFES proposal (tiêu đề 33,
+  thân 12,7, nhãn thẻ 14, takeaway 15,3, caption 10,7 trên khổ 960 pt) rồi quy về khổ Beamer:
+  tiêu đề 14,2 · takeaway 9 · số lớn `\keynumber` 12,5 · tiêu đề thẻ 8 · **thân = chữ trong thẻ 7,2**
+  (mặc định) · `\smalltext` 6,5 (chú thích ký hiệu, chữ phụ) · caption 6 · `\collabel` 5,7 · footer 5,2.
+  Trang tiêu đề và `\thanksframe` là ngoại lệ (19). Không dùng cỡ nào khác. Cần chữ nhỏ hơn nghĩa
+  là slide nhiều chữ quá: tách slide hoặc cắt chữ.
+- **Hai quy tắc thứ bậc (người dùng đã yêu cầu):** (1) trong một thẻ, chữ nội dung **không bao giờ lớn
+  hơn tiêu đề thẻ** (theme đã khoá: tiêu đề 8 đậm, nội dung 7,2; đừng chèn `\large` hay `\keynumber`
+  vào thẻ); (2) **không có chữ nào trong slide lớn hơn tiêu đề slide**, kể cả số lớn; `check_beamer.py`
+  cảnh báo khi vi phạm. Câu `takeaway` giữ 9 pt, không phóng to theo proposal.
+- **Hình và sơ đồ:** mỗi slide nội dung nên có một hình hoặc sơ đồ khi nội dung có cấu trúc (quy trình,
+  kiến trúc, quan hệ, so sánh), nhưng chỉ dùng khi nó giúp hiểu, không rải đều. Thứ tự ưu tiên: hình
+  gốc từ bài báo; sơ đồ khối / flowchart / đồ thị mini tự vẽ bằng TikZ với style của theme
+  (`[airadiag]`, `abox`, `abox hl`, `adot`, `aarrow`; xem `example.tex`) hoặc `\flow`; chỉ cần
+  kiểu "hàng hộp nối mũi tên" thì dùng `\flow`. Sơ đồ có chữ và ký hiệu không tạo bằng AI. Chữ trong
+  sơ đồ ≤ 6,5 (đã đặt sẵn trong style), một sơ đồ ≤ 6 hộp; đặt `\newcommand` dùng `#1` ở preamble, không
+  đặt trong frame.
+- **Khối có sẵn:**
+
+| Khối | Dùng để |
+|---|---|
+| `\collabel{Nhãn cột}` | nhãn chữ in hoa màu nhấn đặt trên mỗi cột / hình / bảng (hai cột: mỗi cột một nhãn) |
+| `card` | 2–3 thẻ cạnh nhau trong `columns`; tiêu đề thẻ ngắn, nội dung ≤ 30 từ |
+| `airatable` | bảng rộng đúng bằng cột chứa nó: `\begin{airatable}{lYYY}` (`l` vừa nội dung, `Y` cột chữ chia phần dư, `R` cột số căn phải, `L{22mm}` rộng cố định); chỉ dùng `l`/`r` thì phần dư thành khe trắng trong dải màu header. `\hdr \hc{A} & \hc{B} \\ \midrule`, dòng của mình `\hit`, giá trị tốt nhất `\best{..}`; mỗi dòng kết thúc bằng `\\` |
+| `\refhead{..}` `\refitem{..}` | slide Tài liệu tham khảo: nhóm và từng mục (xem quy tắc 13) |
+| `\flow{Bước 1,Bước 2,Bước 3}` | quy trình / kiến trúc dạng hàng hộp nối mũi tên (không dùng dấu phẩy trong hộp) |
+| `\statustag{Dự kiến · chưa chạy}` | nhãn góc trên phải cho phần chưa kiểm chứng, đề xuất, hoặc ngoài bài báo gốc |
+| `takeaway` | một câu người nghe cần nhớ, pin ở đáy |
+| `\keynumber{3,31 nm}{ý nghĩa}` | số chính kèm một dòng giải thích (12,5 pt, nhỏ hơn tiêu đề slide); xếp 2–3 số dọc trong một cột |
+
+- Bảng: tiêu đề cột ghi đơn vị và chiều tốt hơn (↑/↓), con số tốt nhất mỗi cột/hàng dùng `\best`,
+  trạng thái viết bằng chữ ("Đạt", "Không đạt"), không chỉ bằng màu.
+- Khoảng cách giữa các khối và lề thẻ do theme đặt; không chèn `\vspace` lớn để "căn cho đẹp".
 
 ## Hình ảnh, video và công thức: ưu tiên nguồn thật
 
@@ -150,7 +202,7 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
    chủ đề ("Kết quả"). Người nghe đọc tiêu đề trước; chỉ đọc các tiêu đề cũng phải hiểu được mạch
    của cả bài.
 2. **Mỗi slide một ý.** Có hai ý thì tách thành hai slide.
-3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ.** Slide không phải bài đọc: phần giải thích dài đưa
+3. **Tối đa 5 bullet, mỗi bullet dưới 12 từ; thẻ (`card`) tối đa khoảng 30 từ.** Slide không phải bài đọc: phần giải thích dài đưa
    vào speaker notes (`notes()`); ưu tiên hình, bảng, công thức thay cho chữ.
    Nhưng **slide nào cũng có một ít chữ nói lên điều slide muốn nói**: 1–3 dòng ngắn (bullet bên
    cạnh hình, hoặc một câu kết luận). Slide chỉ có hình và caption thì người xem lại slide sau buổi
@@ -158,7 +210,8 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
 4. **Chữ đen/xám trên nền trắng, một màu nhấn** (màu trong đồ thị dữ liệu theo mục 5 ở trên). Không gradient, không hình trang trí, không
    clip-art.
 5. **Hình nào cũng có caption và nguồn**: `Hình N. Hình cho thấy điều gì (đơn vị, điều kiện).`,
-   kèm alt text. Dòng footer `Nguồn: ...` **ngắn gọn, chỉ ghi tên**, không đường dẫn, không số mục:
+   kèm alt text. Dòng footer `Nguồn: ...` **ngắn gọn, chỉ ghi tên**, không đường dẫn. Báo cáo đọc
+   bài thì thêm vị trí trong bài (`· Fig. 3`, `· Table 2`, `· Mục 4.1`) để người nghe tra lại:
    - Kết quả của chính người báo cáo (thư mục kết quả của dự án): `Nguồn: Nguyen Van A`.
    - Lấy từ bản thảo đang viết: `Nguồn: Nguyen Van A et al., Manuscript` (tác giả đầu của bản thảo).
    - Lấy từ bài đã đăng: tác giả đầu và tạp chí, `Nguồn: Zang et al., Nature`.
@@ -201,9 +254,14 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
     `ORIGAMI TECHNOLOGY MEETING · 26/12/10`), và tên người trình bày kèm đơn vị
     (`presenter="Nguyen Van A · AiRA Lab, Đại học Bách khoa Hà Nội"`). Ba thông tin này hỏi người
     dùng ở bước 1 của quy trình; không đoán tên từ email, tên tài khoản hay tên thư mục.
-13. **Slide cuối luôn là slide cảm ơn** (`thanks_slide()` / `\thanksframe`): "Cảm ơn thầy cô và các
-    bạn đã lắng nghe!" kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
-    đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions".
+13. **Slide Tài liệu tham khảo đứng trước, slide cảm ơn luôn là slide cuối** (`thanks_slide()` /
+    `\thanksframe`). Slide cảm ơn ghi "Cảm ơn đã lắng nghe!" (dùng được cho mọi đối tượng, không xưng
+    hô "thầy cô", "các bạn") kèm dòng "Câu hỏi và thảo luận"; email hay website chỉ thêm khi người dùng
+    đưa. Báo cáo tiếng Anh thì dùng "Thank you for your attention" / "Questions". Slide Tài liệu tham
+    khảo (bài báo, nguồn hình, phương pháp liên quan) theo mẫu GraphFES: hai cột, nhóm `\refhead{..}`,
+    mục `\refitem{..}` (khung `columns[t]`, footer ghi nơi có danh sách đầy đủ). Mọi bài có trích dẫn hay
+    hình lấy từ nguồn ngoài đều phải có slide này; `check_beamer.py` cảnh báo khi thiếu. Chỉ liệt kê tài
+    liệu đã đọc hoặc đã dùng, chép đúng từ danh mục của bài gốc, không bịa số trang hay năm.
 
 ## Cấu trúc bài trình bày (12–15 slide cho 15 phút, khoảng 1 phút mỗi slide)
 
@@ -214,9 +272,40 @@ Slide khoa học phải cho thấy đúng thứ đã làm hoặc đã đọc, n�
 5. Phương pháp: một sơ đồ và một công thức chính
 6. Kết quả: mỗi kết quả chính một slide, tiêu đề trả lời luôn câu "vậy thì sao?"
 7. Kết luận và hướng tiếp theo (take-away, hạn chế, việc sắp làm)
-8. Slide cảm ơn
+8. Tài liệu tham khảo
+9. Slide cảm ơn (luôn cuối cùng)
 
 Thời lượng dài hơn (bảo vệ luận văn 30–45 phút) thì thêm slide ở mục 5–6, không nhồi thêm chữ.
+
+## Báo cáo đọc bài (paper reading): cách trình bày nội dung
+
+Học từ các bộ slide tham chiếu của nhóm (`Lab/Template/PointZero_paper_reading.pptx`,
+`GraphFES_DNA_Research_Proposal.pdf`). Mạch 12–15 slide:
+
+1. **Trang tiêu đề**: eyebrow ghi nơi đăng (`PAPER READING · NeurIPS 2026 · Oral`), tên bài, danh sách
+   tác giả, đơn vị, link (arXiv, trang dự án, code), người trình bày và ngày. Notes của slide 1 nói
+   mạch báo cáo (ví dụ "đi theo 6 phần: …").
+2. **Động lực**: 3 thẻ (vì sao vấn đề này khó, ai đã làm gì) và một câu hỏi trung tâm của bài, đặt
+   trong dấu ngoặc kép.
+3. **Research gap**: một bảng `Hướng tiếp cận | Đại diện | Hạn chế`, kết bằng takeaway nêu đúng khoảng
+   trống mà bài lấp.
+4. **Ý tưởng chính**: hình tổng quan của bài + ba thẻ `INPUT / OUTPUT / VÌ SAO ĐÁNG GIÁ`.
+5. **Đóng góp**: ba thẻ đánh số 1, 2, 3, kèm một dòng "đánh giá trên: …".
+6. **Phương pháp**: sơ đồ kiến trúc (cắt từ bài hoặc `\flow`) + thẻ giải thích từng thành phần; mỗi
+   công thức chính một slide; dữ liệu/dataset có slide riêng với các số lớn (`\keynumber`).
+7. **Kết quả**: mỗi bảng/hình chính một slide; tiêu đề là kết luận ("Vượt mọi baseline trên cùng dữ
+   liệu"), giá trị tốt nhất in đậm màu nhấn, và **một dòng lưu ý về giao thức đánh giá** (cùng dữ
+   liệu? baseline có train lại không? số là trung bình hay chọn mẫu tốt nhất?).
+8. **Kết luận 3 cột**: `Take-aways` · `Hạn chế (tác giả nêu)` · `Câu hỏi cho nhóm` (một câu hỏi nối
+   với hướng nghiên cứu của nhóm; chưa biết thì để `[bài toán của nhóm]`).
+
+**Đọc phản biện.** Người trình bày không chỉ tóm tắt: trong notes, mỗi slide kết quả có một câu "cần
+đặt câu hỏi ở đâu" (baseline có công bằng không, con số nào là oracle, tác giả có cùng nhóm với
+baseline không). Điều gì paper chưa chứng minh thì nói là chưa chứng minh.
+
+**Speaker notes** viết bằng câu đầy đủ như lời nói (3–6 câu mỗi slide), không phải gạch đầu dòng.
+Trong Beamer đặt `\note{...}` trong frame; muốn xuất PDF ghi chú thì thêm
+`\setbeameroption{show only notes}` trước `\begin{document}` rồi biên dịch lại.
 
 ## Quy trình
 

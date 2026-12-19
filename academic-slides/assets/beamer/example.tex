@@ -1,5 +1,9 @@
 % Example deck for the AiRA Beamer theme.  Compile:  latexmk -xelatex example.tex
 % Keep hust_logo.png, aira_logo.png and beamerthemeAiRA.sty next to this file.
+% Rules: no \fontsize / \definecolor / \setbeamer* in the body. Sizes come from the theme:
+%   title 14.2 · takeaway 9 · \keynumber 12.5 · card heading 8 · body/card text 7.2 · \smalltext 6.5 · caption 6 · footer 5.2.
+%   Nothing may be larger than the slide title; card text never larger than its heading. Takeaway sits at the same y on every slide.
+% Speaker notes: \note{...} inside the frame (not shown in the PDF; see the end of this file).
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{AiRA}
 \usepackage{amsmath,amssymb,bm,graphicx}
@@ -16,8 +20,9 @@
   \titlepage
 \end{frame}
 
+% 1. Equation + definitions + takeaway pinned to the bottom
 \begin{frame}{Thêm ràng buộc vật lý giúp giảm sai số}{01 · Phương pháp}
-  \source{Nguồn: [tài liệu, mục, trang]}
+  \source{Nguồn: [tác giả, tạp chí] · Eq. 3}
   \begin{equation*}
     \min_{\rho}\; J(\rho) = \mathbf{F}^{\mathsf T}\mathbf{u}(\rho)
     \quad\text{s.t.}\quad \frac{1}{|\Omega|}\int_{\Omega}\rho\,\mathrm{d}\Omega \le V_{\mathrm f}
@@ -27,33 +32,91 @@
     \item $\rho \in [0,1]$: mật độ; $V_{\mathrm f}$: tỷ lệ thể tích
   \end{itemize}
   \begin{takeaway}Một câu người nghe cần nhớ sau slide này.\end{takeaway}
+  \note{Lời nói khi trình bày, câu đầy đủ; thêm một nhận xét phản biện nếu có (so sánh có công bằng không?).}
 \end{frame}
 
+% 2. Figure left, labelled columns; status tag marks what is NOT verified
 \begin{frame}{Kết quả chính đặt ngay trong tiêu đề}{02 · Kết quả}
-  \source{Nguồn: results/case\_a/summary.csv}
+  \source{Nguồn: [tác giả, tạp chí] · Fig. 4}
+  \statustag{Dự kiến · chưa kiểm chứng}
   \begin{columns}[T]
     \column{0.55\textwidth}
+      \collabel{Tên hình / điều kiện}
       % \includegraphics[width=\linewidth]{figures/result.pdf}
       \rule{\linewidth}{35mm}
       \captionof{figure}{Điều hình cho thấy (đơn vị, điều kiện).}
     \column{0.40\textwidth}
-      \begin{card}{Nhận xét}Số liệu chính kèm đơn vị.\end{card}
+      \collabel{Nhận xét}
+      \begin{card}{Số chính}Số liệu kèm đơn vị; điều kiện so sánh.\end{card}
+  \end{columns}
+  \begin{takeaway}Kết luận của slide, một câu.\end{takeaway}
+\end{frame}
+
+% 3. Table: header fill, own row highlighted, best value in the accent colour
+\begin{frame}{Phương pháp đề xuất cho sai số thấp nhất}{03 · So sánh}
+  \source{Nguồn: [bảng, bài báo]}
+  \collabel{Sai số trung bình (cm) $\downarrow$, trên tập test}
+  \begin{airatable}{lRRR}
+    \hdr \hc{Phương pháp} & \hc{Mềm} & \hc{Khớp} & \hc{Cứng} \\ \midrule
+    Baseline A & 17,4 & 11,2 & 155,7 \\
+    Baseline B & 9,0 & 8,7 & 67,6 \\
+    \hit \best{Đề xuất} & \best{3,6} & \best{2,4} & \best{27,3} \\
+  \end{airatable}
+  \captionof{table}{Số liệu theo bài báo; điều kiện đánh giá như nhau.}
+  \begin{takeaway}Giảm sai số 2–3 lần so với baseline tốt nhất.\end{takeaway}
+\end{frame}
+
+% 4. Pipeline as a row of boxes
+\begin{frame}{Quy trình gồm bốn bước nối tiếp}{04 · Phương pháp}
+  \source{Nguồn: [tác giả, tạp chí]}
+  \collabel{Pipeline}
+  \flow{Dữ liệu,Mã hoá,Mô hình,Dự đoán}
+  \begin{takeaway}Mỗi bước có đầu vào và đầu ra rõ ràng.\end{takeaway}
+\end{frame}
+
+% 5. Block diagram (TikZ, theme styles) + key numbers; use a diagram only when it helps (not on every slide)
+\begin{frame}{Sơ đồ khối cho thấy dữ liệu đi qua đâu}{05 · Sơ đồ}
+  \source{Nguồn: [tác giả, tạp chí]}
+  \collabel{Hàm loss kết hợp dữ liệu và vật lý}
+  \begin{tikzpicture}[airadiag,x=0.95mm,y=1mm]
+    \node[abox] (d) at (12,0) {Đầu vào};
+    \node[abox hl] (g) at (40,0) {Mô hình};
+    \node[abox] (y) at (66,0) {$\hat{Y}$};
+    \node[abox] (a) at (104,5) {Loss dữ liệu};
+    \node[abox] (b) at (104,-5) {Loss vật lý};
+    \node[abox hl] (l) at (133,0) {$\mathcal{L}$};
+    \draw[aarrow] (d)--(g); \draw[aarrow] (g)--(y);
+    \foreach \t in {a,b} {\draw[aarrow] (y.east)--(\t.west); \draw[aarrow] (\t.east)--(l.west);}
+  \end{tikzpicture}
+  \par\vspace{3mm}
+  \begin{columns}[T]
+    \column{0.3\textwidth}\keynumber{3,31 nm}{sai số của ensemble}
+    \column{0.3\textwidth}\keynumber{0,98 s}{thời gian mỗi dự đoán}
+    \column{0.3\textwidth}\keynumber{2 triệu}{số nút tối đa}
+  \end{columns}
+  \begin{takeaway}Dữ liệu và vật lý cùng ràng buộc một dự đoán.\end{takeaway}
+\end{frame}
+
+% 6. Reference slide (before the thank-you slide): two columns, groups with \refhead, entries with \refitem
+\begin{frame}{Tài liệu chính và nguồn hình}{06 · Tài liệu tham khảo}
+  \source{Danh sách đầy đủ: [đường dẫn hoặc DOI]}
+  \begin{columns}[t]
+    \column{0.47\textwidth}
+      \refhead{Bài báo chính}
+      \refitem{Tác giả A., Tác giả B. Tên bài báo. Tạp chí 12, 345 (2024)}
+      \vspace{1mm}
+      \refhead{Nguồn hình}
+      \refitem{Tác giả et al. 2024: Fig. 1, 3 (cắt từ bản gốc)}
+      \refitem{Sơ đồ khối: vẽ lại để minh hoạ, không phải kết quả gốc}
+    \column{0.47\textwidth}
+      \refhead{Phương pháp liên quan}
+      \refitem{Tác giả C. et al. Tên bài báo. Tạp chí (năm)}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Bảng so sánh: dòng của mình được tô màu}{03 · So sánh}
-  \source{Nguồn: [bảng, bài báo]}
-  \centering
-  \begin{tabular}{lrr}
-    \toprule
-    Phương pháp & $J$ (N·m) $\downarrow$ & Thời gian (s) $\downarrow$ \\
-    \midrule
-    Baseline & 1.00 & 120 \\
-    \rowcolor{airaTint}\textbf{\color{airaAccent}Đề xuất} & \textbf{\color{airaAccent}0.98} & \textbf{\color{airaAccent}95} \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
 \thanksframe{Câu hỏi và thảo luận}
+
+% Speaker notes as a PDF: put  \setbeameroption{show only notes}  before \begin{document}
+% (or {show notes on second screen=right} for a presenter view), then rebuild.
 
 \end{document}

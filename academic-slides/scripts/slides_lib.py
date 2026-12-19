@@ -473,7 +473,7 @@ def video(slide, path, poster, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300
     return mv
 
 
-def thanks_slide(prs, message="Cảm ơn thầy cô và các bạn đã lắng nghe!", sub="Câu hỏi và thảo luận",
+def thanks_slide(prs, message="Cảm ơn đã lắng nghe!", sub="Câu hỏi và thảo luận",
                  contact=""):
     """Closing slide (always the last slide): a large centred thank-you line, an accent rule and a
     small line for questions; contact (e-mail, lab website) only if the user gives it."""

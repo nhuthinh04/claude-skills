@@ -2,7 +2,8 @@
 
     python check_figure.py figure3.pdf [more.pdf ...] [--width 183] [--max-height 220] [--no-preview]
 
-Checks: page width = 183 mm (±0.3), height <= max, every font embedded and Arial (no Type 3).
+Checks: page width = 183 mm (±0.3), height <= max, every font embedded and Arial (no Type 3). The house rules
+that need the live figure (grid, titles, key position, palette) are checked by figkit's Canvas.save.
 Needs poppler-utils (pdfinfo, pdffonts, pdftoppm).
 """
 import argparse
@@ -44,6 +45,9 @@ def check_pdf(path, width_mm=183.0, max_height_mm=220.0, preview=True, quiet=Fal
         # columns: name type [encoding] emb sub uni object ID
         if ' no ' in f' {" ".join(cols[-5:-2])} ':
             ok = False; msgs.append(f'font {name} not embedded')
+    creator = re.search(r'Creator:\s+(.*)', info)
+    if not (creator and creator.group(1).strip() == 'figkit'):
+        msgs.append('note: not saved by figkit Canvas.save - grid, titles, key position and palette were NOT checked')
     png = None
     if preview:
         stem = path[:-4] if path.lower().endswith('.pdf') else path

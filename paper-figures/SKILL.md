@@ -12,6 +12,26 @@ skill reproduces that by drawing every panel from the saved data into ONE matplo
 size is fixed in millimetres, instead of pasting separately exported images. Drawing from data is
 what keeps fonts at their true size and lets columns and rows line up exactly.
 
+## Four rules that are easy to forget (the script enforces them)
+
+1. **Grid on** in every plot of values (curves, bars, scatter): light, dotted, under the data. `use_style()`
+   switches it on; never write `ax.grid(False)`. Images and fields have none.
+2. **Keys and notes go BELOW the subfigures they explain**, never above them:
+   `legend_row(cv, None, items_from(ax1, ax2), under=[ax1, ax2])`. An empty corner beside or below a panel
+   is also fine (`legend_column`).
+3. **No subfigure titles.** The panel letter and the caption describe the panel. A title is allowed only when
+   panels look so alike that axis names, keys and the caption cannot tell them apart (same axes, different
+   case): then `cv.subfig_title(..., distinguishes='a, b: ...')`. Never `ax.set_title` or `suptitle`.
+4. **One colour tone in the whole paper**: only `fk.COLORS`, their tints (`fk.tint`) and the colormaps
+   `paper_blue`, `paper_orange`, `paper_div`, `gray`. No matplotlib defaults, `viridis`, `jet`, `tab10` or
+   hand-picked hex values.
+
+Draw with `figkit.Canvas` and save with `cv.save(...)`: it checks all four, prints `[house] ERROR ...` and
+stops with an error while one is broken. Fix the figure; do not pass `strict=False`, do not call
+`fig.savefig` yourself. A deliberate exception needs a reason in the code (`cv.no_grid(ax, reason)`,
+`cv.allow_colors([...], reason)`, `cv.allow_cmap(name, reason)`) and is listed in the report. If figures
+must be drawn without figkit (another language or tool), check these four by hand and say so.
+
 Reference figures the user made by hand (look at them before a new layout, if present):
 `figures/*.png` in the paper folder.
 
@@ -26,10 +46,12 @@ Reference figures the user made by hand (look at them before a new layout, if pr
 | Axis names | 7 pt, always with the unit in parentheses: `Time (s)`, `Compliance (N·m)`. Dimensionless quantities get no unit (`Iteration`, `Volume fraction`). |
 | Tick numbers | 6 pt |
 | Labels inside a subfigure (legend or annotation inside a plot) | 5 pt, in the same light-gray rounded frame as the shared labels outside (`use_style()` frames every `ax.legend`; for a text label use `ax.text(..., bbox=figkit.LABEL_BOX)`), so they stand apart from the data. Place the frame where it covers no data. |
-| Shared labels outside the subfigures (e.g. one legend row for the whole figure) | 7 pt, inside one light-gray rounded frame (`legend_row` draws it), so the labels do not float on the page |
+| Shared labels outside the subfigures (e.g. one legend row for the whole figure) | 7 pt, inside one light-gray rounded frame (`legend_row` draws it), so the labels do not float on the page. **Placed below the subfigures they explain** (at their foot), never above them |
 | Text lines under image panels (result values such as *J*, Iter, Time) | 7 pt |
 | Panel letters | a, b, c ... lower case, **Arial bold 8 pt**, top-left corner of each subfigure. |
-| Subfigure titles | None by default. Add a short one (7 pt) only when it makes the panel easier to read, e.g. method names over compared columns or the case of a plot ("Isotropic, SSSS"). **Every subfigure or column title sits LOWER than the panel letters, never on their line**: the bold letter stands alone in the corner and the title's top is `TITLE_DROP` = 2.4 mm below the top of the letter, the same in every figure of the paper. Use `cv.subfig_title(x, y_letter, s)`; it returns the y where the plot or image under it starts (`y_letter + TITLE_BELOW`). A header row of column titles over a grid gets the first row's letter at the header's level, so the titles still sit lower than it. Row titles written vertically on the left are not affected. |
+| Subfigure titles | **None.** Only to tell apart panels that look the same (same axes, different case or method), with `distinguishes=` saying which. Then 7 pt, and **every title sits LOWER than the panel letters, never on their line**: the bold letter stands alone in the corner and the title's top is `TITLE_DROP` = 2.4 mm below the top of the letter, the same in every figure of the paper (`cv.subfig_title(x, y_letter, s, distinguishes=...)` returns where the plot under it starts). A header row of column titles over a grid gets the first row's letter at the header's level. Row titles written vertically on the left are not affected. Schematic figures may name their parts. |
+| Grid | On in every plot of values: major ticks, light dotted `GRID_COLOR`, 0.45 pt, under the data. None on images, density/stress fields and schematics. A twin y-axis does not draw a second grid. |
+| Colour tone | One palette for all figures of a paper (see "Colours"). |
 | Schematic figures (overview, workflow, model architecture) | All text inside boxes, next to arrows and on drawings is 7 pt (not 5 pt) - these figures are read for their text; panel titles 7 pt, panel letters bold 8 pt. Make boxes big enough for 7 pt rather than shrinking the font. |
 | Output | PDF (vector, fonts embedded as TrueType, images inside rasterized at 600 dpi). |
 | Plot frame | Result plots (curves, bars, scatter) show only the left and bottom axes: **no top and right spines**, so the frame does not box in the data (`use_style()` sets this). Keep a right spine only where it carries a second y-axis (`twinx`), and then drop the left one on that twin. Image panels (density fields) have no axes at all. |
@@ -42,19 +64,32 @@ rebuilt by hand.
 ## Tools
 
 `scripts/figkit.py` (import it with `sys.path.insert(0, '<this skill>/scripts')`):
-- `use_style()` - Arial, the sizes above, `pdf.fonttype=42`. Warns if Arial is missing.
-- `Canvas()` - 183 mm wide figure. `cv.axes(x, y_top, w, h)` places an axes box in mm measured
+- `use_style()` - Arial, the sizes above, grid on, palette as default colour cycle and colormap, `pdf.fonttype=42`. Warns if Arial is missing.
+- `Canvas()` - 183 mm wide figure (`schematic=True` for overview / architecture drawings). `cv.axes(x, y_top, w, h)` places an axes box in mm measured
   from the top-left corner; `cv.text(...)`, `cv.panel_label('a', x, y)`; `cv.save('fig.pdf')` sets
-  the height from the content, saves at the exact page size and runs the checker.
+  the height from the content, saves at the exact page size and runs the checks (page, fonts, house rules).
 - `columns(n, gap, left, right, weights)` - x positions and widths of n columns that add up to 183 mm.
-- `cv.subfig_title(x, y_letter, s, ha)` - a 7 pt subfigure/column title set `TITLE_DROP` mm lower than the panel letters; returns where the content below starts. (`panel_title` is the same, kept for older scripts.)
-- `legend_column(cv, x, y, items)` - the same framed legend as one column, to fill an empty corner (e.g. below a single image) instead of adding a row under the figure.
-- `legend_row(cv, y, items)` - one centred legend line (7 pt) shared by the whole figure, placed outside the panels.
+- `legend_row(cv, y, items, under=[axes])` - one framed key line (7 pt) shared by panels; with `y=None` it is put below the axes in `under` (or below everything). It returns the y under the frame: start the next row from there.
+  Items: `items_from(ax1, ax2)` (from the `label=` of the plotted data), or `sample_line(colour, ls, marker)` / `sample_patch(colour)` with a text.
+- `legend_column(cv, x, y, items)` - the same framed key as one column, to fill an empty corner below or beside a panel.
+- `cv.subfig_title(x, y_letter, s, ha, distinguishes=...)` - the rare title; returns where the content below starts. (`panel_title` is the same, for schematics and older scripts.)
+- `COLORS[name]`, `tint(name, strength)`, `set_palette(blue=..., ...)` - the paper's colours.
 - `LABEL_BOX`, `FRAME` - the frame style of all label blocks; pass `bbox=LABEL_BOX` to a text label inside a plot.
 - `SIZE`, `LW` - the house sizes, use them instead of literal numbers.
 
 `scripts/check_figure.py fig.pdf ...` - checks width = 183 mm, height limit, every font Arial and
-embedded, and writes `fig_preview.png` (200 dpi). It runs automatically from `Canvas.save`.
+embedded, writes `fig_preview.png` (200 dpi), and says when a PDF was not saved by figkit (then the four
+house rules were not checked). It runs automatically from `Canvas.save`.
+
+```python
+fk.use_style(); cv = fk.Canvas(); cols = fk.columns(2, gap=14, left=11, right=2); axes = []
+for i, (x, w) in enumerate(cols):
+    ax = cv.axes(x, 4, w, 36); ax.plot(t, y1[i], color=fk.COLORS['blue'], label='Proposed')
+    ax.plot(t, y2[i], color=fk.COLORS['orange'], ls='--', label='Baseline')
+    ax.set_xlabel('Time (s)'); ax.set_ylabel('Residual'); cv.panel_label('ab'[i], x - 11, 0); axes.append(ax)
+fk.legend_row(cv, None, fk.items_from(*axes), under=axes)    # below the panels
+cv.save('figure3.pdf')                                       # grid, titles, key position, palette checked
+```
 
 ## Workflow
 
@@ -70,10 +105,13 @@ embedded, and writes `fig_preview.png` (200 dpi). It runs automatically from `Ca
    letter. Images keep their true aspect ratio (set the box height from the width).
 4. **Draw from data** into the canvas. If a subfigure only exists as an image/PDF exported at another
    size, re-export it from its data at the final size rather than scaling it, so fonts stay correct.
-5. **Save as PDF** with `cv.save(...)`, never with `bbox_inches='tight'` or `tight_layout()` (both
-   change the page width).
+5. **Save as PDF** with `cv.save(...)`, never with `fig.savefig`, `bbox_inches='tight'` or
+   `tight_layout()` (they change the page width and skip the checks). Fix every `[house] ERROR` and read
+   each `[house] WARN`.
 6. **Look at the preview PNG** (open it) and fix overlaps, clipped text, misaligned boxes, empty
-   space, unreadable labels. Re-run until the check prints OK and the preview looks right.
+   space, unreadable labels. Also check by eye what the script cannot: grid visible, keys under their
+   panels, no title that only repeats the caption, the same tone as the paper's other figures (open them
+   side by side). Re-run until the check prints OK and the preview looks right.
 7. **Check the science, not only the layout**: compare one or two numbers printed in the figure
    (values under images, annotated points, axis ranges) with the result file they came from, and
    read the caption against the evidence (next section). A figure can pass `check_figure` and still
@@ -121,7 +159,8 @@ means a method in the result figures (e.g. orange = the baseline method) must no
 schematic. Draw the schematic with matplotlib patches/arrows on mm axes (no generated images).
 An overview that reads as one diagram (input -> loop -> output) gets no panel letters at all; its
 part titles then sit at the top. Use letters only when the text refers to parts separately (e.g. an
-architecture figure with a loop and two network details).
+architecture figure with a loop and two network details). Draw them on `fk.Canvas(schematic=True)`: part
+titles (`cv.panel_title`) are allowed there and no grid is required; the palette rule still applies.
 
 ## Proposing figures for a paper
 
@@ -134,21 +173,31 @@ and its supporting curves together.
 
 - Images (density fields, photos): `ax.imshow(..., interpolation='nearest', origin='lower',
   extent=...)`, `ax.set_aspect('equal')`, `ax.axis('off')`; these are rasterized inside the vector PDF.
-- Lines 0.8-1.0 pt, axes 0.5 pt, light dotted grid only if it helps reading values.
+- Lines 0.8-1.0 pt, axes 0.5 pt, light dotted grid always on in value plots. For bars a horizontal grid
+  is enough: `ax.xaxis.grid(False)`.
 - Number formats: keep 3-4 significant digits; use the same format for all values in one figure.
 - Scientific notation in text: `1.908×10⁻²` (Unicode superscripts) or mathtext `$1.908\times10^{-2}$`.
 - Colours: see "Colours that can be named" below.
 
-## Colours that can be named
+## Colours that can be named, in one tone
 
-The text of the paper refers to the figure by colour ("the blue curve", "orange squares mark FEM-TO",
-"đường màu xanh lá"), so every colour that carries meaning must be one a reader names the same way
-at first sight. Rules:
+The figures of a paper are seen side by side: they must look like one family. And the text refers to them by
+colour ("the blue curve", "orange squares mark FEM-TO", "đường màu xanh lá"), so every colour that carries
+meaning must be one a reader names the same way at first sight. Rules:
 
-- Use `figkit.COLORS` (blue, orange, green, red, purple, brown, gray, black): plain hues that are far
-  apart. Do not use two shades of one hue for two different things (light blue vs dark blue), nor
-  colours sampled from a colormap (viridis, tab20) for categories, because the text cannot say which
-  is which.
+- **One palette per paper**: `figkit.COLORS` (blue, orange, green, red, purple, brown, gray, black). Fills,
+  bands and secondary series are tints of the same colour (`fk.tint('blue')`). No colour from anywhere else:
+  not matplotlib's default cycle, not another library's theme, not a figure script's own hex values. Schematic
+  and overview figures use the same palette as the result figures.
+- **Continuous fields** use colormaps of the same family: `paper_blue` (values from zero), `paper_orange`,
+  `paper_div` (blue - white - orange, signed values), `gray` for density ("black = solid, white = void").
+  Not `viridis`, `jet`, `coolwarm`; a field convention of the discipline that must be kept is a deliberate
+  exception (`cv.allow_cmap`), used in every figure that shows that quantity. Figures taken unchanged from
+  another paper keep their colours.
+- A paper (or journal) that wants other colours sets them **once**, `fk.set_palette(...)` in one style file
+  that every figure script imports, then all figures are redrawn.
+- Do not use two shades of one hue for two different things (light blue vs dark blue), nor colours sampled
+  from a colormap for categories, because the text cannot say which is which.
 - One colour = one meaning in every figure of the paper (e.g. blue = DPNN-TO, orange = FEM-TO). Write
   the mapping as a dict in the figure script (`METHOD_COLOR = {'DPNN': 'blue', ...}`) and look colours
   up by name, so the caption and the plot cannot drift apart.
@@ -156,8 +205,7 @@ at first sight. Rules:
   "other" items (e.g. "gray lines: the other 25 cases").
 - Pair each colour with a marker or line style (circle/square, solid/dashed), so the figure still
   reads in grayscale and for colour-blind readers, and the caption can say "blue circles".
-- Colormaps for continuous fields (density, stress) are fine; describe them by their ends
-  ("black = solid, white = void").
+- Describe a colormap by its ends ("white = 0, dark blue = maximum").
 - When proposing or finishing a figure, list the colour ↔ meaning pairs in the report so the user can
   copy them into the caption.
 

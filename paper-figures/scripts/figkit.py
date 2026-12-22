@@ -14,14 +14,23 @@ Usage (from any project):
 
 Everything is positioned in mm from the top-left corner of the page, so columns and rows line
 up exactly and nothing (tight_layout, bbox_inches='tight') can change the final width.
+
+`Canvas.save` also enforces the house rules that are easy to forget, and stops the script while one is
+broken: grid on in data plots (it is switched on by default), keys outside the panels BELOW them, no
+subfigure titles unless they tell look-alike panels apart, and only the paper's colours / colormaps.
 """
+import colorsys
 import os
-import subprocess
+import warnings
 
 import matplotlib
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.collections import PathCollection, QuadMesh  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, to_rgb  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 
 MM = 1 / 25.4  # inch per mm
 
@@ -40,12 +49,48 @@ SIZE = dict(
     schematic=7,    # all text of overview / workflow / architecture diagrams (boxes, arrows, drawings)
 )
 
-LW = dict(axes=0.5, line=0.9, grid=0.3, tick_len=2.0)
+LW = dict(axes=0.5, line=0.9, grid=0.45, tick_len=2.0)
+GRID_COLOR = '#c4c8ce'
 
 # Colours a reader names the same way at first sight, so the text can refer to them ("the blue curve").
 # Look them up by name: COLORS['blue']. One colour = one meaning across all figures of a paper.
 COLORS = dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', purple='#7b3294',
               brown='#8c564b', gray='#8c8c8c', black='#1a1a1a')
+
+# All figures of one paper share ONE tone: these colours, their light tints (fk.tint) for fills, and the
+# colormaps built from them for continuous fields. A paper that needs other colours calls set_palette once,
+# in one style file that every figure script imports.
+PAPER_CMAPS = ('paper_blue', 'paper_orange', 'paper_div', 'gray', 'binary', 'Greys')
+
+
+def color(c):
+    """A palette name ('blue') or any matplotlib colour."""
+    return COLORS.get(c, c) if isinstance(c, str) else c
+
+
+def tint(c, strength=0.25):
+    """Light shade of a palette colour (fills, bands, the second series of one method)."""
+    return tuple(1 - strength * (1 - v) for v in to_rgb(color(c)))
+
+
+def _register_cmaps():
+    maps = {'paper_blue': ['#ffffff', COLORS['blue']], 'paper_orange': ['#ffffff', COLORS['orange']],
+            'paper_div': [COLORS['blue'], '#f7f7f7', COLORS['orange']]}
+    for name, stops in maps.items():
+        cmap = LinearSegmentedColormap.from_list(name, stops)
+        for cm in (cmap, cmap.reversed()):
+            with warnings.catch_warnings():                 # re-registering after set_palette is intended
+                warnings.simplefilter('ignore', UserWarning)
+                matplotlib.colormaps.register(cm, name=cm.name, force=True)
+
+
+def set_palette(**colors):
+    """Replace palette colours, e.g. set_palette(blue='#1f4e79', orange='#c55a11'). Call it before use_style()."""
+    COLORS.update(colors)
+    _register_cmaps()
+
+
+_register_cmaps()
 
 
 # Frame of every label block: the shared legends outside the panels (legend_row / legend_column) and,
@@ -64,7 +109,14 @@ TITLE_BELOW = TITLE_DROP + TITLE_LINE + 0.5       # content under a titled lette
 
 def use_style():
     """Global matplotlib settings for the house style. Call once before drawing."""
+    _register_cmaps()
     plt.rcParams.update({
+        # grid ON in every plot (axis-off panels and images do not show it), light, dotted, under the data
+        'axes.grid': True, 'axes.grid.which': 'major', 'axes.axisbelow': True,
+        'grid.color': GRID_COLOR, 'grid.linewidth': LW['grid'], 'grid.linestyle': ':', 'grid.alpha': 1.0,
+        # defaults stay inside the paper's colours, also when a script does not name any
+        'axes.prop_cycle': matplotlib.cycler(color=list(COLORS.values())),
+        'image.cmap': 'paper_blue',
         'font.family': 'sans-serif',
         'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'],
         'font.size': SIZE['tick'],
@@ -111,15 +163,40 @@ def columns(n, gap=4.0, left=0.0, right=0.0, width=WIDTH_MM, weights=None):
     return out
 
 
-class Canvas:
-    """A figure of fixed width whose content is placed in mm from the top-left corner."""
+class HouseStyleError(SystemExit):
+    """Raised by Canvas.save while a house rule is broken (the PDF and preview are still written)."""
 
-    def __init__(self, width_mm=WIDTH_MM, max_height_mm=MAX_HEIGHT_MM):
+
+class Canvas:
+    """A figure of fixed width whose content is placed in mm from the top-left corner.
+    schematic=True for overview / architecture drawings: no grid requirement, part titles allowed."""
+
+    def __init__(self, width_mm=WIDTH_MM, max_height_mm=MAX_HEIGHT_MM, schematic=False):
         self.W = float(width_mm)
         self.max_H = float(max_height_mm)
+        self.schematic = schematic
         self.fig = plt.figure(figsize=(self.W * MM, 1.0))
         self._items = []          # (kind, artist, geometry)
         self.bottom = 0.0         # lowest mm used so far
+        self._aux = set()         # axes that only hold a key sample or a frame
+        self._roles = {}          # text artist -> 'panel' | 'title' | 'key'
+        self._titles = []         # (string, distinguishes)
+        self._keys = []           # shared keys drawn by legend_row / legend_column: (x0, top, x1, bottom) mm
+        self._no_grid = {}        # axes -> reason
+        self._colors, self._cmaps = set(), set()     # extra colours / colormaps allowed, with a reason
+
+    # -- deliberate exceptions (each one needs a reason; mention it in the report to the user) --
+    def no_grid(self, ax, reason):
+        ax.grid(False)
+        self._no_grid[ax] = reason
+
+    def allow_colors(self, colors, reason):
+        assert reason, 'say why these colours are needed'
+        self._colors.update(to_rgb(c) for c in colors)
+
+    def allow_cmap(self, name, reason):
+        assert reason, 'say why this colormap is needed'
+        self._cmaps.add(name)
 
     # -- placement -----------------------------------------------------------------------------
     def axes(self, x, y, w, h, **kw):
@@ -138,23 +215,179 @@ class Canvas:
         self.bottom = max(self.bottom, y + (kw['fontsize'] * 0.3528 * 1.25 if va == 'top' else 0))
         return t
 
-    def subfig_title(self, x, y_letter, s, ha='left'):
-        """Title of a subfigure or column (7 pt), set LOWER than the panel letters: its top is TITLE_DROP mm
-        below the top of the letters (y_letter), the same in every figure. Returns the y where the content
-        under the title starts (y_letter + TITLE_BELOW)."""
-        self.text(x, y_letter + TITLE_DROP, s, size=SIZE['title'], ha=ha)
+    def _title(self, x, y, s, ha, distinguishes):
+        self._roles[self.text(x, y, s, size=SIZE['title'], ha=ha)] = 'title'
+        self._titles.append((s, distinguishes))
+
+    def subfig_title(self, x, y_letter, s, ha='left', distinguishes=None):
+        """Title of a subfigure or column - ONLY when panels look so alike that axis names, keys and the
+        caption cannot tell them apart; say which in `distinguishes` (e.g. 'a, b: same axes, two load
+        cases'). Set LOWER than the panel letters (TITLE_DROP mm below their top). Returns the y where the
+        content under the title starts (y_letter + TITLE_BELOW)."""
+        self._title(x, y_letter + TITLE_DROP, s, ha, distinguishes)
         return y_letter + TITLE_BELOW
 
-    def panel_title(self, x, y_letter, s, ha='left', gap=None):
-        """Same as subfig_title (kept for older scripts); gap overrides TITLE_DROP, e.g. for a figure
-        without panel letters. Returns the y just below the title."""
+    def panel_title(self, x, y_letter, s, ha='left', gap=None, distinguishes=None):
+        """Same as subfig_title (kept for schematic figures and older scripts); gap overrides TITLE_DROP,
+        e.g. for a figure without panel letters. Returns the y just below the title."""
         gap = TITLE_DROP if gap is None else gap
-        self.text(x, y_letter + gap, s, size=SIZE['title'], ha=ha)
+        self._title(x, y_letter + gap, s, ha, distinguishes)
         return y_letter + gap + TITLE_LINE
 
     def panel_label(self, letter, x, y):
         """Bold 8 pt panel letter whose top-left corner is at (x, y) mm."""
-        return self.text(x, y, letter, size=SIZE['panel'], fontweight='bold', ha='left', va='top')
+        t = self.text(x, y, letter, size=SIZE['panel'], fontweight='bold', ha='left', va='top')
+        self._roles[t] = 'panel'
+        return t
+
+    # -- house rules ---------------------------------------------------------------------------
+    def _all_axes(self):
+        out = list(self.fig.axes)
+        for ax in list(out):
+            out += getattr(ax, 'child_axes', [])
+        return [a for a in out if a.get_visible()]
+
+    def _box_mm(self, bb):
+        """display bbox -> (x0, top, x1, bottom) in mm from the top-left corner."""
+        k = self.fig.dpi * MM
+        return bb.x0 / k, self.H - bb.y1 / k, bb.x1 / k, self.H - bb.y0 / k
+
+    def _off_palette(self, c):
+        rgb = np.array(to_rgb(c))
+        if colorsys.rgb_to_hsv(*rgb)[1] < 0.12 or max(rgb) < 0.2:     # grays, white, black
+            return False
+        for p in [np.array(to_rgb(v)) for v in COLORS.values()] + [np.array(v) for v in self._colors]:
+            for base in (1.0, 0.0):                                    # a tint (to white) or a shade (to black)
+                d = p - base
+                t = float(np.clip(np.dot(rgb - base, d) / max(np.dot(d, d), 1e-9), 0, 1))
+                if np.linalg.norm(rgb - (base + t * d)) < 0.06:
+                    return False
+        return True
+
+    def _colour_problems(self):
+        colours, cmaps = set(), set()
+        allowed = set(PAPER_CMAPS) | {n + '_r' for n in PAPER_CMAPS} | self._cmaps
+
+        def add(c):
+            c = np.atleast_2d(matplotlib.colors.to_rgba_array(c))
+            for r, g, b, a in c[:50]:
+                if a > 0 and self._off_palette((r, g, b)):
+                    colours.add(matplotlib.colors.to_hex((r, g, b)))
+
+        def mapped(cm):
+            if cm.name in allowed:
+                return
+            if cm.name == 'from_list':
+                add(cm(np.linspace(0, 1, 5)))
+            else:
+                cmaps.add(cm.name)
+
+        for t in self.fig.findobj(matplotlib.text.Text):
+            if t.get_visible() and t.get_text().strip():
+                add(t.get_color())
+        for ax in self._all_axes():
+            for ln in ax.lines:
+                add(ln.get_color())
+                if ln.get_marker() not in (None, 'None', '', ' '):
+                    for c in (ln.get_markerfacecolor(), ln.get_markeredgecolor()):
+                        if not (isinstance(c, str) and c in ('none', 'auto')):
+                            add(c)
+            for p in ax.patches:
+                for c in (p.get_facecolor(), p.get_edgecolor()):
+                    add([c])
+            for im in ax.images:
+                a = im.get_array()
+                if a is not None and np.ndim(a) == 2:                  # RGB pictures are not recoloured
+                    mapped(im.get_cmap())
+            for col in ax.collections:
+                if col.get_array() is not None:
+                    mapped(col.get_cmap())
+                else:
+                    for c in (col.get_facecolor(), col.get_edgecolor()):
+                        if len(c):
+                            add(c)
+        out = []
+        if colours:
+            out.append(f'colours outside the paper palette: {", ".join(sorted(colours)[:8])} - use fk.COLORS[name] '
+                       'or fk.tint(name); a deliberate extra colour: cv.allow_colors([...], reason=...)')
+        if cmaps:
+            out.append(f'colormap(s) {", ".join(sorted(cmaps))} do not match the paper tone - use paper_blue, '
+                       'paper_orange, paper_div or gray (deliberate: cv.allow_cmap(name, reason=...))')
+        return out
+
+    def check_house(self):
+        """(errors, warnings) for the drawn figure. Called by save()."""
+        r = self.fig.canvas.get_renderer()
+        self.fig.canvas.draw()
+        errors, warns = [], []
+        axes = [a for a in self._all_axes() if a not in self._aux]
+        has_data = lambda a: bool(a.lines or a.collections or a.patches or a.images)
+        is_field = lambda a: bool(a.images) or any(isinstance(c, QuadMesh) or 'Contour' in type(c).__name__
+                                                   for c in a.collections)
+        panels = [(a, self._box_mm(a.get_window_extent(r))) for a in axes if has_data(a)]
+        name = lambda box: f'panel at x={box[0]:.0f} mm, y={box[1]:.0f} mm'
+        grid_on = lambda a: any(g.get_visible() for g in a.get_xgridlines() + a.get_ygridlines())
+
+        # 1. grid in every data plot (twin axes: one of the pair is enough)
+        if not self.schematic:
+            for a, box in panels:
+                if not a.axison or is_field(a) or a in self._no_grid or a.name == '3d':
+                    continue
+                pair = [b for b, bx in panels if np.allclose(bx, box, atol=0.3)]
+                if not any(grid_on(b) for b in pair):
+                    errors.append(f'no grid in the {name(box)} - remove ax.grid(False), or cv.no_grid(ax, reason)')
+
+        # 2. no titles unless they tell look-alike panels apart
+        for a in axes:
+            if any(a.get_title(loc=loc).strip() for loc in ('left', 'center', 'right')):
+                errors.append(f'ax.set_title("{a.get_title() or a.get_title(loc="left")}"): delete it (the caption '
+                              'describes the panel), or cv.subfig_title(..., distinguishes=...) if really needed')
+        if getattr(self.fig, '_suptitle', None) is not None and self.fig._suptitle.get_text().strip():
+            errors.append('fig.suptitle: a journal figure has no overall title (the caption does that)')
+        if not self.schematic:
+            for s_, why in self._titles:
+                if not why:
+                    errors.append(f'subfigure title "{s_}" without distinguishes=: delete it, or say which '
+                                  'look-alike panels it tells apart')
+            for a, box in panels:
+                for t in a.texts:
+                    if t.get_text().strip() and self._box_mm(t.get_window_extent(r))[3] <= box[1] + 0.3:
+                        warns.append(f'"{t.get_text()[:30]}" sits above the {name(box)} like a title - delete it')
+            overlap = lambda b1, b2: min(b1[2], b2[2]) - max(b1[0], b2[0]) > 1.0
+            for kind, art, _ in self._items:
+                if kind != 'text' or art in self._roles:
+                    continue
+                tb = self._box_mm(art.get_window_extent(r))
+                under = [box for _, box in panels if overlap(tb, box) and -0.3 <= box[1] - tb[3] < 5]
+                over = [box for _, box in panels if overlap(tb, box) and -0.3 <= tb[1] - box[3] < 10]
+                if under and not over:
+                    warns.append(f'"{art.get_text()[:30]}" sits above the {name(under[0])} like a title - '
+                                 'keep it only to tell look-alike panels apart (then use subfig_title)')
+
+        # 3. keys outside the panels go below the panels they explain
+        keys = list(self._keys)
+        for a in axes:
+            leg = a.get_legend()
+            if leg and leg.get_visible():
+                bb = leg.get_window_extent(r)
+                box = a.get_window_extent(r)
+                if not (box.x0 <= (bb.x0 + bb.x1) / 2 <= box.x1 and box.y0 <= (bb.y0 + bb.y1) / 2 <= box.y1):
+                    keys.append(self._box_mm(bb))
+        keys += [self._box_mm(leg.get_window_extent(r)) for leg in self.fig.legends]
+        for k in keys:
+            row = [box for _, box in panels if min(box[2], k[2]) - max(box[0], k[0]) > 1.0]
+            below_key = [b for b in row if b[1] >= k[3] - 0.5]          # panels under the key
+            above_key = [b for b in row if b[3] <= k[1] + 0.5]          # panels over the key
+            if below_key and not above_key:
+                errors.append(f'key/legend at y={k[1]:.0f} mm is ABOVE its panels: put it below them '
+                              '(fk.legend_row(cv, None, items, under=[ax1, ax2]))')
+            for a, box in panels:
+                if min(box[2], k[2]) - max(box[0], k[0]) > 0.5 and min(box[3], k[3]) - max(box[1], k[1]) > 0.5:
+                    warns.append(f'a key outside the panels overlaps the {name(box)}')
+
+        # 4. one tone for the paper
+        errors += self._colour_problems()
+        return errors, warns
 
     def note_bottom(self, y):
         """Declare that content (e.g. a legend placed by hand) reaches down to y mm."""
@@ -207,81 +440,169 @@ class Canvas:
         self._place(H)
         return H
 
-    def save(self, path, height_mm=None, check=True, preview=True):
-        """Save as PDF at the exact page size (never bbox_inches='tight'), then check it."""
+    def save(self, path, height_mm=None, check=True, preview=True, strict=True):
+        """Save as PDF at the exact page size (never bbox_inches='tight'), then check it: page width and
+        fonts (check_figure) and the house rules (grid, titles, key position, palette). With strict (default)
+        the script stops with an error while a house rule is broken; fix the figure, do not pass strict=False."""
         self.finalize(height_mm)
+        # pictures keep no grid (matplotlib would paint it over them)
+        for ax in self._all_axes():
+            if ax.images:
+                ax.grid(False)
+        # a twin axes (twinx/twiny) must not draw a second, unaligned grid
+        seen = []
+        for ax in self.fig.axes:
+            if ax in self._aux:
+                continue
+            box = ax.get_position().bounds
+            if any(np.allclose(box, b, atol=1e-3) for b in seen):
+                ax.grid(False)
+            seen.append(box)
+        errors, warns = self.check_house() if check else ([], [])
         os.makedirs(os.path.dirname(os.path.abspath(path)) or '.', exist_ok=True)
-        self.fig.savefig(path, format='pdf')
+        self.fig.savefig(path, format='pdf', metadata={'Creator': 'figkit'})
         plt.close(self.fig)
         if check:
             from check_figure import check_pdf
             check_pdf(path, width_mm=self.W, max_height_mm=self.max_H, preview=preview)
+            for w in warns:
+                print(f'[house] WARN  {w}')
+            for e in errors:
+                print(f'[house] ERROR {e}')
+            if not errors and not warns:
+                print('[house] OK    grid, titles, key position, palette')
+            if errors and strict:
+                raise HouseStyleError(f'[house] {len(errors)} rule(s) broken in {path}: fix them and run again')
         return path
 
+    def _place_below(self, under, gap=1.5):
+        """(x_center, y) in mm for a key below the axes `under` (tick labels, axis names and the text lines
+        right under them included); under=None: below everything drawn so far."""
+        H = self.bottom + 60.0
+        if under is None:
+            return None, self._extent(H)[3] + gap
+        self.H = H
+        self._place(H)
+        r = self.fig.canvas.get_renderer()
+        boxes = [self._box_mm(a.get_tightbbox(r)) for a in under]
+        x0, x1 = min(b[0] for b in boxes), max(b[2] for b in boxes)
+        y = max(b[3] for b in boxes)
+        for kind, art, _ in self._items:           # value lines such as "J = ..." under image panels
+            if kind == 'text':
+                t = self._box_mm(art.get_window_extent(r))
+                if min(t[2], x1) - max(t[0], x0) > 0 and -0.5 <= t[1] - max(b[3] for b in boxes) < 6:
+                    y = max(y, t[3])
+        return (x0 + x1) / 2, y + gap
 
 
 
-def legend_row(cv, y, items, x_center=None, size=None, gap=7.0, sample_w=7.0, frame=True):
-    """A shared legend line (7 pt, outside the subfigures) drawn on the canvas, centred at x_center (mm),
-    inside a light rounded frame (frame=False to omit). y is the top of the frame.
-    items: list of (draw_fn, text); draw_fn(ax) draws the sample into a tiny axes [0,1]x[0,1].
-    Returns the y (mm) just below the frame."""
-    size = size or SIZE['label_out']
+
+# ---- samples for keys ---------------------------------------------------------------------------
+def sample_line(c, ls='-', marker=None, lw=None):
+    def draw(ax):
+        if ls not in ('None', 'none', ''):
+            ax.plot([0, 1], [0.5, 0.5], color=color(c), ls=ls, lw=lw or LW['line'] * 1.4)
+        if marker and marker not in ('None', 'none'):
+            ax.plot([0.5], [0.5], marker=marker, color=color(c), ls='none', ms=3.5)
+    return draw
+
+
+def sample_patch(c):
+    def draw(ax):
+        ax.add_patch(matplotlib.patches.Rectangle((0.2, 0.05), 0.6, 0.9, fc=color(c), ec='none'))
+    return draw
+
+
+def items_from(*axes):
+    """Key items [(draw_fn, label), ...] from the labelled artists of the axes, without repeats:
+    legend_row(cv, None, items_from(ax1, ax2), under=[ax1, ax2])."""
+    out, seen = [], set()
+    for ax in axes:
+        for h, label in zip(*ax.get_legend_handles_labels()):
+            if label in seen:
+                continue
+            seen.add(label)
+            h = h[0] if isinstance(h, matplotlib.container.ErrorbarContainer) else h
+            if isinstance(h, Line2D):
+                draw = sample_line(h.get_color(), h.get_linestyle(), h.get_marker())
+            elif isinstance(h, PathCollection):
+                draw = sample_line(tuple(h.get_facecolor()[0]), 'None', 'o')
+            elif isinstance(h, matplotlib.container.BarContainer):
+                draw = sample_patch(h.patches[0].get_facecolor())
+            else:
+                draw = sample_patch(h.get_facecolor())
+            out.append((draw, label))
+    return out
+
+
+def _key_frame(cv, x, y, fw, fh):
+    from matplotlib.patches import FancyBboxPatch
+    fax = cv.axes(x, y, fw, fh)
+    cv._aux.add(fax)
+    fax.set_xlim(0, fw); fax.set_ylim(0, fh); fax.axis('off')
+    fax.add_patch(FancyBboxPatch((0.4, 0.4), fw - 0.8, fh - 0.8,
+                                 boxstyle=f"round,pad=0,rounding_size={FRAME['radius']}",
+                                 ec=FRAME['edgecolor'], fc=FRAME['facecolor'], lw=FRAME['linewidth'],
+                                 clip_on=False))
+
+
+def _key_item(cv, x, y, sample_w, h, draw, label, size):
+    ax = cv.axes(x, y, sample_w, h)
+    cv._aux.add(ax)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis('off')
+    draw(ax)
+    cv._roles[cv.text(x + sample_w + 1.2, y + h / 2, label, size=size, va='center')] = 'key'
+
+
+def _text_width(label, size):
     from matplotlib.textpath import TextPath
     from matplotlib.font_manager import FontProperties
-    from matplotlib.patches import FancyBboxPatch
-    fp = FontProperties(family='Arial', size=size)
-    widths = [sample_w + 1.2 + TextPath((0, 0), t, prop=fp, usetex=False).get_extents().width * 0.3528 for _, t in items]
+    fp = FontProperties(family=['Arial', 'Liberation Sans'], size=size)
+    return TextPath((0, 0), label, prop=fp, usetex=False).get_extents().width * 0.3528
+
+
+def legend_row(cv, y, items, x_center=None, size=None, gap=7.0, sample_w=7.0, frame=True, under=None):
+    """A shared key line (7 pt, outside the subfigures) in a light rounded frame, placed BELOW the panels
+    it explains: y=None puts it under the axes listed in `under` (centred on them), or under everything
+    drawn so far. items: list of (draw_fn, text) - see sample_line / sample_patch / items_from; draw_fn(ax)
+    draws into a tiny axes [0,1]x[0,1]. Returns the y (mm) just below the frame."""
+    size = size or SIZE['label_out']
+    widths = [sample_w + 1.2 + _text_width(t, size) for _, t in items]
     total = sum(widths) + gap * (len(items) - 1)
+    if y is None:
+        xc, y = cv._place_below(under)
+        x_center = x_center if x_center is not None else xc
     x = (x_center if x_center is not None else cv.W / 2) - total / 2
+    x = min(max(x, FRAME['pad_x']), cv.W - total - FRAME['pad_x'])
     h = size * 0.3528 * 1.2
     px, py = (FRAME['pad_x'], FRAME['pad_y']) if frame else (0.0, 0.0)
     if frame:
-        fw, fh = total + 2 * px, h + 2 * py
-        fax = cv.axes(x - px, y, fw, fh)
-        fax.set_xlim(0, fw); fax.set_ylim(0, fh); fax.axis('off')
-        fax.add_patch(FancyBboxPatch((0.4, 0.4), fw - 0.8, fh - 0.8,
-                                     boxstyle=f"round,pad=0,rounding_size={FRAME['radius']}",
-                                     ec=FRAME['edgecolor'], fc=FRAME['facecolor'], lw=FRAME['linewidth'],
-                                     clip_on=False))
+        _key_frame(cv, x - px, y, total + 2 * px, h + 2 * py)
+    cv._keys.append((x - px, y, x + total + px, y + h + 2 * py))
     y = y + py
     for (fn, t), w in zip(items, widths):
-        ax = cv.axes(x, y, sample_w, h)
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis('off')
-        fn(ax)
-        cv.text(x + sample_w + 1.2, y + h / 2, t, size=size, va='center')
+        _key_item(cv, x, y, sample_w, h, fn, t, size)
         x += w + gap
     cv.note_bottom(y + h + py)
     return y + h + py
 
 
 def legend_column(cv, x, y, items, size=None, sample_w=5.0, row_gap=1.6, frame=True):
-    """A shared legend as one framed column (7 pt): use it to fill an empty corner of a figure instead
-    of adding a legend row under it. (x, y) = top-left corner of the frame (mm).
+    """A shared key as one framed column (7 pt): use it to fill an empty corner of a figure (below or
+    beside a panel, never above the panels). (x, y) = top-left corner of the frame (mm).
     Returns (x_right, y_bottom) of the frame."""
     size = size or SIZE['label_out']
-    from matplotlib.textpath import TextPath
-    from matplotlib.font_manager import FontProperties
-    from matplotlib.patches import FancyBboxPatch
-    fp = FontProperties(family='Arial', size=size)
-    tw = max(TextPath((0, 0), t, prop=fp, usetex=False).get_extents().width * 0.3528 for _, t in items)
+    tw = max(_text_width(t, size) for _, t in items)
     h = size * 0.3528 * 1.2
     px, py = (FRAME['pad_x'], FRAME['pad_y']) if frame else (0.0, 0.0)
     fw = sample_w + 1.2 + tw + 2 * px
     fh = len(items) * h + (len(items) - 1) * row_gap + 2 * py
     if frame:
-        fax = cv.axes(x, y, fw, fh)
-        fax.set_xlim(0, fw); fax.set_ylim(0, fh); fax.axis('off')
-        fax.add_patch(FancyBboxPatch((0.4, 0.4), fw - 0.8, fh - 0.8,
-                                     boxstyle=f"round,pad=0,rounding_size={FRAME['radius']}",
-                                     ec=FRAME['edgecolor'], fc=FRAME['facecolor'], lw=FRAME['linewidth'],
-                                     clip_on=False))
+        _key_frame(cv, x, y, fw, fh)
+    cv._keys.append((x, y, x + fw, y + fh))
     yy = y + py
     for fn, t in items:
-        ax = cv.axes(x + px, yy, sample_w, h)
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis('off')
-        fn(ax)
-        cv.text(x + px + sample_w + 1.2, yy + h / 2, t, size=size, va='center')
+        _key_item(cv, x + px, yy, sample_w, h, fn, t, size)
         yy += h + row_gap
     cv.note_bottom(y + fh)
     return x + fw, y + fh

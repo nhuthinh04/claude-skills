@@ -44,10 +44,12 @@
       \collabel{Tên hình / điều kiện}
       % \includegraphics[width=\linewidth]{figures/result.pdf}
       \rule{\linewidth}{35mm}
-      \captionof{figure}{Điều hình cho thấy (đơn vị, điều kiện).}
+      \captionof{figure}{Điều hình cho thấy (đơn vị, điều kiện) \figreal}
     \column{0.40\textwidth}
       \collabel{Nhận xét}
-      \begin{card}{Số chính}Số liệu kèm đơn vị; điều kiện so sánh.\end{card}
+      \begin{readfig}Nhìn vào đường nét đứt: sai số giảm từ 7,5 xuống 5,6 nm.\end{readfig}
+      \vspace{1.5mm}
+      \begin{cardhl}{Chưa chốt}Ngưỡng $r_c$ còn là siêu tham số, chưa có hình biện minh.\end{cardhl}
   \end{columns}
   \begin{takeaway}Kết luận của slide, một câu.\end{takeaway}
 \end{frame}
@@ -95,6 +97,31 @@
     \column{0.3\textwidth}\keynumber{2 triệu}{số nút tối đa}
   \end{columns}
   \begin{takeaway}Dữ liệu và vật lý cùng ràng buộc một dự đoán.\end{takeaway}
+\end{frame}
+
+% 5b. Technical-explanation slide: numbered steps, "Đọc hình", "Ví dụ số", shape table, tinted "chưa chốt" card
+\begin{frame}{Từ dữ liệu thô đến đồ thị: bốn bước}{05 · Quy trình}
+  \source{Nguồn: [tác giả, tạp chí] · Fig. 1}
+  \begin{columns}[T]
+    \column{0.23\textwidth}\begin{stepcard}{1}{Đọc file}Mỗi dòng một phần tử: vị trí và hướng.\end{stepcard}
+    \column{0.23\textwidth}\begin{stepcard}{2}{Bắt cặp}Ghép các phần tử liên quan thành nhóm.\end{stepcard}
+    \column{0.23\textwidth}\begin{stepcard}{3}{Dựng đồ thị}Nhóm là nút, liên kết là cạnh.\end{stepcard}
+    \column{0.23\textwidth}\begin{stepcard}{4}{Tính feature}Vị trí, hướng, khoảng cách.\end{stepcard}
+  \end{columns}
+  \vspace{2mm}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      \collabel{Kích thước dữ liệu của một mẫu}
+      \begin{airatable}{lRY}
+        \hdr \hc{Thành phần} & \hc{Kích thước} & \hc{Ý nghĩa} \\ \midrule
+        Vị trí nút & $1\,024\times 3$ & tâm nút (nm) \\
+        Hướng nút & $1\,024\times 4$ & quaternion \\
+      \end{airatable}
+    \column{0.47\textwidth}
+      \begin{workedex}Cạnh 0 $\rightarrow$ 1: $d = 0{,}50$ nm; góc $30^\circ$. Số lấy từ file [tên file], frame 0.\end{workedex}
+  \end{columns}
+  % caption of a figure always ends with its data tag, e.g.  \captionof{figure}{Cấu trúc A \figreal}
+  \begin{takeaway}Mỗi bước có một đầu ra kiểm tra được bằng số.\end{takeaway}
 \end{frame}
 
 % 6. Reference slide (before the thank-you slide): two columns, groups with \refhead, entries with \refitem

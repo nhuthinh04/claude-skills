@@ -9,6 +9,8 @@ for f in beamerthemeAiRA.sty hust_logo.png aira_logo.png example.tex; do
 done
 mkdir -p "$dir"
 cp "$SK"/assets/beamer/{beamerthemeAiRA.sty,hust_logo.png,aira_logo.png} "$dir"/   # always the template copy
+cp "$SK/scripts/slidefig.py" "$dir"/                                   # helpers for script-drawn figures
 [ -e "$dir/$name.tex" ] && { echo "ERROR: $dir/$name.tex exists"; exit 1; }
 cp "$SK/assets/beamer/example.tex" "$dir/$name.tex"
 echo "created $dir/$name.tex (edit it; build with: latexmk -xelatex -interaction=nonstopmode $name.tex)"
+echo "script-drawn figures: put them in $dir/${name}_figs.py (import slidefig); examples: $SK/assets/figures/example_figures.py"

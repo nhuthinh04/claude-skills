@@ -94,6 +94,13 @@ def main():
     if re.search(r"\\(Large|LARGE|huge|Huge)\b", body):
         warn.append(r"\Large/\huge in the body: keep body text size")
     frames = re.findall(r"\\begin\{frame\}(.*?)\\end\{frame\}", body, re.S)
+    # figures drawn by slidefig.py are made at their final size: scaling them changes the text size
+    for opts, path in re.findall(r"\\includegraphics\s*\[([^\]]*)\]\s*\{([^}]*)\}", body_nc):
+        if re.search(r"\b(width|height|scale)\s*=", opts):
+            f = os.path.join(d, path if path.lower().endswith(".pdf") else path + ".pdf")
+            if os.path.isfile(f) and b"slidefig" in open(f, "rb").read():
+                warn.append(f"{path} is a slidefig figure but is rescaled ({opts}): include it without "
+                            "width/height and change the size in the figure script")
     if "\\thanksframe" not in body.split("\\end{document}")[0][-400:]:
         err.append(r"last slide must be \thanksframe (put the reference slide before it)")
     if "\\refitem" not in body:
@@ -111,6 +118,8 @@ def main():
             warn.append(f"frame {i}: no \\source{{...}} footer")
         if "\\includegraphics" in fr and "\\captionof" not in fr and "\\caption" not in fr:
             warn.append(f"frame {i}: figure without caption")
+        elif "\\includegraphics" in fr and not re.search(r"\\fig(real|illus)\b", fr):
+            warn.append(f"frame {i}: caption has no \\figreal / \\figillus tag (data or illustration?)")
 
     if a.build:
         r = subprocess.run(["latexmk", "-xelatex", "-interaction=nonstopmode", "-halt-on-error", os.path.basename(tex)],

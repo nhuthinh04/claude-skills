@@ -45,8 +45,8 @@ A deck that does not follow the template is the biggest failure of this skill, s
    `\usetheme`, `\definecolor`, `\setbeamercolor`, `\setbeamerfont`, `\setmainfont`. Only
    `\usepackage` math/figure/table packages.
 2. Every frame uses the theme's blocks (see "Fixed layout frame" below): `\begin{frame}{Title}{Eyebrow}`,
-   `\source`, `takeaway`, `card`, `\collabel`, `airatable`, `\flow`, `\statustag`, `\keynumber`,
-   `\thanksframe`. **Never type `\fontsize`**: font sizes come only from the theme. If a new kind of
+   `\source`, `takeaway`, `card`, `cardhl`, `stepcard`, `readfig`, `workedex`, `\collabel`, `airatable`, `\flow`,
+   `\statustag`, `\keynumber`, `\thanksframe`. **Never type `\fontsize`**: font sizes come only from the theme. If a new kind of
    block is needed, ask the user; do not invent one.
 3. If `assets/` is missing (incomplete skill install) or `new_talk.sh` reports an error, **stop and
    tell the user** (re-clone the skill repo); do not fall back to another theme, because the slides
@@ -54,7 +54,7 @@ A deck that does not follow the template is the biggest failure of this skill, s
 4. Before reporting done, run `python ~/.claude/skills/academic-slides/scripts/check_beamer.py
    slides/<file>.tex --build` and fix every `ERROR`. The check catches: another theme, own colors/fonts,
    a modified theme/logo, `\fontsize` in the body, more than 5 bullets, a missing `\thanksframe`,
-   compile errors, Overfull boxes; and (from the PDF) too many distinct font sizes, text larger than the
+   compile errors, Overfull boxes, a script-drawn figure that was rescaled; and (from the PDF) too many distinct font sizes, text larger than the
    slide title, slides whose content stops too high and leaves the bottom empty.
 5. If the project has its own `.claude/skills/academic-slides` (an old copy), it shadows the one in
    `~/.claude/skills`; tell the user and use the one in `~/.claude/skills`.
@@ -75,9 +75,9 @@ Do not choose colors or fonts yourself. Use exactly these values (both formats h
 |---|---|
 | Font | Arial (Beamer: Arial if installed, otherwise Liberation Sans / TeX Gyre Heros) |
 | Slide title | 30 pt bold, color `1B1F24`, one line (about 42 characters), must not run under the logos |
-| Eyebrow (section label above the title) | 12 pt bold, uppercase, letter-spaced, accent `1F5A96`, e.g. `03 · KẾT QUẢ` |
-| Body | 16–20 pt, color `4A505C`; left/right margin 54 pt; content area y = 140 → 490 pt |
-| Footer | 11 pt, color `6B717C`: source or note on the left, page number on the right |
+| Eyebrow (section label above the title) | 11 pt bold, uppercase, letter-spaced, accent `1F5A96`, e.g. `03 · KẾT QUẢ` |
+| Body | **12 pt** (cards, bullets, tables), 11 pt in panel boxes and captions, in-card heading 14 pt; color `4A505C`; left/right margin 54 pt; content area y = 140 → 490 pt |
+| Footer | 10 pt, color `6B717C`: source or note on the left, page number on the right |
 | Card | fill `F3F5F8`, rounded, no border, no shadow |
 | Takeaway (key message box) | fill `D3E2F1` (one step darker than the card, so the conclusion box is not mistaken for a card), bold text `1B1F24` |
 | Table | header fill `E8EDF2`, horizontal rules `D3DAE2`, no vertical rules; the user's own result row filled `EAF1F8`, accent text |
@@ -101,23 +101,24 @@ font sizes. The theme locks these; your job is to use the right block and not ad
   aligned → `takeaway` **pinned to the bottom** of the text area (same y on every slide) → footer.
   `takeaway` goes at the top level of the frame (not inside `columns`), at most one per slide, and last.
   A slide that needs no conclusion drops the takeaway, but its content must still reach about 80% of the height.
-- **Closed font scale** (Beamer units; ×2.1 ≈ pt of the pptx file), measured from the GraphFES proposal
-  (title 33, body 12.7, card label 14, takeaway 15.3, caption 10.7 on a 960 pt page) and scaled to the
-  Beamer page: title 14.2 · takeaway 9 · `\keynumber` 12.5 · card heading 8 · **body = card text 7.2**
-  (default) · `\smalltext` 6.5 (symbol notes, secondary text) · caption 6 · `\collabel` 5.7 · footer 5.2.
-  The title page and `\thanksframe` are exceptions (19). Use no other size. Needing smaller text means the
-  slide has too much text: split the slide or cut words.
+- **Closed font scale** (Beamer units; ×2.1 = pt on the 960 pt page of the pptx file). Body sizes are the ones
+  of the group's reference slides (body 12, panel text 11, in-card heading 14, label/eyebrow/caption 11,
+  footer 10 on 960 pt): title 14.2 (30 pt) · `\keynumber` 12.5 · takeaway 7.1 (15 pt) · card heading 6.6 ·
+  **body = card text = tables = diagram text 5.7** (12 pt, default) · `\smalltext` 5.2 (11 pt: `readfig`,
+  `workedex`, `\collabel`, eyebrow, captions, dense notes) · footer 4.7. The title page and `\thanksframe`
+  are exceptions (19). Use no other size. The smaller body leaves more room: **give it to the figure, not to
+  more text** (the word limits of rule 3 stay). Needing even smaller text means the slide has too much text.
 - **Two hierarchy rules (requested by the user):** (1) inside a card, body text is **never larger than the
-  card heading** (the theme locks it: heading 8 bold, body 7.2; do not put `\large` or `\keynumber` in a
+  card heading** (the theme locks it: heading 6.6 bold, body 5.7; do not put `\large` or `\keynumber` in a
   card); (2) **no text on a slide is larger than the slide title**, big numbers included;
-  `check_beamer.py` warns on a violation. The `takeaway` sentence stays at 9 pt; do not enlarge it to the
-  proposal's size.
+  `check_beamer.py` warns on a violation. The `takeaway` sentence stays at 7.1; do not enlarge it.
 - **Figures and diagrams:** every content slide should have a figure or diagram when the content has
   structure (process, architecture, relations, comparison), but only when it helps understanding, not
-  spread evenly. Priority: the original figure from the paper; a block diagram / flowchart / mini graph
+  spread evenly. Priority: the original figure from the paper; a script-drawn explanatory figure (see
+  "Explanatory figures drawn by script") when the words name kinds, steps, geometry or a threshold; a block diagram / flowchart / mini graph
   drawn in TikZ with the theme's styles (`[airadiag]`, `abox`, `abox hl`, `adot`, `aarrow`; see
   `example.tex`) or `\flow`; when only a "row of boxes with arrows" is needed use `\flow`. A diagram with
-  text or symbols is never AI-generated. Text in a diagram ≤ 6.5 (already set in the styles), at most 6
+  text or symbols is never AI-generated. Text in a diagram = 5.7 (already set in the styles), at most 6
   boxes per diagram; put a `\newcommand` that uses `#1` in the preamble, never inside a frame.
 - **Available blocks:**
 
@@ -131,6 +132,11 @@ font sizes. The theme locks these; your job is to use the right block and not ad
 | `\statustag{Dự kiến · chưa chạy}` | top-right label for unverified, proposed, or out-of-the-source-paper material |
 | `takeaway` | one sentence the audience must remember, pinned to the bottom |
 | `\keynumber{3,31 nm}{meaning}` | main number with a one-line explanation (12.5 pt, smaller than the slide title); stack 2–3 numbers in a column |
+| `stepcard` | `\begin{stepcard}{1}{Heading} body \end{stepcard}`: card with a numbered badge, for a procedure of 3–4 steps in `columns` (same size and height group as `card`) |
+| `cardhl` | `\begin{cardhl}{Chưa chốt} ... \end{cardhl}`: tinted card for what is **not settled**: limits, proposals, open questions. Never use it for a result |
+| `readfig` | `\begin{readfig} ... \end{readfig}`: "ĐỌC HÌNH" box, 2–4 sentences saying where to look in a dense figure, with the numbers |
+| `workedex` | `\begin{workedex} ... \end{workedex}`: "VÍ DỤ SỐ" box, one concrete calculation with numbers taken from the data (see content rule 14) |
+| `\figreal` / `\figillus` | end of every caption: `· dữ liệu thật` or `· minh hoạ, không phải kết quả` (see content rule 15) |
 
 - Tables: column headers carry the unit and the better direction (↑/↓), the best number of each
   column/row uses `\best`, status is written in words ("Đạt", "Không đạt"), not by color alone.
@@ -158,8 +164,8 @@ A scientific slide must show exactly what was done or read, so:
 3. **Explanatory illustrations drawn by script are allowed and encouraged** when a slide is hard to
    understand from text alone: a process diagram (e.g. data → processing → metric), a plate/domain with
    boundary conditions and loads, a comparison of two approaches, a timeline. Draw with matplotlib
-   (patches, arrows) or TikZ at the real size on the slide, text ≥ 13 pt, colors following the paper's
-   convention; small images inside (e.g. a design) come from real results. The caption says `Hình minh họa`
+   (`scripts/slidefig.py`, next section) or TikZ at the real size on the slide, text the size of the slide
+   body (never below 10 pt on the 960 pt page), colors following the paper's convention; small images inside (e.g. a design) come from real results. The caption says `Hình minh họa`
    and the source of the data used in it; keep the script. Do not draw something that looks like a result
    without data. If no suitable result figure can be found, leave an empty frame labeled
    `[Hình: nội dung cần có]` and say so in the final report; do not create a substitute result figure.
@@ -182,9 +188,9 @@ A scientific slide must show exactly what was done or read, so:
      the worst case, the case that shows the difference most clearly). Put the numbers of the other cases
      in the caption or notes.
    - **Prefer redrawing from data at the real slide size**: `fig = plot_figure(w, h)` creates a figure of
-     exactly w × h pt, `plot_axes(fig, x, y, w, h)` places the axes; text 13–14 pt, lines 2 pt, markers
-     7 pt; then `figure(slide, png, w=w, h=h)` places it 1:1. Write the main number (error, ΔJ, ...) right
-     under each image at 12–14 pt instead of the paper's small text lines. Keep the plotting script.
+     exactly w × h pt, `plot_axes(fig, x, y, w, h)` places the axes; text 11–12 pt, lines 1.6 pt, markers
+     5 pt, grid on; then `figure(slide, png, w=w, h=h)` places it 1:1. Write the main number (error, ΔJ, ...) right
+     under each image at 12 pt instead of the paper's small text lines. Keep the plotting script.
    - If it cannot be redrawn (a figure from a reference paper, an experiment photo), **crop exactly one panel**
      with `crop_pdf(pdf, page, box, out)` and enlarge it; if text inside the panel is still smaller than
      about 11 pt, crop that text away and rewrite it in a text box.
@@ -211,11 +217,55 @@ A scientific slide must show exactly what was done or read, so:
    only a fallback image for viewers without Office Math (LibreOffice, preview images). Do not insert
    equations as images. In Beamer, write LaTeX directly.
 
+## Explanatory figures drawn by script (`scripts/slidefig.py`)
+
+A small picture of what the words mean is understood faster than a card of text: the kinds of edges drawn
+side by side, the raw data next to its representation, the threshold cut through the histogram. **When a
+slide explains a concept, a data format or a method, plan such a figure in the outline** instead of
+paragraphs in cards. Worked examples of the first four rows below: `assets/figures/example_figures.py`
+(run it and look at the PNGs before drawing your own).
+
+| What the slide says | Figure |
+|---|---|
+| "there are N kinds of X" (roles, cases, modes) | one panel per kind in a row: heading in the colour of the kind, the same mini-drawing with only the difference highlighted, 1–3 lines **under** each panel |
+| "raw data becomes this representation" | before → after side by side with an arrow; same elements, same colours; one element ringed in both |
+| "why this threshold / parameter" | histogram or curve of the real values with the cut line, the other side coloured, the share written on it |
+| "what this step does" (align, normalise, filter) | the same data before and after |
+| "how a quantity is computed" | geometry sketch with labelled points and vectors, key below, the numeric example beside it |
+| "what one real sample looks like" | drawn from the data file, one element ringed with its neighbours, counts in the caption |
+| "how a value is encoded" (basis functions, curves) | the curves with two example values marked as dots on them |
+
+Rules:
+- **Final size, no rescaling.** `sf.canvas(w_mm, h_mm)` (w ≤ 142 full width, ≤ 68 half; h ≤ 60), then
+  `\includegraphics{figures/name.pdf}` **without** `width`/`height`. Text is then 5.2–5.7 like the slide.
+- **One script per deck**, `<deck>_figs.py` next to the `.tex` (`new_talk.sh` puts `slidefig.py` there), writing
+  into `figures/`. It reads numbers from the data files; it never retypes them. Run it, fix every `ERROR`,
+  **open the `_preview.png`** and fix overlaps.
+- **One idea per panel; one colour = one concept** across the whole deck (`sf.ROLE`, names the speaker can
+  say: blue, orange, green, purple, amber, red, gray). The heading of a panel takes the colour of its object.
+- **Explanations and keys go below the drawing** (`sf.explain`, `sf.legend`), not above it.
+- Plots of values keep the grid (on by default) and no top/right spines.
+- Real data when it exists (`\figreal`); made-up data only to explain an idea, captioned `\figillus`.
+  Never draw something that looks like a result without data.
+
+```python
+import slidefig as sf
+fig, cv = sf.canvas(142, 40)
+for p, (name, color) in zip(sf.panels(142, 2), [("cạnh kề", "gray"), ("cạnh tắt", "blue")]):
+    sf.heading(cv, p.cx, 37, name, color)
+    sf.node(cv, p.cx - 8, 25, color=color); sf.node(cv, p.cx + 8, 25, color=color)
+    sf.line(cv, (p.cx - 8, 25), (p.cx + 8, 25), color, lw=1.8)
+    sf.explain(cv, p.cx, 17, ["giải thích ngay", "dưới chân hình"])
+sf.save(fig, "figures/roles.pdf")
+```
+
 ## Content rules (and why)
 
 1. **The title is a short conclusion sentence** ("Thêm ràng buộc vật lý giảm sai số 40%"), not a topic name
    ("Kết quả"). The audience reads the title first; reading only the titles should convey the flow of the
-   whole talk.
+   whole talk. For a slide that **explains a technical object** (data format, feature, algorithm step), a title
+   that **counts or equates** is also good: "Một mẫu = một ảnh = một vector", "Cạnh: ba vai trò suy ra từ
+   cấu trúc", "12 số cho mỗi nút". It is short, exact and easy to recall.
 2. **One point per slide.** Two points mean two slides.
 3. **At most 5 bullets, each under 12 words; a card (`card`) at most about 30 words.** A slide is not a
    reading text: put long explanations in the speaker notes (`notes()`); prefer figures, tables and
@@ -242,9 +292,9 @@ A scientific slide must show exactly what was done or read, so:
    For a group report the opening takes only 2–3 slides (context, model, equation) and then goes to the
    results. Include only the results the user mentioned.
 8. **At most one main equation per slide**, centered (pptx: `equation(..., x=(960 − w)/2, w ≈ 500–700,
-   h ≈ 60–70)`), with the symbols defined right below using `math_text()`.
-   **Equation size 22–26 pt, never above 28 pt** (always smaller than the 30 pt title); `equation()`
-   refuses a larger size and `check_deck.py` reports an error. Symbol definitions 16 pt. In Beamer the
+   h ≈ 50–60)`), with the symbols defined right below using `math_text()`.
+   **Equation size 16–20 pt, never above 28 pt** (always smaller than the 30 pt title); `equation()`
+   refuses a larger size and `check_deck.py` reports an error. Symbol definitions 12 pt. In Beamer the
    equation uses the body font size (no `\Large`, `\huge`).
 9. **Do not invent numbers, author names or sources.** If information is missing, leave `[Tên]`, `[Ngày]`
    and say so in the final report. Numbers must be read from the result files, not from memory.
@@ -279,6 +329,25 @@ A scientific slide must show exactly what was done or read, so:
     slide; `check_beamer.py` warns when it is missing. List only works that were read or used, copied
     exactly from the source paper's own bibliography; never invent page numbers or years.
 
+14. **Every formula or algorithm slide carries a worked numeric example** (`workedex`): one concrete case with
+    real numbers read from a data file (e.g. "cạnh 0→1: d = 0,50 nm; góc 30°"), so the audience sees the
+    formula produce a number. Put the file and the row/frame in the notes. If no data file exists, say the
+    numbers are illustrative (`\figillus` style wording) and never present them as results.
+15. **Mark every figure as real data or illustration.** The caption ends with `\figreal` (taken or drawn from
+    real data/outputs) or `\figillus` (schematic drawn to explain). The audience must never wonder whether
+    a picture is a result.
+16. **One colour = one concept, deck-wide.** When a deck labels types (edge roles, methods, classes), fix the
+    colour of each type on first use and keep it on every figure, table and diagram (e.g. input gray,
+    encoder blue, decoder orange). Say the mapping in a legend once; do not recolour later. Figures cropped
+    from a paper keep the paper's colours (rule 5 of "Images").
+17. **Pair a small example with the real one, and end with a comparison.** For a method or a data format, teach
+    on a **small toy case** (few nodes, numbers one can check), then show the **real data** with its scale
+    (counts), and close the part with a table comparing the cases (rows = quantities, columns = cases).
+18. **Justify every threshold or hyper-parameter that matters** with a data figure (histogram with the cut-off
+    line, ablation) or state on the slide that it is not yet justified (`cardhl`).
+19. **Separate decided from proposed.** Put what is fixed and what is still open into two different boxes
+    (`card` vs `cardhl`), so that a proposal is not read as a result (complements rules 9 and 10).
+
 ## Talk structure (12–15 slides for 15 minutes, about 1 minute per slide)
 
 1. Title page
@@ -309,6 +378,9 @@ Learned from the group's reference decks (`Lab/Template/PointZero_paper_reading.
 5. **Contributions**: three numbered cards 1, 2, 3, with a line "evaluated on: …".
 6. **Method**: architecture diagram (cropped from the paper or `\flow`) + cards explaining each component;
    one slide per main equation; data/dataset gets its own slide with big numbers (`\keynumber`).
+   Use rules 14–18: each equation slide has a `workedex`, a procedure uses `stepcard`, a data slide has a shape
+   table (`Thành phần | Kích thước | Ý nghĩa`, e.g. `1 024 × 3`) next to a figure of the real sample. Components
+   that come in several kinds get a panel-row figure (one panel per kind), not a row of text cards.
 7. **Results**: one slide per main table/figure; the title is the conclusion ("Vượt mọi baseline trên cùng
    dữ liệu"), the best value in bold accent, and **one line on the evaluation protocol** (same data?
    baselines retrained? mean or best sample?).
@@ -369,7 +441,8 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
    like `\begin{frame}{Conclusion sentence}{03 · Kết quả}` (the second argument is the eyebrow) with
    `\source{...}` for the footer. Available blocks: `takeaway`, `card`, `\keynumber`, `booktabs` tables
    (highlight your own row with `\rowcolor{airaTint}`), `\thanksframe` at the end. Figures are inserted
-   with `\includegraphics` from existing files or files drawn by a script.
+   with `\includegraphics` from existing files or files drawn by a script; `new_talk.sh` also puts
+   `slidefig.py` in the slide folder for those (see "Explanatory figures drawn by script").
 4. **Check.**
    - pptx: `python ~/.claude/skills/academic-slides/scripts/check_deck.py <file.pptx>`. Fix every
      `ERROR` (layout, font/color outside the palette, effects, more than 5 bullets or a bullet of 12 words
@@ -392,7 +465,7 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
 - Text must fit in its box; text boxes do not shrink. The title box by default fits only **one line**: at
   30 pt, 754 pt of width holds about 40–45 characters, so shorten the sentence instead of lowering the font
   size. `check_deck.py` measures text with the real Arial font and reports an `ERROR` when a title does not
-  fit. Body text is not smaller than 14 pt (caption 12 pt).
+  fit. Body text is 12 pt, never below 11 (footer 10).
 - Arial lacks some math characters (overbar on V̄, subscript ₀, superscript ˢ): in a text box rewrite the
   sentence in words, and write symbols with `math_text()` (Office Math, Cambria Math font).
 - The conclusion slide only repeats results already shown and adds no new claims; the study's limits are

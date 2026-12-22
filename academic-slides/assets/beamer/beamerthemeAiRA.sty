@@ -16,6 +16,7 @@
 \RequirePackage{etoolbox}
 \RequirePackage{tikz}
 \RequirePackage{booktabs}
+\RequirePackage{textcase}   % \MakeTextUppercase leaves $math$ alone (plain \MakeUppercase turns $v_s$ into V_S)
 \RequirePackage{colortbl}
 \RequirePackage{caption}
 \RequirePackage[most]{tcolorbox}
@@ -59,24 +60,27 @@
 
 % ---- sizes (pptx pt x 0.472) ---------------------------------------------------------------
 \setbeamerfont{frametitle}{size=\fontsize{14.2}{16.5}\selectfont,series=\bfseries}
-\setbeamerfont{framesubtitle}{size=\fontsize{5.7}{7}\selectfont,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\fontsize{5.2}{6.4}\selectfont,series=\bfseries}
 \setbeamerfont{title}{size=\fontsize{19}{21}\selectfont,series=\bfseries}
-\setbeamerfont{normal text}{size=\fontsize{7.2}{9.2}\selectfont}
-\setbeamerfont{itemize/enumerate body}{size=\fontsize{7.2}{9.2}\selectfont}
-\setbeamerfont{caption}{size=\fontsize{6}{7.5}\selectfont}
-\setbeamerfont{footline}{size=\fontsize{5.2}{6}\selectfont}
+\setbeamerfont{normal text}{size=\fontsize{5.7}{7.5}\selectfont}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{5.7}{7.5}\selectfont}
+\setbeamerfont{caption}{size=\fontsize{5.2}{6.4}\selectfont}
+\setbeamerfont{footline}{size=\fontsize{4.7}{5.6}\selectfont}
 
 % ---- closed type scale: use ONLY these (no \fontsize in the body) -------------------------------
 %   RULE: nothing inside a content slide is larger than the slide title (14.2), and text inside a card is
-%   never larger than the card heading. Measured against GraphFES_DNA_Research_Proposal.pdf (title 33 pt on
-%   960 pt width, body 12.7, card label 14, takeaway 15.3, caption 10.7), scaled to this 453 pt page.
-%   title 14.2 · takeaway 9 · \keynumber 12.5 · card heading 8 · body = card text 7.2 ·
-%   \smalltext 6.5 (tables, dense notes) · caption 6 · \collabel 5.7 · \foottext 5.2.  Title page/thanks: 19 (exempt).
-\newcommand\smalltext{\fontsize{6.5}{8.2}\selectfont}
-\newcommand\foottext{\fontsize{5.2}{6}\selectfont}
+%   never larger than the card heading. Body sizes are measured on the group's reference slides (960 pt wide
+%   page: body 12, panel text 11, in-card heading 14, column label / eyebrow / caption 11, footer 10) and
+%   scaled to this 453 pt page (x 0.4725):
+%   title 14.2 · \keynumber 12.5 · takeaway 7.1 · card heading 6.6 · body = card text = tables = diagrams 5.7 ·
+%   \smalltext 5.2 (panel boxes readfig/workedex, \collabel, eyebrow, captions, dense notes) ·
+%   \foottext 4.7 (footer). Title page/thanks: 19 (exempt).
+\newcommand\smalltext{\fontsize{5.2}{6.8}\selectfont}
+\newcommand\foottext{\fontsize{4.7}{5.6}\selectfont}
 % ---- fixed vertical frame: content starts under the title and is top-aligned on EVERY slide;
 %      \begin{takeaway} is pinned to the bottom of the text area (same y on every slide) ---------
-\AtBeginDocument{\beamer@frametopskip=0pt\relax \beamer@framebottomskip=0pt plus 1fill\relax}
+% (beamer re-applies the frame option `c` at every frame, so setting the skips here is not enough:)
+\beamer@centeredfalse
 \setbeamersize{text margin left=9mm,text margin right=9mm}
 % Columns span exactly the text width (default beamer columns overhang the margins), so cards/figures/tables
 % start and end on the same x as the title, takeaway and footer: x = 9 mm and 151 mm on the 160 mm page.
@@ -85,7 +89,8 @@
 \setbeamertemplate{headline}{}
 \setbeamertemplate{itemize items}{\raisebox{0.1ex}{\textbullet}}
 \setbeamertemplate{caption}[plain]
-\captionsetup{font={scriptsize},labelfont={color=airaMuted},textfont={color=airaMuted}}
+\DeclareCaptionFont{airacap}{\fontsize{5.2}{6.4}\selectfont}
+\captionsetup{font=airacap,labelfont={color=airaMuted},textfont={color=airaMuted}}
 \setbeamertemplate{caption label separator}{. }
 \AtBeginDocument{\renewcommand\figurename{Hình}\renewcommand\tablename{Bảng}}
 
@@ -107,7 +112,7 @@
   \begin{minipage}[t]{125.7mm}
     \ifx\insertframesubtitle\@empty\else
       {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
-       \addfontfeatures{LetterSpace=20}\MakeUppercase{\insertframesubtitle}\par}%
+       \addfontfeatures{LetterSpace=20}\MakeTextUppercase{\insertframesubtitle}\par}%
       \vspace{1.2mm}%
     \fi
     {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
@@ -127,6 +132,7 @@
 \def\aira@tag{}
 \newcommand\talktag[1]{\gdef\aira@tag{#1}}   % (\tag is taken by amsmath)
 \setbeamertemplate{title page}{%
+  \vspace*{0pt plus 1fill}%   the title page stays vertically centred (content frames are top-aligned)
   \vspace*{4mm}
   \begin{minipage}{142mm}
     {\usebeamerfont{framesubtitle}\fontsize{6.2}{8}\selectfont\color{airaAccent}%
@@ -134,7 +140,7 @@
     {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}\vspace{5mm}
     {\fontsize{7.6}{10}\selectfont\color{airaBody}\insertauthor\par\insertinstitute\par}\vspace{3mm}
     {\fontsize{6.6}{8}\selectfont\color{airaMuted}\insertdate\par}
-  \end{minipage}}
+  \end{minipage}\par\vspace{0pt plus 1fill}}
 
 % ---- content blocks (same as slides_lib.py) ------------------------------------------------
 % text in boxes is ragged-right without hyphenation (justified text in narrow boxes leaves gaps)
@@ -142,16 +148,46 @@
 % \begin{takeaway} one sentence to remember \end{takeaway}   (top level of the frame; pinned to the bottom)
 \newtcolorbox{takeaway}[1][]{enhanced,before={\par\vspace{0pt plus 1filll}},after={\par\vspace{3.2mm}},
   colback=airaTake,colframe=airaTake,boxrule=0pt,arc=2mm,
-  left=4mm,right=4mm,top=2mm,bottom=2mm,fontupper=\bfseries\fontsize{9}{11.5}\selectfont\color{airaInk}\aira@ragged,#1}
+  left=4mm,right=4mm,top=2mm,bottom=2mm,fontupper=\bfseries\fontsize{7.1}{9}\selectfont\color{airaInk}\aira@ragged,#1}
 % \begin{card}{Heading} body \end{card}   (put 2-3 side by side in columns)
 \newtcolorbox{card}[2][]{enhanced,colback=airaCard,colframe=airaCard,boxrule=0pt,arc=1.5mm,
   left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,
   equal height group={airaG\arabic{framenumber}},
-  title={#2},coltitle=airaInk,colbacktitle=airaCard,fonttitle=\bfseries\fontsize{8}{9.6}\selectfont,
-  attach title to upper={\par\vspace{1.3mm}},fontupper=\fontsize{7.2}{9}\selectfont\aira@ragged,#1}
+  title={#2},coltitle=airaInk,colbacktitle=airaCard,fonttitle=\bfseries\fontsize{6.6}{8}\selectfont,
+  attach title to upper={\par\vspace{1.3mm}},fontupper=\fontsize{5.7}{7.4}\selectfont\aira@ragged,#1}
+% \begin{cardhl}{Heading} body \end{cardhl}   tinted card for what is NOT settled: limits, proposals, open questions
+%   (same size as card; the tint marks "chưa chốt / giới hạn" so it is not mistaken for a result)
+\newtcolorbox{cardhl}[2][]{enhanced,colback=airaTint,colframe=airaTint,boxrule=0pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,
+  equal height group={airaG\arabic{framenumber}},
+  title={#2},coltitle=airaAccent,colbacktitle=airaTint,fonttitle=\bfseries\fontsize{6.6}{8}\selectfont,
+  attach title to upper={\par\vspace{1.3mm}},fontupper=\fontsize{5.7}{7.4}\selectfont\aira@ragged,#1}
+% \begin{stepcard}{1}{Heading} body \end{stepcard}   numbered card (badge 1..4) for a procedure; put 3-4 in columns
+\newcommand\aira@badge[1]{\tikz[baseline=(b.base)]\node[circle,fill=airaTint,text=airaAccent,inner sep=0.5mm,
+  minimum size=3.8mm,font=\fontsize{6.6}{7}\selectfont\bfseries] (b) {#1};}
+\newtcolorbox{stepcard}[3][]{enhanced,colback=airaCard,colframe=airaCard,boxrule=0pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,
+  equal height group={airaG\arabic{framenumber}},
+  title={\aira@badge{#2}\hspace{1.5mm}#3},coltitle=airaInk,colbacktitle=airaCard,fonttitle=\bfseries\fontsize{6.6}{8}\selectfont,
+  attach title to upper={\par\vspace{1.3mm}},fontupper=\fontsize{5.7}{7.4}\selectfont\aira@ragged,#1}
+% \begin{readfig} 2-4 sentences: where to look in the figure, with the numbers \end{readfig}   ("Đọc hình" box)
+\newtcolorbox{readfig}[1][]{enhanced,colback=airaCard,colframe=airaCard,boxrule=0pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  title={\fontsize{5.2}{6.4}\selectfont\bfseries\addfontfeatures{LetterSpace=20}\MakeUppercase{Đọc hình}},
+  coltitle=airaAccent,colbacktitle=airaCard,attach title to upper={\par\vspace{0.8mm}},
+  fontupper=\smalltext\aira@ragged,#1}
+% \begin{workedex} one concrete calculation with real numbers from the data \end{workedex}   ("Ví dụ số" box)
+\newtcolorbox{workedex}[1][]{enhanced,colback=airaTint,colframe=airaTint,boxrule=0pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  title={\fontsize{5.2}{6.4}\selectfont\bfseries\addfontfeatures{LetterSpace=20}\MakeUppercase{Ví dụ số}},
+  coltitle=airaAccent,colbacktitle=airaTint,attach title to upper={\par\vspace{0.8mm}},
+  fontupper=\smalltext\aira@ragged,#1}
+% data-vs-illustration tag, written at the end of every caption:  \captionof{figure}{... \figreal}  /  {... \figillus}
+\newcommand\figreal{$\cdot$ dữ liệu thật}
+\newcommand\figillus{$\cdot$ minh hoạ, không phải kết quả}
 % \keynumber{40\,\%}{lower error}
 \newcommand\keynumber[2]{{\fontsize{12.5}{14.5}\selectfont\bfseries\color{airaAccent}#1\par}%
-  {\fontsize{6}{7.6}\selectfont\color{airaBody}#2\par}}
+  {\fontsize{5.2}{6.8}\selectfont\color{airaBody}#2\par}}
 
 
 % ---- tables: \begin{airatable}{llr} \hdr \hc{A} & \hc{B} & \hc{C} \\ \midrule ... \\ \end{airatable} ----
@@ -163,7 +199,7 @@
 % slack), R (number, right-aligned, shares the slack). Use Y/R, not only l/r/c: otherwise the header fill gets gaps.
 %   \begin{airatable}{lRRR}   \begin{airatable}{L{22mm}Y}
 \RequirePackage{environ}
-\NewEnviron{airatable}[1]{\begingroup\fontsize{7.2}{9}\selectfont\renewcommand\arraystretch{1.4}%
+\NewEnviron{airatable}[1]{\begingroup\fontsize{5.7}{7.4}\selectfont\renewcommand\arraystretch{1.4}%
   \begin{tabularx}{\linewidth}{@{\extracolsep{\fill}\hspace{\tabcolsep}}#1@{\hspace{\tabcolsep}}}\toprule
   \BODY
   \bottomrule\end{tabularx}\endgroup}
@@ -176,14 +212,15 @@
 \newcommand\best[1]{\textbf{\color{airaAccent}#1}}
 
 % ---- column label: small accent caps above a column / figure / table ------------------------------
-\newcommand\collabel[1]{{\fontsize{5.7}{7}\selectfont\bfseries\color{airaAccent}%
-  \addfontfeatures{LetterSpace=20}\MakeUppercase{#1}\par}\vspace{1.2mm}}
+% fixed-height line box: a label containing "(" or "$" no longer pushes its column down relative to the others
+\newcommand\collabel[1]{\par\nointerlineskip\parbox[t][2.4mm][t]{\linewidth}{\fontsize{5.2}{6.4}\selectfont\bfseries\color{airaAccent}%
+  \addfontfeatures{LetterSpace=20}\MakeTextUppercase{#1}}\par\vspace{1.2mm}}
 
 % ---- status tag, top right under the logos:  \statustag{Chưa kiểm chứng} ---------------------------
 \newcommand\statustag[1]{\begin{tikzpicture}[remember picture,overlay]
   \node[anchor=north east,fill=airaTint,rounded corners=1mm,inner xsep=1.6mm,inner ysep=0.8mm,
     text=airaAccent,font=\foottext\bfseries] at ([xshift=-9mm,yshift=-14.5mm]current page.north east)
-    {\MakeUppercase{#1}};\end{tikzpicture}}
+    {\MakeTextUppercase{#1}};\end{tikzpicture}}
 
 % ---- flow row of boxes with arrows:  \flow{Bước 1,Bước 2,Bước 3}  (no commas inside a box) ------------
 \newcounter{aira@n}\newcounter{aira@i}
@@ -195,7 +232,7 @@
   \begin{tikzpicture}[x=1pt,y=1pt]
     \renewcommand*{\do}[1]{\stepcounter{aira@i}%
       \node[anchor=west,fill=airaCard,rounded corners=1.5mm,minimum height=10mm,align=center,
-        inner xsep=1.5mm,text width={\aira@bw pt-3mm},font=\smalltext\bfseries,text=airaInk]
+        inner xsep=1.5mm,text width={\aira@bw pt-3mm},font=\fontsize{5.7}{7.2}\selectfont\bfseries,text=airaInk]
         (n\arabic{aira@i}) at ({(\value{aira@i}-1)*(\aira@bw+\aira@gap)},0) {##1};%
       \ifnum\value{aira@i}>1 \draw[-{Stealth[length=1.5mm]},airaAccent,line width=0.6pt]
         ({(\value{aira@i}-1)*(\aira@bw+\aira@gap)-\aira@gap+1},0) -- ({(\value{aira@i}-1)*(\aira@bw+\aira@gap)-1},0);\fi}%
@@ -204,14 +241,14 @@
 
 % ---- diagram styles (TikZ): boxes/arrows in theme colours, text never above body size ---------------
 %   \begin{tikzpicture}[airadiag] \node[abox] (a) {Input}; \node[abox hl,right=8mm of a] (b) {Model}; \draw[aarrow] (a)--(b);
-\tikzset{airadiag/.style={font=\fontsize{6.5}{8}\selectfont,text=airaInk},
-  abox/.style={fill=airaCard,rounded corners=1.2mm,inner xsep=1.6mm,inner ysep=1.2mm,align=center,text=airaInk,font=\fontsize{6.5}{8}\selectfont},
-  abox hl/.style={abox,fill=airaTint,text=airaAccent,font=\fontsize{6.5}{8}\selectfont\bfseries},
+\tikzset{airadiag/.style={font=\fontsize{5.7}{7.2}\selectfont,text=airaInk},
+  abox/.style={fill=airaCard,rounded corners=1.2mm,inner xsep=1.6mm,inner ysep=1.2mm,align=center,text=airaInk,font=\fontsize{5.7}{7.2}\selectfont},
+  abox hl/.style={abox,fill=airaTint,text=airaAccent,font=\fontsize{5.7}{7.2}\selectfont\bfseries},
   adot/.style={circle,fill=airaAccent,inner sep=0pt,minimum size=1.8mm},
   aarrow/.style={-{Stealth[length=1.5mm]},airaAccent,line width=0.6pt}}
 
 % ---- reference slide:  \refhead{Nhóm}  \refitem{Tác giả, tạp chí, năm}  (two columns, same style as GraphFES) ----
-\newcommand\refhead[1]{{\bfseries\fontsize{8}{10}\selectfont\color{airaAccent}#1\par}\vspace{1mm}}
+\newcommand\refhead[1]{{\bfseries\fontsize{6.6}{8}\selectfont\color{airaAccent}#1\par}\vspace{1mm}}
 \newcommand\refitem[1]{{\smalltext\raggedright\hangindent=2.6mm\hangafter=1\noindent
   \makebox[2.6mm][l]{$\bullet$}#1\par}\vspace{0.8mm}}
 

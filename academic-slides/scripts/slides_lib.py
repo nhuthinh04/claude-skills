@@ -101,7 +101,7 @@ def _rgb(hexs):
     return RGBColor.from_string(hexs)
 
 
-def text(slide, x, y, w, h, content, size=16, bold=False, color=BODY, align="l", anchor="t",
+def text(slide, x, y, w, h, content, size=12, bold=False, color=BODY, align="l", anchor="t",
          line=1.15, spc=None, name=None, italic=False):
     """Text box with zero insets (as in the template). content: str or list of str (paragraphs)."""
     tb = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(h))
@@ -157,16 +157,16 @@ def content_slide(prs, eyebrow, title, footer):
     """Standard frame: eyebrow (section tag), conclusion-style title, footer with source, page number."""
     s = prs.slides.add_slide(_blank(prs))
     n = len(prs.slides)
-    text(s, MARGIN, 40, HEAD_W, 22, eyebrow.upper(), 12, True, ACCENT, spc=200, name="Eyebrow")
+    text(s, MARGIN, 40, HEAD_W, 22, eyebrow.upper(), 11, True, ACCENT, spc=200, name="Eyebrow")
     text(s, MARGIN, 63, HEAD_W, 50, title, TITLE_SIZE, True, INK, anchor="ctr", line=1.0, name="Title")
-    text(s, MARGIN, 500, 684, 22, footer, 11, False, MUTED, name="Footer")
-    text(s, 834, 500, 72, 22, str(n), 11, False, MUTED, align="r", name="Slide number")
+    text(s, MARGIN, 500, 684, 22, footer, 10, False, MUTED, name="Footer")
+    text(s, 834, 500, 72, 22, str(n), 10, False, MUTED, align="r", name="Slide number")
     return s
 
 
 # --- content blocks ------------------------------------------------------------------------
 
-def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10):
+def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=12, gap=8):
     """At most 5 items, each under 12 words (enforced by check_deck.py). A leading '**a** rest'
     colours the first part in the accent colour."""
     h = h or BOTTOM - y
@@ -193,7 +193,7 @@ def bullets(slide, items, x=MARGIN, y=TOP, w=CONTENT_W, h=None, size=20, gap=10)
     return tb
 
 
-def cards(slide, items, y=TOP, h=184, size_head=18, size_body=16):
+def cards(slide, items, y=TOP, h=184, size_head=14, size_body=12):
     """2-3 side by side cards: items = [(heading, body), ...]."""
     n = len(items)
     gap = 21
@@ -201,11 +201,11 @@ def cards(slide, items, y=TOP, h=184, size_head=18, size_body=16):
     for i, (head, body) in enumerate(items):
         x = MARGIN + i * (w + gap)
         _rounded(slide, x, y, w, h, CARD, 0.047, name=f"Card {i+1}")
-        text(slide, x + 22, y + 18, w - 44, 43, head, size_head, True, INK, name=f"Card {i+1} head")
-        text(slide, x + 22, y + 72, w - 44, h - 84, body, size_body, False, BODY, line=1.2, name=f"Card {i+1} body")
+        text(slide, x + 22, y + 18, w - 44, 22, head, size_head, True, INK, name=f"Card {i+1} head")
+        text(slide, x + 22, y + 46, w - 44, h - 58, body, size_body, False, BODY, line=1.2, name=f"Card {i+1} body")
 
 
-def takeaway(slide, content, y=TAKE_Y, h=TAKE_H, size=18, label=None, x=MARGIN, w=CONTENT_W):
+def takeaway(slide, content, y=TAKE_Y, h=TAKE_H, size=15, label=None, x=MARGIN, w=CONTENT_W):
     """Boxed conclusion of the slide (tinted box): the one sentence the audience should remember.
     Default: one line under a FIG_WIDE figure; pass x/w (e.g. TEXT_RIGHT) to box it beside a figure."""
     _rounded(slide, x, y, w, h, TAKE_FILL, 0.077 if w > 500 else 0.05, name="Key message")
@@ -216,7 +216,7 @@ def takeaway(slide, content, y=TAKE_Y, h=TAKE_H, size=18, label=None, x=MARGIN, 
          content, size, True, INK, anchor="ctr", line=1.15, name="Key message text")
 
 
-def table(slide, rows, x=MARGIN, y=TOP, w=CONTENT_W, col_w=None, size=14, row_h=32, highlight_row=None,
+def table(slide, rows, x=MARGIN, y=TOP, w=CONTENT_W, col_w=None, size=12, row_h=28, highlight_row=None,
           align_numbers=True):
     """rows[0] is the header. highlight_row: index of the row to tint and set in the accent colour
     (use for 'ours'/best). Units belong in the header, e.g. 'MDE (cm) ↓'."""
@@ -264,7 +264,7 @@ def table(slide, rows, x=MARGIN, y=TOP, w=CONTENT_W, col_w=None, size=14, row_h=
     return gf
 
 
-def figure(slide, path, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=12):
+def figure(slide, path, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=11):
     """Picture scaled to fit (w, h) without distortion, centred in its box, caption below it.
     caption: 'Hình N. what it shows (unit, condition). Nguồn: ...'.  alt: screen-reader description."""
     from PIL import Image
@@ -286,18 +286,18 @@ PLOT_COLORS = {"xanh dương": "#0050B0", "cam": "#D35400", "xanh lá": "#2CA02C
 
 
 def plot_figure(w, h):
-    """A matplotlib figure exactly w x h pt, so it is placed 1:1 by figure(..., w=w, h=h) and 14 pt text
-    stays 14 pt on the slide. Draw the plot from the data (not a shrunken paper figure); add axes with
+    """A matplotlib figure exactly w x h pt, so it is placed 1:1 by figure(..., w=w, h=h) and 12 pt text
+    stays 12 pt on the slide. Draw the plot from the data (not a shrunken paper figure); add axes with
     plot_axes(). Save with fig.savefig(path, dpi=300, facecolor="white") (no bbox_inches="tight")."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({
-        "font.family": FONT, "font.size": 13, "axes.labelsize": 14, "xtick.labelsize": 13,
-        "ytick.labelsize": 13, "legend.fontsize": 13, "text.color": "#" + BODY,
+        "font.family": FONT, "font.size": 11, "axes.labelsize": 12, "xtick.labelsize": 11,
+        "ytick.labelsize": 11, "legend.fontsize": 11, "text.color": "#" + BODY,
         "axes.labelcolor": "#" + BODY, "xtick.color": "#" + BODY, "ytick.color": "#" + BODY,
-        "axes.edgecolor": "#9A9FA8", "axes.linewidth": 0.8, "lines.linewidth": 2.0, "lines.markersize": 7,
-        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "y",
+        "axes.edgecolor": "#9A9FA8", "axes.linewidth": 0.8, "lines.linewidth": 1.6, "lines.markersize": 5,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "both",
         "grid.color": "#" + RULE, "grid.linewidth": 0.6, "axes.axisbelow": True,
         "mathtext.fontset": "custom", "mathtext.rm": FONT, "mathtext.it": FONT + ":italic"})
     return plt.figure(figsize=(w / 72, h / 72), dpi=300)
@@ -438,7 +438,7 @@ def _math_box(slide, paras, x, y, w, h, size, align, name, fallback_png):
     return _alternate(slide, tb, pic)
 
 
-def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=70, size=24):
+def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=60, size=17):
     """ONE key formula, centred, as an EDITABLE PowerPoint equation (Office Math, made from LaTeX by
     pandoc); `path` is the PNG fallback for viewers without Office Math. Copy the LaTeX from the paper.
     Define every symbol right below it with math_text(). size <= EQ_MAX (below the 30 pt title)."""
@@ -446,7 +446,7 @@ def equation(slide, latex, path, x=MARGIN, y=TOP, w=CONTENT_W, h=70, size=24):
     return _math_box(slide, [[("M", latex)]], x, y, w, h, size, "ctr", "Equation", path)
 
 
-def math_text(slide, lines, path, x=MARGIN, y=TOP, w=CONTENT_W, h=160, size=16):
+def math_text(slide, lines, path, x=MARGIN, y=TOP, w=CONTENT_W, h=160, size=12):
     r"""Editable lines of text with inline maths, e.g. symbol definitions:
     lines = [r"$W_{\mathrm{ext}}$: công ngoại lực; $U_{\mathrm{int}}$: năng lượng biến dạng", ...]."""
     paras = []
@@ -456,7 +456,7 @@ def math_text(slide, lines, path, x=MARGIN, y=TOP, w=CONTENT_W, h=160, size=16):
     return _math_box(slide, paras, x, y, w, h, size, "l", "Equation", path)
 
 
-def video(slide, path, poster, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=12):
+def video(slide, path, poster, caption, alt, x=MARGIN, y=TOP, w=CONTENT_W, h=300, size=11):
     """Embed an existing result video (mp4) with a poster frame (a PNG, e.g. its first frame, taken
     from the result folder or extracted with ffmpeg). Plays when presenting; the poster is what a
     PDF export or print shows. caption: 'Video N. what it shows. Nguồn: path'."""
@@ -488,10 +488,10 @@ def thanks_slide(prs, message="Cảm ơn đã lắng nghe!", sub="Câu hỏi và
     return s
 
 
-def big_number(slide, value, label, x, y, w=250, size=54):
+def big_number(slide, value, label, x, y, w=250, size=26):
     """A headline number in the accent colour with its unit/label underneath."""
     text(slide, x, y, w, size * 1.2, value, size, True, ACCENT, name="Big number")
-    text(slide, x, y + size * 1.25, w, 50, label, 14, False, BODY, name="Big number label")
+    text(slide, x, y + size * 1.25, w, 50, label, 12, False, BODY, name="Big number label")
 
 
 def notes(slide, content):

@@ -49,7 +49,8 @@ SIZE = dict(
     schematic=7,    # all text of overview / workflow / architecture diagrams (boxes, arrows, drawings)
 )
 
-LW = dict(axes=0.5, line=0.9, grid=0.45, tick_len=2.0)
+LW = dict(axes=0.5, line=0.9, grid=0.45, tick_len=2.0, arrow=0.5, frame=0.5)
+SCHEMATIC_MAX_LW = 0.75   # pt: arrows and frames of overview / architecture drawings are never thicker
 GRID_COLOR = '#c4c8ce'
 
 # Colours a reader names the same way at first sight, so the text can refer to them ("the blue curve").
@@ -337,6 +338,17 @@ class Canvas:
                 if not any(grid_on(b) for b in pair):
                     errors.append(f'no grid in the {name(box)} - remove ax.grid(False), or cv.no_grid(ax, reason)')
 
+        # 1b. schematics: thin arrows and frames, frames without a background
+        if self.schematic:
+            for a in axes:
+                for p in a.patches:
+                    kind = {'FancyArrowPatch': 'arrow', 'FancyBboxPatch': 'frame'}.get(type(p).__name__)
+                    if kind and p.get_visible() and p.get_edgecolor()[3] > 0 and p.get_linewidth() > SCHEMATIC_MAX_LW + 1e-6:
+                        errors.append(f'{kind} with a {p.get_linewidth():g} pt line: at most {SCHEMATIC_MAX_LW} pt in a '
+                                      f'schematic (usually {LW["arrow"]} pt)')
+                    if kind == 'frame' and p.get_facecolor()[3] > 0 and to_rgb(p.get_facecolor()) != (1.0, 1.0, 1.0):
+                        errors.append('frame with a background fill: use fk.frame(ax, x, y, w, h) (outline only)')
+
         # 2. no titles unless they tell look-alike panels apart
         for a in axes:
             if any(a.get_title(loc=loc).strip() for loc in ('left', 'center', 'right')):
@@ -533,6 +545,41 @@ def items_from(*axes):
                 draw = sample_patch(h.get_facecolor())
             out.append((draw, label))
     return out
+
+
+def frame(ax, x, y, w, h, title=None, ls='-', color='black', lw=None):
+    """Frame around one part of a schematic: thin outline, NO background fill. (x, y) is the lower left corner in
+    the mm coordinates of ax (y up). Solid black by default; ls='--' or another palette colour only to tell two
+    kinds of parts apart. Returns the box (x, y, w, h) for flow_arrow. Keep it 0.3 mm inside the page."""
+    from matplotlib.patches import FancyBboxPatch
+    ax.add_patch(FancyBboxPatch((x + 1.2, y + 1.2), w - 2.4, h - 2.4, boxstyle='round,pad=1.2,rounding_size=1.2', fc='none',
+                                ec=COLORS.get(color, color), lw=lw or LW['frame'], ls=ls, zorder=0.5))
+    if title:
+        ax.text(x + w / 2, y + h - 2.0, title, fontsize=SIZE['schematic'], ha='center', va='top', zorder=9)
+    return x, y, w, h
+
+
+def flow_arrow(ax, box_from, box_to, clear=1.5, min_length=4.0, color=None):
+    """The one arrow style between the parts of a schematic: straight, centred in the EMPTY gap between two
+    boxes (x, y, w, h) given in the mm coordinates of ax, touching neither. Boxes must lie side by side or
+    one above the other; a gap that is too small raises an error, so widen the gap rather than the arrow."""
+    from matplotlib.patches import FancyArrowPatch
+    (x1, y1, w1, h1), (x2, y2, w2, h2) = box_from, box_to
+    shared = lambda a, la, b, lb: (max(a, b), min(a + la, b + lb))
+    gaps = {'right': x2 - (x1 + w1), 'left': x1 - (x2 + w2), 'plus': y2 - (y1 + h1), 'minus': y1 - (y2 + h2)}
+    side = max(gaps, key=gaps.get)
+    if gaps[side] < 2 * clear + min_length - 1e-6:
+        raise ValueError(f'flow_arrow: the gap between the boxes is {gaps[side]:.1f} mm, an arrow needs at least '
+                         f'{2 * clear + min_length:.1f} mm of empty space')
+    lo, hi = shared(y1, h1, y2, h2) if side in ('right', 'left') else shared(x1, w1, x2, w2)
+    if hi <= lo:
+        raise ValueError('flow_arrow: the boxes are diagonal to each other; rearrange them in rows or columns')
+    m = 0.5 * (lo + hi)
+    ends = {'right': ((x1 + w1 + clear, m), (x2 - clear, m)), 'left': ((x1 - clear, m), (x2 + w2 + clear, m)),
+            'plus': ((m, y1 + h1 + clear), (m, y2 - clear)), 'minus': ((m, y1 - clear), (m, y2 + h2 + clear))}[side]
+    ax.add_patch(FancyArrowPatch(*ends, arrowstyle='-|>', mutation_scale=7, lw=LW['arrow'], shrinkA=0, shrinkB=0,
+                                 color=color or COLORS['black'], zorder=6))
+    return ends
 
 
 def _key_frame(cv, x, y, fw, fh):

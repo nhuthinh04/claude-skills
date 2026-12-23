@@ -73,6 +73,8 @@ rebuilt by hand.
   Items: `items_from(ax1, ax2)` (from the `label=` of the plotted data), or `sample_line(colour, ls, marker)` / `sample_patch(colour)` with a text.
 - `legend_column(cv, x, y, items)` - the same framed key as one column, to fill an empty corner below or beside a panel.
 - `cv.subfig_title(x, y_letter, s, ha, distinguishes=...)` - the rare title; returns where the content below starts. (`panel_title` is the same, for schematics and older scripts.)
+- `frame(ax, x, y, w, h, title)`, `flow_arrow(ax, box_from, box_to)` - the outline of a part of a schematic and the arrow between
+  two parts (see "Schematic figures"); `cv.save` rejects arrows and frames above 0.75 pt and filled frames.
 - `COLORS[name]`, `tint(name, strength)`, `set_palette(blue=..., ...)` - the paper's colours.
 - `LABEL_BOX`, `FRAME` - the frame style of all label blocks; pass `bbox=LABEL_BOX` to a text label inside a plot.
 - `SIZE`, `LW` - the house sizes, use them instead of literal numbers.
@@ -148,7 +150,7 @@ A paper figure is evidence, so its message can be no stronger than the data behi
 
 ## Schematic figures (overview, architecture)
 
-These show how the method works, not what it achieved. Keep them free of result data: no J values,
+These show how the method works, not what it achieved. Keep them free of result data (except headline results in an overview, below): no J values,
 iteration counts, run times, specific fibre angles, volume fractions or layer widths (hyper-parameters
 belong in the parameter table of the paper). Use symbols instead (θ<sub>1</sub>, θ<sub>2</sub>, ...,
 h<sub>k</sub>, N<sub>ρ</sub>). Result images may appear only as illustrations (e.g. density snapshots of
@@ -161,6 +163,46 @@ An overview that reads as one diagram (input -> loop -> output) gets no panel le
 part titles then sit at the top. Use letters only when the text refers to parts separately (e.g. an
 architecture figure with a loop and two network details). Draw them on `fk.Canvas(schematic=True)`: part
 titles (`cv.panel_title`) are allowed there and no grid is required; the palette rule still applies.
+
+**Overview figure (usually Fig. 1).** It gives the general picture of the paper: a reader who sees only this
+figure should understand what the paper does, without the details of the method.
+
+- Two levels are enough: the method in about three steps (input -> model -> output), and below or beside it
+  what the method is applied to, one small drawing per study.
+- Drawings carry the message, with a few words each. Governing equations, solver steps and material laws
+  belong in the method section, unless one of them *is* the contribution of the paper.
+- Headline results are optional and left out by default, because the drawing should stay calm; offer them, or add
+  them when the user asks. Then at most one short line or one small image per study. This is the one exception to
+  "no result data" above. Read the numbers from the result files in the script, state the comparison, and do not
+  let a good number hide a known mismatch: say it in the caption.
+- No "Fig. 2", "Fig. 3" labels in the drawing. They add clutter and go wrong when figures are renumbered;
+  the caption can point to the figures.
+- Show the core idea so that it can be recognised without the text. For a discretised or reduced model, draw
+  the real object, then the mesh with one element of each type highlighted, and next to it each element type
+  enlarged with its mechanical symbol (e.g. an axial spring between two nodes, a rotational spring across a
+  fold line) and its variable (length, angle). Check in the code where the elements sit before drawing them.
+- The same object keeps the same look and colours in all steps, and in the result figures.
+- In a line drawing of a 3D object, edges that the viewer could not see are pale and thin (e.g. `fk.tint('blue', 0.38)`,
+  0.5 pt) and lie under the front faces; visible edges are dark. Compute what is hidden (test points along each
+  edge against the faces in front of it, and split an edge that is partly covered); guessing from the depth of
+  the end points gets some edges wrong, and one wrong edge makes the shape unreadable. Try a few viewing angles
+  and take one where the highlighted parts are in front.
+
+**Frames around the parts.** Put each part in a frame made with `fk.frame(ax, x, y, w, h, title)`: a black outline of
+0.5 pt (never above 0.75 pt) and no background fill, because a tinted background looks heavy and lowers the
+contrast of the drawing. Use a dashed outline, or another palette colour, only to tell two kinds of parts apart.
+
+**Arrows in a schematic.** An arrow tells the reader where to look next; thick arrows, mixed styles, or arrows
+squeezed between parts draw attention to themselves instead of the content.
+
+- Every arrow is thin: usually 0.5 pt, never above 0.75 pt. This also holds for arrows with a physical meaning
+  (force, field, moment, dimension), which take the colour of their quantity. `cv.save` checks arrows and frames;
+  a curved arrow drawn as a line plus a head must be checked by hand.
+- Draw the arrows between parts with `fk.flow_arrow(ax, box_from, box_to)`: one style for the whole figure, straight,
+  centred in an empty gap of at least 7 mm, touching neither part. It raises an error if the gap is too small.
+- No arrow touches a frame, a drawing it does not belong to, or a text.
+- Follow one reading direction, left to right, then down. A zigzag or many arrows is a sign that parts
+  should be merged or left out; three or four arrows are usually enough. Draw a loop only if the method loops.
 
 ## Proposing figures for a paper
 

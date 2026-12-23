@@ -75,7 +75,7 @@ rebuilt by hand.
 - `cv.subfig_title(x, y_letter, s, ha, distinguishes=...)` - the rare title; returns where the content below starts. (`panel_title` is the same, for schematics and older scripts.)
 - `frame(ax, x, y, w, h, title)`, `flow_arrow(ax, box_from, box_to)` - the outline of a part of a schematic and the arrow between
   two parts (see "Schematic figures"); `cv.save` rejects arrows and frames above 0.75 pt and filled frames.
-- `COLORS[name]`, `tint(name, strength)`, `set_palette(blue=..., ...)` - the paper's colours.
+- `COLORS[name]`, `tint(name, strength)` (fills), `ink(name)` (coloured words), `set_palette('classic')`, `set_palette(blue=..., ...)` - the paper's colours.
 - `LABEL_BOX`, `FRAME` - the frame style of all label blocks; pass `bbox=LABEL_BOX` to a text label inside a plot.
 - `SIZE`, `LW` - the house sizes, use them instead of literal numbers.
 
@@ -87,7 +87,7 @@ house rules were not checked). It runs automatically from `Canvas.save`.
 fk.use_style(); cv = fk.Canvas(); cols = fk.columns(2, gap=14, left=11, right=2); axes = []
 for i, (x, w) in enumerate(cols):
     ax = cv.axes(x, 4, w, 36); ax.plot(t, y1[i], color=fk.COLORS['blue'], label='Proposed')
-    ax.plot(t, y2[i], color=fk.COLORS['orange'], ls='--', label='Baseline')
+    ax.plot(t, y2[i], color=fk.COLORS['vermillion'], ls='--', label='Baseline')
     ax.set_xlabel('Time (s)'); ax.set_ylabel('Residual'); cv.panel_label('ab'[i], x - 11, 0); axes.append(ax)
 fk.legend_row(cv, None, fk.items_from(*axes), under=axes)    # below the panels
 cv.save('figure3.pdf')                                       # grid, titles, key position, palette checked
@@ -227,12 +227,20 @@ The figures of a paper are seen side by side: they must look like one family. An
 colour ("the blue curve", "orange squares mark FEM-TO", "đường màu xanh lá"), so every colour that carries
 meaning must be one a reader names the same way at first sight. Rules:
 
-- **One palette per paper**: `figkit.COLORS` (blue, orange, green, red, purple, brown, gray, black). Fills,
+- **Default palette: Okabe-Ito**, designed to stay distinguishable for colour-blind readers: blue `#0072B2`,
+  vermillion `#D55E00`, (bluish) green `#009E73`, (reddish) purple `#CC79A7`, orange `#E69F00`, sky blue `#56B4E9`,
+  yellow `#F0E442`, black, plus a neutral gray. Take the colours in this order. Orange, sky blue and yellow are light:
+  use them for fills and thick lines, not for thin lines, and `fk.ink(name)` for coloured words. There is no separate red or
+  brown: draw thresholds and limits as black dotted lines (black dashed = reference). Do not put sky blue next to
+  a tint of blue. Pale tints are closer to each other than the full colours, so categories shown by fills also need labels, markers or outlines.
+- **A paper started with the former palette keeps it**: `fk.set_palette('classic')` before `fk.use_style()`. Never mix
+  the two in one paper. A script that asks for `red` or `brown` stops with a message under the default palette.
+- **One palette per paper**: only the colours in `figkit.COLORS`. Fills,
   bands and secondary series are tints of the same colour (`fk.tint('blue')`). No colour from anywhere else:
   not matplotlib's default cycle, not another library's theme, not a figure script's own hex values. Schematic
   and overview figures use the same palette as the result figures.
 - **Continuous fields** use colormaps of the same family: `paper_blue` (values from zero), `paper_orange`,
-  `paper_div` (blue - white - orange, signed values), `gray` for density ("black = solid, white = void").
+  `paper_div` (blue - white - vermillion, signed values), `gray` for density ("black = solid, white = void").
   Not `viridis`, `jet`, `coolwarm`; a field convention of the discipline that must be kept is a deliberate
   exception (`cv.allow_cmap`), used in every figure that shows that quantity. Figures taken unchanged from
   another paper keep their colours.

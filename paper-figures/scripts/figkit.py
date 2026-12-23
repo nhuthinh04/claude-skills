@@ -55,8 +55,23 @@ GRID_COLOR = '#c4c8ce'
 
 # Colours a reader names the same way at first sight, so the text can refer to them ("the blue curve").
 # Look them up by name: COLORS['blue']. One colour = one meaning across all figures of a paper.
-COLORS = dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', purple='#7b3294',
-              brown='#8c564b', gray='#8c8c8c', black='#1a1a1a')
+# Default: Okabe-Ito, made to stay distinguishable for colour-blind readers (plus a neutral gray). In order of use;
+# orange, skyblue and yellow are light: good for fills and thick lines, not for thin lines or words (see ink).
+# 'classic' is the palette before 2026-12-23: a paper started with it keeps it with fk.set_palette('classic').
+PALETTES = dict(
+    okabe_ito=dict(blue='#0072B2', vermillion='#D55E00', green='#009E73', purple='#CC79A7', orange='#E69F00',
+                   skyblue='#56B4E9', yellow='#F0E442', gray='#8c8c8c', black='#000000'),
+    classic=dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', purple='#7b3294',
+                 brown='#8c564b', gray='#8c8c8c', black='#1a1a1a'))
+
+
+class _Palette(dict):
+    def __missing__(self, name):
+        raise KeyError(f"no colour '{name}' in the paper palette ({', '.join(self)}); choose one of these, "
+                       "or call fk.set_palette('classic') to redraw a figure made with the former palette")
+
+
+COLORS = _Palette(PALETTES['okabe_ito'])
 
 # All figures of one paper share ONE tone: these colours, their light tints (fk.tint) for fills, and the
 # colormaps built from them for continuous fields. A paper that needs other colours calls set_palette once,
@@ -66,6 +81,8 @@ PAPER_CMAPS = ('paper_blue', 'paper_orange', 'paper_div', 'gray', 'binary', 'Gre
 
 def color(c):
     """A palette name ('blue') or any matplotlib colour."""
+    if isinstance(c, str) and any(c in p for p in PALETTES.values()):
+        return COLORS[c]                                    # an unknown palette name is an error, not matplotlib's 'red'
     return COLORS.get(c, c) if isinstance(c, str) else c
 
 
@@ -74,9 +91,18 @@ def tint(c, strength=0.25):
     return tuple(1 - strength * (1 - v) for v in to_rgb(color(c)))
 
 
+def ink(c, contrast=3.5):
+    """Palette colour for WORDS: a light colour (orange, skyblue, yellow) is darkened until it reads on white."""
+    rgb = np.array(to_rgb(color(c)))
+    lum = lambda v: np.dot(np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4), (0.2126, 0.7152, 0.0722))
+    while 1.05 / (lum(rgb) + 0.05) < contrast:
+        rgb = 0.97 * rgb
+    return tuple(float(v) for v in rgb)
+
+
 def _register_cmaps():
     maps = {'paper_blue': ['#ffffff', COLORS['blue']], 'paper_orange': ['#ffffff', COLORS['orange']],
-            'paper_div': [COLORS['blue'], '#f7f7f7', COLORS['orange']]}
+            'paper_div': [COLORS['blue'], '#f7f7f7', COLORS.get('vermillion', COLORS['orange'])]}
     for name, stops in maps.items():
         cmap = LinearSegmentedColormap.from_list(name, stops)
         for cm in (cmap, cmap.reversed()):
@@ -85,8 +111,12 @@ def _register_cmaps():
                 matplotlib.colormaps.register(cm, name=cm.name, force=True)
 
 
-def set_palette(**colors):
-    """Replace palette colours, e.g. set_palette(blue='#1f4e79', orange='#c55a11'). Call it before use_style()."""
+def set_palette(palette=None, **colors):
+    """Choose a whole palette, set_palette('classic'), and / or replace or add single colours,
+    set_palette(blue='#1f4e79'). Call it before use_style()."""
+    if palette is not None:
+        COLORS.clear()
+        COLORS.update(PALETTES[palette])
     COLORS.update(colors)
     _register_cmaps()
 
@@ -116,7 +146,7 @@ def use_style():
         'axes.grid': True, 'axes.grid.which': 'major', 'axes.axisbelow': True,
         'grid.color': GRID_COLOR, 'grid.linewidth': LW['grid'], 'grid.linestyle': ':', 'grid.alpha': 1.0,
         # defaults stay inside the paper's colours, also when a script does not name any
-        'axes.prop_cycle': matplotlib.cycler(color=list(COLORS.values())),
+        'axes.prop_cycle': matplotlib.cycler(color=[v for k, v in COLORS.items() if k != 'yellow']),
         'image.cmap': 'paper_blue',
         'font.family': 'sans-serif',
         'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'],

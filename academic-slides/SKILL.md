@@ -35,6 +35,16 @@ Needs XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other l
 Overleaf with XeLaTeX). If TeX is not installed, say so and give the install/compile commands;
 do not look for other workarounds.
 
+## Two Beamer templates: AiRA (default) or HUST
+
+`new_talk.sh slides <name>` makes an AiRA deck (`\usetheme{AiRA}`); `new_talk.sh slides <name> hust` makes one
+in the university look (`\usetheme{HUST}`), taken from the official HUST PowerPoint template 2026: red titles,
+campus drawing and ribbon on the cover, red footer bar with the HUST logo, red closing slide. Use `hust` when the
+user asks for it ("template HUST", "theme Bách khoa"); ask with the questions of step 1 if unclear.
+Blocks, type sizes, commands and every rule below are the same for both (HUST only swaps colours, backgrounds,
+cover, footer and closing slide, so the colour table and logo positions below describe AiRA). On `hust` keep the
+`\source` line short: it sits inside the red bar. PowerPoint (`slides_lib.py`) exists only for `aira`.
+
 ## Template compliance is mandatory (no exceptions)
 
 A deck that does not follow the template is the biggest failure of this skill, so:

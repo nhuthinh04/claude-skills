@@ -71,20 +71,25 @@ def main():
 
     if not re.search(r"\\documentclass\[[^\]]*aspectratio=169", pre_nc):
         err.append("documentclass must be beamer with aspectratio=169")
-    if not re.search(r"\\usetheme\{AiRA\}", pre_nc):
+    hust = re.search(r"\\usetheme\{HUST\}", pre_nc) is not None
+    if not hust and not re.search(r"\\usetheme\{AiRA\}", pre_nc):
         err.append(r"preamble must use \usetheme{AiRA}")
-    for pat, why in [(r"\\usetheme\{(?!AiRA)", "other theme"), (r"\\usecolortheme", "colour theme"),
+    for pat, why in [(r"\\usetheme\{(?!(AiRA|HUST)\})", "other theme"), (r"\\usecolortheme", "colour theme"),
                      (r"\\usefonttheme", "font theme"), (r"\\definecolor", "own colours (use the theme palette)"),
                      (r"\\setbeamercolor", "own beamer colours"), (r"\\setbeamerfont", "own beamer fonts"),
                      (r"\\set(main|sans|mono)font", "own fonts"), (r"\\usepackage(\[[^\]]*\])?\{(times|palatino|mathptmx|helvet|fontspec)\}", "font package"),
                      (r"\\geometry|\\setbeamersize|\\usepackage\{geometry\}", "page/margin change")]:
         if re.search(pat, pre_nc):
             err.append(f"preamble has {why} - the template fixes this")
-    for f in THEME_FILES:
+    theme_files = [(ASSETS, f) for f in THEME_FILES]
+    if hust:
+        hdir = os.path.join(SK, "assets", "beamer-hust")
+        theme_files += [(hdir, f) for f in ("beamerthemeHUST.sty", "hust_cover.jpg", "hust_content.jpg", "hust_dark.jpg")]
+    for assets, f in theme_files:
         p = os.path.join(d, f)
         if not os.path.isfile(p):
             err.append(f"{f} missing next to the .tex (run scripts/new_talk.sh)")
-        elif os.path.isfile(os.path.join(ASSETS, f)) and sha(p) != sha(os.path.join(ASSETS, f)):
+        elif os.path.isfile(os.path.join(assets, f)) and sha(p) != sha(os.path.join(assets, f)):
             err.append(f"{f} differs from the skill's template copy - do not edit the theme")
     body_nc = re.sub(r"(?m)(?<!\\)%.*$", "", body)
     if re.search(r"\\fontsize\s*\{", body_nc):

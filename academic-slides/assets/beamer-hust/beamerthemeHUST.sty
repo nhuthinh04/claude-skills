@@ -1,0 +1,55 @@
+% HUST look for academic-slides, built on the university's PowerPoint template "[HUST] - PPT TEMPLATE 2026 - 16x9".
+% Same blocks, sizes and commands as beamerthemeAiRA (which it loads), so a deck changes template by changing
+% \usetheme{AiRA} to \usetheme{HUST}. Only colours, backgrounds, title page, footer and closing slide differ.
+\usetheme{AiRA}
+\mode<presentation>
+\definecolor{airaAccent}{HTML}{C51A2A}
+\definecolor{airaTint}{HTML}{FCEDEE}
+\definecolor{airaTake}{HTML}{F9E0E2}
+\definecolor{airaHeader}{HTML}{F4E6E7}
+\definecolor{hustgold}{HTML}{F6C66B}
+\setbeamercolor{structure}{fg=airaAccent}
+\setbeamercolor{alerted text}{fg=airaAccent}
+\setbeamercolor{frametitle}{fg=airaAccent,bg=}
+\setbeamercolor{framesubtitle}{fg=airaMuted}
+\setbeamercolor{title}{fg=airaAccent}
+\setbeamercolor{itemize item}{fg=airaAccent}
+\setbeamercolor{itemize subitem}{fg=airaAccent}
+\setbeamercolor{enumerate item}{fg=airaAccent}
+
+\newcommand\hust@bg[1]{\includegraphics[width=\paperwidth,height=\paperheight]{#1}}
+\newif\ifhust@dark
+\setbeamertemplate{background}{\ifhust@dark\hust@bg{hust_dark.jpg}\else
+  \ifnum\c@framenumber=1 \hust@bg{hust_cover.jpg}\else\hust@bg{hust_content.jpg}\fi\fi}
+
+% footer: source line and page number, white, inside the red bar (the bar with the logo is in the background)
+\setbeamertemplate{footline}{%
+  \vbox to 7.3mm{\vss\hbox to\paperwidth{\usebeamerfont{footline}\color{white}%
+    \hspace*{47mm}\parbox[c]{92mm}{\raggedright\aira@source}\hfill\insertframenumber\hspace*{7mm}}\vss}}
+\renewtcolorbox{takeaway}[1][]{enhanced,before={\par\vspace{0pt plus 1filll}},after={\par\vspace{1.2mm}},
+  colback=airaTake,colframe=airaTake,boxrule=0pt,arc=2mm,left=4mm,right=4mm,top=2mm,bottom=2mm,
+  fontupper=\bfseries\fontsize{7.1}{9}\selectfont\color{airaInk}\aira@ragged,#1}
+
+% title page: text in the left part, clear of the logo (top), the campus drawing and the ribbon
+\setbeamertemplate{title page}{%
+  \vspace*{19mm}%
+  \begin{minipage}{104mm}\raggedright
+    {\fontsize{6.2}{8}\selectfont\bfseries\color{airaMuted}\MakeUppercase{\aira@tag}\par}\vspace{2.5mm}
+    {\fontsize{17}{20}\selectfont\bfseries\color{airaAccent}\inserttitle\par}\vspace{4mm}
+    {\fontsize{8}{10}\selectfont\bfseries\color{airaInk}\insertauthor\par}
+    {\fontsize{7}{9}\selectfont\color{airaBody}\insertinstitute\par}\vspace{2mm}
+    {\fontsize{6.2}{8}\selectfont\color{airaMuted}\insertdate\par}
+  \end{minipage}\par\vfill}
+
+% closing slide on the red page of the template
+\RenewDocumentCommand\thanksframe{O{Cảm ơn đã lắng nghe!} m O{}}{%
+  {\hust@darktrue
+  \begin{frame}[plain,c,noframenumbering]
+    \centering
+    {\fontsize{19}{22}\selectfont\bfseries\color{white}#1\par}\vspace{3mm}
+    {\color{hustgold}\rule{13mm}{0.5mm}}\par\vspace{3mm}
+    {\fontsize{9.5}{11}\selectfont\color{white}#2\par}
+    \if\relax\detokenize{#3}\relax\else\vspace{2mm}{\fontsize{6.6}{8}\selectfont\color{white}#3\par}\fi
+    \vspace{6mm}
+  \end{frame}}}
+\mode<all>

@@ -132,7 +132,7 @@ Before completion:
 - remove temporary instrumentation;
 - remove throwaway debug artifacts unless intentionally retained;
 - record unresolved hypotheses;
-- update the local change ledger when substantial uncommitted work was performed.
+- if the project keeps a change log, record substantial uncommitted work there.
 
 ## 9. Handoff
 

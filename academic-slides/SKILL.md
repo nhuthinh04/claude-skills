@@ -65,8 +65,8 @@ A deck that does not follow the template is the biggest failure of this skill, s
   no sample slides. If the project has `template/lab_template.pptx`, that file takes priority. Every slide
   is built on the **Blank** layout from text boxes, rounded cards and tables; do not use the
   placeholders of other Office layouts, because they carry other colors and fonts.
-- **Beamer**: copy the whole `assets/beamer/` folder (theme + two logos + `example.tex`) into the slide
-  folder and start from `example.tex`. The theme redraws the layout of the pptx file: 16:9, logos in
+- **Beamer**: `new_talk.sh` copies the theme, the two logos, `slidefig.py` and a `.tex` made from
+  `example.tex` into the slide folder. The theme redraws the layout of the pptx file: 16:9, logos in
   the same place, the same palette and corresponding font sizes.
 
 Do not choose colors or fonts yourself. Use exactly these values (both formats have them built in):
@@ -364,8 +364,7 @@ A longer talk (thesis defense, 30–45 minutes) adds slides in items 5–6; do n
 
 ## Paper reading: how to present the content
 
-Learned from the group's reference decks (`Lab/Template/PointZero_paper_reading.pptx`,
-`GraphFES_DNA_Research_Proposal.pdf`). A flow of 12–15 slides:
+Learned from the group's reference decks (not included in this skill). A flow of 12–15 slides:
 
 1. **Title page**: eyebrow with the venue (`PAPER READING · NeurIPS 2026 · Oral`), paper title, author
    list, affiliation, links (arXiv, project page, code), presenter and date. The notes of slide 1 state the
@@ -437,10 +436,10 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
    The parameters of each block are in the docstrings of `slides_lib.py`. Two-column layout: put
    `figure(..., x=, w=)` next to `bullets(..., w=)`.
 
-   **Beamer**: copy `assets/beamer/*` into the slide folder and edit from `example.tex`. Each frame looks
+   **Beamer**: run `new_talk.sh` (see "Template compliance") and edit the `.tex` it creates. Each frame looks
    like `\begin{frame}{Conclusion sentence}{03 · Kết quả}` (the second argument is the eyebrow) with
-   `\source{...}` for the footer. Available blocks: `takeaway`, `card`, `\keynumber`, `booktabs` tables
-   (highlight your own row with `\rowcolor{airaTint}`), `\thanksframe` at the end. Figures are inserted
+   `\source{...}` for the footer. The blocks are listed under "Available blocks"; tables use `airatable`
+   (your own row `\hit`), and `\thanksframe` comes last. Figures are inserted
    with `\includegraphics` from existing files or files drawn by a script; `new_talk.sh` also puts
    `slidefig.py` in the slide folder for those (see "Explanatory figures drawn by script").
 4. **Check.**
@@ -450,7 +449,8 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
      and weigh each `WARN` (too much text on a slide, a long title, a box overflowing into the footer, a
      last slide that is not the thank-you slide). If LibreOffice is available, export to images to look at
      the layout; if not, say plainly that it was not checked visually.
-   - Beamer: `latexmk -xelatex <file.tex>`, fix every error and `Overfull` warning, then look at the PDF
+   - Beamer: `python ~/.claude/skills/academic-slides/scripts/check_beamer.py slides/<file>.tex --build` (it runs
+     latexmk), fix every `ERROR` and weigh each `WARN`, then look at the PDF
      pages on one contact sheet (e.g. `pdftoppm -r 40 -png talk.pdf p`, then tile 4×4 with PIL), opening
      only the pages that look wrong.
    - Content check (both formats): compare every number on the slides against the source file named in

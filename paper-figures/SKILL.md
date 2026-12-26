@@ -157,7 +157,7 @@ h<sub>k</sub>, N<sub>ρ</sub>). Result images may appear only as illustrations (
 one run) without iteration labels or captions that invite reading them as results; if a sequence of
 snapshots is drawn as a loop, do not number them, because a closed loop of numbered states is
 contradictory. Use the paper's colour scheme consistently with the result figures: a colour that
-means a method in the result figures (e.g. orange = the baseline method) must not mark a different part of the
+means a method in the result figures (e.g. vermillion = the baseline method) must not mark a different part of the
 schematic. Draw the schematic with matplotlib patches/arrows on mm axes (no generated images).
 An overview that reads as one diagram (input -> loop -> output) gets no panel letters at all; its
 part titles then sit at the top. Use letters only when the text refers to parts separately (e.g. an
@@ -224,7 +224,7 @@ and its supporting curves together.
 ## Colours that can be named, in one tone
 
 The figures of a paper are seen side by side: they must look like one family. And the text refers to them by
-colour ("the blue curve", "orange squares mark FEM-TO", "đường màu xanh lá"), so every colour that carries
+colour ("the blue curve", "vermillion squares mark the baseline", "đường màu xanh lá"), so every colour that carries
 meaning must be one a reader names the same way at first sight. Rules:
 
 - **Default palette: Okabe-Ito**, designed to stay distinguishable for colour-blind readers: blue `#0072B2`,
@@ -248,8 +248,8 @@ meaning must be one a reader names the same way at first sight. Rules:
   that every figure script imports, then all figures are redrawn.
 - Do not use two shades of one hue for two different things (light blue vs dark blue), nor colours sampled
   from a colormap for categories, because the text cannot say which is which.
-- One colour = one meaning in every figure of the paper (e.g. blue = DPNN-TO, orange = FEM-TO). Write
-  the mapping as a dict in the figure script (`METHOD_COLOR = {'DPNN': 'blue', ...}`) and look colours
+- One colour = one meaning in every figure of the paper (e.g. blue = proposed method, vermillion = baseline). Write
+  the mapping as a dict in the figure script (`METHOD_COLOR = {'proposed': 'blue', 'baseline': 'vermillion'}`) and look colours
   up by name, so the caption and the plot cannot drift apart.
 - At most ~5 named colours in one panel; more categories → split the panel or use gray for the
   "other" items (e.g. "gray lines: the other 25 cases").

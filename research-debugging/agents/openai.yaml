@@ -1,0 +1,3 @@
+# Codex: do not start this skill from the prompt text; only on explicit $research-debugging
+policy:
+  allow_implicit_invocation: false

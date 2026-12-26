@@ -79,12 +79,16 @@ def main(path):
     errors, warns = [], []
     W, H = prs.slide_width, prs.slide_height
 
+    # HUST template (open_deck("hust")): its own three layouts and red instead of blue
+    hust = any(l.name == "HUST Cover" for l in prs.slide_layouts)
+    layouts = ("Blank", "HUST Cover", "HUST Closing") if hust else ("Blank",)
+    palette = PALETTE | ({"C51A2A", "FCEDEE", "F9E0E2", "F4E6E7", "F6C66B"} if hust else set())
     fig_h = []
     for n, s in enumerate(prs.slides, 1):
         def err(m): errors.append(f"slide {n}: {m}")
         def warn(m): warns.append(f"slide {n}: {m}")
 
-        if s.slide_layout.name != "Blank":
+        if s.slide_layout.name not in layouts:
             err(f"layout '{s.slide_layout.name}' (template slides use Blank)")
         xml = s._element.xml
         if "<p:timing" in xml or "<p:transition" in xml:
@@ -93,7 +97,7 @@ def main(path):
             if f not in ("Arial", "+mn-lt", "+mj-lt", "Cambria Math"):   # Cambria Math: Office Math
                 err(f"font '{f}' (only Arial)")
         for c in set(re.findall(r'srgbClr val="([0-9A-Fa-f]{6})"', xml)):
-            if c.upper() not in PALETTE:
+            if c.upper() not in palette:
                 err(f"colour {c} outside the palette")
         if "gradFill" in xml:
             err("gradient fill")

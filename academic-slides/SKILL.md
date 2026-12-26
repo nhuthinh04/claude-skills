@@ -1,10 +1,10 @@
 ---
 name: academic-slides
-description: Build academic slides (research report, seminar, group meeting, thesis defense, conference talk, paper reading) in the AiRA Lab template - white background, HUST and AiRA Lab logos top right, one accent color, ending with a thank-you slide. Default output is a PDF made from LaTeX Beamer (write .tex, compile); make PowerPoint (.pptx) only when the user asks for it. Use this whenever the user asks for slides, a deck, a presentation, "slide báo cáo", "làm slide", or wants to turn a paper / report / simulation results into slides, even if they do not mention PowerPoint, LaTeX or the template.
+description: Build academic slides (research report, seminar, group meeting, thesis defense, conference talk, paper reading) in one of two templates, asked before starting - AiRA Lab (white background, HUST and AiRA Lab logos, blue accent) or HUST (the university's red template), ending with a thank-you slide. Default output is a PDF made from LaTeX Beamer (write .tex, compile); make PowerPoint (.pptx) only when the user asks for it. Use this whenever the user asks for slides, a deck, a presentation, "slide báo cáo", "làm slide", or wants to turn a paper / report / simulation results into slides, even if they do not mention PowerPoint, LaTeX or the template.
 disable-model-invocation: true
 ---
 
-# Academic slides in the AiRA Lab template
+# Academic slides in the AiRA Lab or HUST template
 
 Goal: the audience follows the story in about 15 minutes, and recognizes the group's slides at a
 glance. So every slide uses one style taken from the template, and each slide makes one point.
@@ -35,21 +35,28 @@ Needs XeLaTeX + latexmk (`texlive-xetex texlive-latex-extra texlive-lang-other l
 Overleaf with XeLaTeX). If TeX is not installed, say so and give the install/compile commands;
 do not look for other workarounds.
 
-## Two Beamer templates: AiRA (default) or HUST
+## Two Beamer templates: AiRA or HUST (ask first)
 
 `new_talk.sh slides <name>` makes an AiRA deck (`\usetheme{AiRA}`); `new_talk.sh slides <name> hust` makes one
 in the university look (`\usetheme{HUST}`), taken from the official HUST PowerPoint template 2026: red titles,
-campus drawing and ribbon on the cover, red footer bar with the HUST logo, red closing slide. Use `hust` when the
-user asks for it ("template HUST", "theme Bách khoa"); ask with the questions of step 1 if unclear.
+campus drawing and ribbon on the cover, red footer bar with the HUST logo, red closing slide. 
+**Before starting a new deck, always ask which of the two to use** (step 1 of the workflow), unless the user
+already named one ("template HUST", "theme Bách khoa", "mẫu AiRA"). Do not pick one yourself. When editing an
+existing deck, keep its template.
 Blocks, type sizes, commands and every rule below are the same for both (HUST only swaps colours, backgrounds,
 cover, footer and closing slide, so the colour table and logo positions below describe AiRA). On `hust` keep the
-`\source` line short: it sits inside the red bar. PowerPoint (`slides_lib.py`) exists only for `aira`.
+`\source` line short: it sits inside the red bar.
+
+Both templates also exist for PowerPoint: `prs = open_deck()` is AiRA, `prs = open_deck("hust")` is HUST
+(`assets/hust_template.pptx`: the official pptx with its sample slides and unused layouts removed, three layouts
+`HUST Cover`, `Blank`, `HUST Closing`). All `slides_lib` calls are the same; `save()` turns the blue accent into
+HUST red, and `check_deck.py` accepts the HUST layouts and reds. Keep the footer text short: it sits in the bar.
 
 ## Template compliance is mandatory (no exceptions)
 
 A deck that does not follow the template is the biggest failure of this skill, so:
 
-1. **Always start with `bash ~/.claude/skills/academic-slides/scripts/new_talk.sh slides <file-name>`**:
+1. **Always start with `bash ~/.claude/skills/academic-slides/scripts/new_talk.sh slides <file-name> <aira|hust>`** (the template the user chose):
    it copies the exact theme and the two logos into the slide folder and creates the `.tex` from
    `example.tex`. Do not write your own preamble, do not create a theme/color/font, do not use another
    `\usetheme`, `\definecolor`, `\setbeamercolor`, `\setbeamerfont`, `\setmainfont`. Only
@@ -408,6 +415,8 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
 
 1. **Ask the user before making slides** (once, in a single question), except for what they already gave
    in the request:
+   - the **template: AiRA or HUST** (first question; with `AskUserQuestion`, one option each: "AiRA Lab: nền
+     trắng, màu xanh, logo AiRA" and "HUST: mẫu đỏ của Đại học Bách khoa Hà Nội"), for PDF and PowerPoint alike,
    - the **meeting title** (e.g. `ORIGAMI TECHNOLOGY MEETING`, `Họp nhóm AiRA Lab`),
    - the presentation **date**,
    - the **presenter's name** (without diacritics, English style, e.g. `Nguyen Van A`); if the deck uses a
@@ -430,7 +439,7 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
    import os, sys
    sys.path.insert(0, os.path.expanduser("~/.claude/skills/academic-slides/scripts"))
    from slides_lib import *
-   prs = open_deck()            # the project's template if there is one, else assets/lab_template.pptx
+   prs = open_deck()            # AiRA (the project's template if there is one); open_deck("hust") for HUST
    title_slide(prs, tag="HỌP NHÓM · [Ngày]", title="...", authors="...", affiliation="...",
                presenter="[Tên người trình bày] · AiRA Lab, Đại học Bách khoa Hà Nội")
    s = content_slide(prs, "03 · KẾT QUẢ", "Conclusion sentence",

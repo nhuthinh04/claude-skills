@@ -15,6 +15,9 @@ like the group's own slides.  All geometry is in points on a 960 x 540 pt slide.
     thanks_slide(prs)                      # closing slide, always last
     save(prs, "slides/2026-01-01_ten.pptx")
 
+HUST look (the university's PowerPoint template 2026): prs = open_deck("hust"). The same calls then use the
+HUST backgrounds, red instead of blue, and put the source line inside the red bar at the bottom.
+
 The template (white, HUST logo + AiRA Lab logo in the top-right corner) ships with the skill in
 assets/lab_template.pptx; a template/lab_template.pptx in the project takes precedence.
 """
@@ -63,6 +66,11 @@ FIG_LEFT = dict(x=MARGIN, y=TOP, w=520, h=290)
 TEXT_RIGHT = dict(x=MARGIN + 520 + 24, y=TOP, w=CONTENT_W - 520 - 24)
 TAKE_Y, TAKE_H = 426, 58
 
+# HUST look: red in place of the blue accent and its tints (applied by save()), gold rule on the closing slide
+HUST_RED = "C51A2A"
+HUST_GOLD = "F6C66B"
+HUST_SWAP = {ACCENT: HUST_RED, ACCENT_TINT: "FCEDEE", TAKE_FILL: "F9E0E2", HEADER_FILL: "F4E6E7"}
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -84,8 +92,11 @@ def find_template():
 
 
 def open_deck(template=None):
-    """Open the template and delete its sample slides (keeps master, theme and logo)."""
-    prs = Presentation(template or find_template())
+    """Open the template and delete its sample slides (keeps master, theme and logo).
+    template: None or "aira" (lab template), "hust", or the path of a .pptx."""
+    if template == "hust":
+        template = os.path.normpath(os.path.join(_HERE, "..", "assets", "hust_template.pptx"))
+    prs = Presentation(find_template() if template in (None, "aira") else template)
     ids = prs.slides._sldIdLst
     for sld in list(ids):
         prs.part.drop_rel(sld.rId)
@@ -94,7 +105,15 @@ def open_deck(template=None):
 
 
 def _blank(prs):
-    return next(l for l in prs.slide_layouts if l.name == "Blank")
+    return _layout(prs, "Blank")
+
+
+def _layout(prs, name):
+    return next(l for l in prs.slide_layouts if l.name == name)
+
+
+def _is_hust(prs):
+    return any(l.name == "HUST Cover" for l in prs.slide_layouts)
 
 
 def _rgb(hexs):
@@ -142,6 +161,17 @@ def _rounded(slide, x, y, w, h, fill, adj=0.05, name=None):
 
 def title_slide(prs, tag, title, authors, affiliation, ref="", presenter=""):
     """tag: small caps line in accent colour, e.g. 'BÁO CÁO SEMINAR · 2026'. title may hold \\n."""
+    if _is_hust(prs):
+        # text stays in the left 2/3: logo on top, campus drawing top right, ribbon bottom right
+        s = prs.slides.add_slide(_layout(prs, "HUST Cover"))
+        text(s, MARGIN, 112, 620, 22, tag, 13, True, MUTED, spc=200, name="Eyebrow")
+        text(s, MARGIN, 142, 620, 122, title.split("\n"), 34, True, HUST_RED, line=1.0, name="Title")
+        text(s, MARGIN, 276, 600, 60, [authors, affiliation], 16, False, BODY, name="Authors")
+        if ref:
+            text(s, MARGIN, 342, 420, 22, ref, 13, False, MUTED, name="Reference")
+        if presenter:
+            text(s, MARGIN, 368, 420, 22, presenter, 13, False, MUTED, name="Presenter")
+        return s
     s = prs.slides.add_slide(_blank(prs))
     text(s, MARGIN, 104, CONTENT_W, 25, tag, 13, True, ACCENT, spc=200, name="Eyebrow")
     text(s, MARGIN, 140, CONTENT_W, 122, title.split("\n"), 40, True, INK, line=1.0, name="Title")
@@ -158,9 +188,13 @@ def content_slide(prs, eyebrow, title, footer):
     s = prs.slides.add_slide(_blank(prs))
     n = len(prs.slides)
     text(s, MARGIN, 40, HEAD_W, 22, eyebrow.upper(), 11, True, ACCENT, spc=200, name="Eyebrow")
-    text(s, MARGIN, 63, HEAD_W, 50, title, TITLE_SIZE, True, INK, anchor="ctr", line=1.0, name="Title")
-    text(s, MARGIN, 500, 684, 22, footer, 10, False, MUTED, name="Footer")
-    text(s, 834, 500, 72, 22, str(n), 10, False, MUTED, align="r", name="Slide number")
+    hust = _is_hust(prs)
+    text(s, MARGIN, 63, HEAD_W, 50, title, TITLE_SIZE, True, HUST_RED if hust else INK, anchor="ctr", line=1.0,
+         name="Title")
+    # HUST: white text inside the red bar, right of the university logo (the bar starts at y = 496 pt)
+    x, y, w, c = (282, 508, 546, "FFFFFF") if hust else (MARGIN, 500, 684, MUTED)
+    text(s, x, y, w, 22, footer, 10, False, c, name="Footer")
+    text(s, 834, y, 72, 22, str(n), 10, False, c, align="r", name="Slide number")
     return s
 
 
@@ -477,14 +511,16 @@ def thanks_slide(prs, message="Cảm ơn đã lắng nghe!", sub="Câu hỏi và
                  contact=""):
     """Closing slide (always the last slide): a large centred thank-you line, an accent rule and a
     small line for questions; contact (e-mail, lab website) only if the user gives it."""
-    s = prs.slides.add_slide(_blank(prs))
-    text(s, MARGIN, 190, CONTENT_W, 60, message, 40, True, INK, align="ctr", anchor="ctr", name="Title")
+    hust = _is_hust(prs)
+    s = prs.slides.add_slide(_layout(prs, "HUST Closing") if hust else _blank(prs))
+    ink, body, muted = ("FFFFFF",) * 3 if hust else (INK, BODY, MUTED)
+    text(s, MARGIN, 190, CONTENT_W, 60, message, 40, True, ink, align="ctr", anchor="ctr", name="Title")
     rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(SLIDE_W / 2 - 40), Pt(268), Pt(80), Pt(3))
-    rule.fill.solid(); rule.fill.fore_color.rgb = _rgb(ACCENT); rule.line.fill.background()
+    rule.fill.solid(); rule.fill.fore_color.rgb = _rgb(HUST_GOLD if hust else ACCENT); rule.line.fill.background()
     rule.shadow.inherit = False; rule.name = "Accent rule"
-    text(s, MARGIN, 290, CONTENT_W, 30, sub, 20, False, BODY, align="ctr", name="Subtitle")
+    text(s, MARGIN, 290, CONTENT_W, 30, sub, 20, False, body, align="ctr", name="Subtitle")
     if contact:
-        text(s, MARGIN, 330, CONTENT_W, 24, contact, 14, False, MUTED, align="ctr", name="Contact")
+        text(s, MARGIN, 330, CONTENT_W, 24, contact, 14, False, muted, align="ctr", name="Contact")
     return s
 
 
@@ -512,6 +548,10 @@ def notes(slide, content):
 
 
 def save(prs, path):
+    if _is_hust(prs):
+        for s in prs.slides:
+            for e in s._element.iter(qn("a:srgbClr")):
+                e.set("val", HUST_SWAP.get(e.get("val").upper(), e.get("val")))
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     prs.save(path)
     return path

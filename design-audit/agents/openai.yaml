@@ -1,3 +1,0 @@
-# Codex: do not start this skill from the prompt text; only on explicit $design-audit
-policy:
-  allow_implicit_invocation: false

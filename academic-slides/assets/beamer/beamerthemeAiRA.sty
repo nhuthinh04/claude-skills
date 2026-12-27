@@ -46,6 +46,9 @@
 \definecolor{airaRule}{HTML}{D3DAE2}
 
 \setbeamercolor{normal text}{fg=airaBody,bg=white}
+% formulas are black; \aira@graymath hands math back to the surrounding colour (captions, source lines)
+\setbeamercolor{math text}{fg=airaInk}
+\newcommand\aira@graymath{\setbeamercolor{math text}{fg=}\setbeamercolor{math text displayed}{fg=}}
 \setbeamercolor{structure}{fg=airaAccent}
 \setbeamercolor{alerted text}{fg=airaAccent}
 \setbeamercolor{frametitle}{fg=airaInk,bg=}
@@ -89,7 +92,7 @@
 \setbeamertemplate{headline}{}
 \setbeamertemplate{itemize items}{\raisebox{0.1ex}{\textbullet}}
 \setbeamertemplate{caption}[plain]
-\DeclareCaptionFont{airacap}{\fontsize{5.2}{6.4}\selectfont}
+\DeclareCaptionFont{airacap}{\aira@graymath\fontsize{5.2}{6.4}\selectfont}
 \captionsetup{font=airacap,labelfont={color=airaMuted},textfont={color=airaMuted}}
 \setbeamertemplate{caption label separator}{. }
 \AtBeginDocument{\renewcommand\figurename{Hình}\renewcommand\tablename{Bảng}}
@@ -124,7 +127,7 @@
 \newcommand\source[1]{\gdef\aira@source{#1}}
 \BeforeBeginEnvironment{frame}{\gdef\aira@source{}}
 \setbeamertemplate{footline}{%
-  \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+  \aira@graymath\usebeamerfont{footline}\usebeamercolor[fg]{footline}%
   \hspace*{9mm}\parbox[b]{114mm}{\raggedright\aira@source}%
   \hfill\ifnum\c@framenumber>1 \insertframenumber\fi\hspace*{9mm}\par\vspace*{3.5mm}}
 
@@ -186,7 +189,7 @@
 \newcommand\figreal{$\cdot$ dữ liệu thật}
 \newcommand\figillus{$\cdot$ minh hoạ, không phải kết quả}
 % \keynumber{40\,\%}{lower error}
-\newcommand\keynumber[2]{{\fontsize{12.5}{14.5}\selectfont\bfseries\color{airaAccent}#1\par}%
+\newcommand\keynumber[2]{{\aira@graymath\fontsize{12.5}{14.5}\selectfont\bfseries\color{airaAccent}#1\par}%
   {\fontsize{5.2}{6.8}\selectfont\color{airaBody}#2\par}}
 
 

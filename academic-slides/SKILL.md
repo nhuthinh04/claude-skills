@@ -134,8 +134,7 @@ font sizes. The theme locks these; your job is to use the right block and not ad
   spread evenly. Priority: the original figure from the paper; a script-drawn explanatory figure (see
   "Explanatory figures drawn by script") when the words name kinds, steps, geometry or a threshold; a block diagram / flowchart / mini graph
   drawn in TikZ with the theme's styles (`[airadiag]`, `abox`, `abox hl`, `adot`, `aarrow`; see
-  `example.tex`) or `\flow`; when only a "row of boxes with arrows" is needed use `\flow`. A diagram with
-  text or symbols is never AI-generated. Text in a diagram = 5.7 (already set in the styles), at most 6
+  `example.tex`) or `\flow`; when only a "row of boxes with arrows" is needed use `\flow`. Text in a diagram = 5.7 (already set in the styles), at most 6
   boxes per diagram; put a `\newcommand` that uses `#1` in the preamble, never inside a frame.
 - **Available blocks:**
 
@@ -163,9 +162,10 @@ font sizes. The theme locks these; your job is to use the right block and not ad
 
 A scientific slide must show exactly what was done or read, so:
 
-1. **AI-generated images are the last resort, used sparingly and only when really needed** (see
-   "AI-generated images" below). Image models invent details (text, labels, symbols, structure, wrong
-   physics), so result images, plots, numbers, equations and diagrams with text are **never** AI-generated.
+1. **Nothing AI-generated, ever** (rule set by the user): no images or videos from an image model, not
+   even as background or concept pictures, and no results, numbers or formulas made up by a model.
+   Results and numbers are read from data files; formulas are copied from a cited source, and a step
+   derived while making the slides is labelled as derived, with what it starts from.
 2. Get figures in this order of priority:
    - **Figures and videos of results already in the project folder** (`outputs/`, `results/`, `figures/`,
      `.png/.pdf/.gif/.mp4` files). The footer names the presenter; the result folder goes in the notes (rule 5).
@@ -174,10 +174,11 @@ A scientific slide must show exactly what was done or read, so:
      `Nguồn: Author et al., Journal` (see rule 5).
    - **Figures drawn by script** from real data or simple diagrams: matplotlib for plots, TikZ or
      matplotlib patches for block diagrams. Keep the script next to the slide file so the figure can be redrawn.
-   - **Figures found on the web** (the authors' page, the paper, Wikimedia Commons, a manufacturer's
-     page...): take the original image, write `Nguồn: Author/organization, where published` and put the link
-     in the speaker notes; prefer images with a reuse license.
-   - **AI-generated images**: only when the sources above have no suitable figure (see below).
+   - **Figures found on the web** (the authors' page, another paper, Wikimedia Commons, a
+     manufacturer's page...): allowed as long as the source is written on the slide. Take the original
+     image, write `Nguồn: Author/organization, where published` and put the link in the speaker notes.
+     Check that the image is right and is not itself AI-generated; prefer images with a reuse license,
+     and tell the user which ones have none before the deck is shared outside the group.
 3. **Explanatory illustrations drawn by script are allowed and encouraged** when a slide is hard to
    understand from text alone: a process diagram (e.g. data → processing → metric), a plate/domain with
    boundary conditions and loads, a comparison of two approaches, a timeline. Draw with matplotlib
@@ -186,14 +187,6 @@ A scientific slide must show exactly what was done or read, so:
    and the source of the data used in it; keep the script. Do not draw something that looks like a result
    without data. If no suitable result figure can be found, leave an empty frame labeled
    `[Hình: nội dung cần có]` and say so in the final report; do not create a substitute result figure.
-   **AI-generated images.** Use only after searching the project, the references and the web with no
-   suitable figure, and when the slide truly needs an image to be understood (e.g. an application
-   background image: a composite wing, a robot, a structure). Only a few such images per talk. When used:
-   - only for background/concept images; never for results, data, plots, equations, or diagrams with text;
-   - look at the image carefully before using it: drop images with meaningless text, wrong labels, wrong
-     structure or phenomena;
-   - the footer says `Hình minh họa (AI tạo)`, the prompt and tool go in the speaker notes;
-   - say in the final report which slides use AI images so the user can review or replace them with real photos.
 4. **Result videos**: pptx uses `video(slide, "x.mp4", poster="frame.png", ...)`; the poster is an
    existing frame or one extracted with `ffmpeg -i x.mp4 -frames:v 1 frame.png`. A GIF is embedded with
    `figure()` and PowerPoint plays it in slideshow mode. Beamer does not play video reliably in every PDF
@@ -223,7 +216,8 @@ A scientific slide must show exactly what was done or read, so:
      orange), do not change them to the slide accent, so the audience sees the same color for the same
      method on the slide and in the paper. Use **nameable** colors (`PLOT_COLORS`), one meaning per color, so
      captions and speech can refer to them: "the blue line is DPNN".
-6. **Equations must have the right symbols and a source.** Copy from the paper or manuscript, keeping
+6. **Equations must have the right symbols and a source.** They are printed in black (the theme does it);
+   gray is only for captions and source lines. Copy from the paper or manuscript, keeping
    the source's symbols (italic for variables, upright for descriptive subscripts like $V_\mathrm{f}$,
    bold vectors/matrices as in the source). Define every symbol on the slide itself. Do not write an
    equation "to make sense"; where unsure, mark `[kiểm tra]` and tell the user.

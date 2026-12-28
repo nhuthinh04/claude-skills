@@ -20,6 +20,7 @@ broken: grid on in data plots (it is switched on by default), keys outside the p
 subfigure titles unless they tell look-alike panels apart, and only the paper's colours / colormaps.
 """
 import colorsys
+import shutil
 import os
 import warnings
 
@@ -63,6 +64,20 @@ PALETTES = dict(
                    skyblue='#56B4E9', yellow='#F0E442', gray='#8c8c8c', black='#000000'),
     classic=dict(blue='#0050b0', orange='#d35400', green='#2ca02c', red='#d62728', purple='#7b3294',
                  brown='#8c564b', gray='#8c8c8c', black='#1a1a1a'))
+
+
+def deliver(path):
+    """Copy a finished result into <project>/final/figures/, a folder that holds results only. The project
+    is the parent of a figures/ or scripts/ folder, else the folder of the file."""
+    src = os.path.dirname(os.path.abspath(path))
+    root = os.path.dirname(src) if os.path.basename(src) in ("figures", "scripts") else src
+    out = os.path.join(root, "final", "figures")
+    os.makedirs(out, exist_ok=True)
+    stem = os.path.splitext(os.path.basename(path))[0]
+    print("[house] result copied to " + shutil.copy2(path, out))
+    png = os.path.splitext(path)[0] + "_preview.png"
+    if os.path.isfile(png):
+        shutil.copy2(png, os.path.join(out, stem + ".png"))
 
 
 class _Palette(dict):
@@ -506,7 +521,7 @@ class Canvas:
         plt.close(self.fig)
         if check:
             from check_figure import check_pdf
-            check_pdf(path, width_mm=self.W, max_height_mm=self.max_H, preview=preview)
+            _, msgs = check_pdf(path, width_mm=self.W, max_height_mm=self.max_H, preview=preview)
             for w in warns:
                 print(f'[house] WARN  {w}')
             for e in errors:
@@ -515,6 +530,13 @@ class Canvas:
                 print('[house] OK    grid, titles, key position, palette')
             if errors and strict:
                 raise HouseStyleError(f'[house] {len(errors)} rule(s) broken in {path}: fix them and run again')
+            # a missing Arial (fallback font) is reported but does not hold the figure back
+            if not errors and all(m.startswith(('non-Arial', 'note')) for m in msgs):
+                deliver(path)
+                if any(m.startswith('non-Arial') for m in msgs):
+                    print('[house] WARN  the copy does not use Arial: install it before submitting')
+            else:
+                print('[house] not copied to final/figures: fix the problems above')
         return path
 
     def _place_below(self, under, gap=1.5):

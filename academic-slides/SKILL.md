@@ -470,7 +470,12 @@ In Beamer put `\note{...}` inside the frame; to export the notes as a PDF add
      the notes; reread the titles and takeaways, and any sentence stronger than the evidence (or stronger
      than the matching line of the conclusion table) gets its wording fixed, not its number. A passing layout
      check does not mean the content is right: report the two separately.
-5. **Short report** to the user: number of slides, the file path, the points they need to decide (remaining
+5. **Results folder.** Finished decks are collected in a folder that holds results only (`.pdf`, `.pptx`;
+   no `.tex`, logs or scripts): `<project>/final/slides/`, or the project's existing `slides_pdf/`.
+   `check_beamer.py --build` and `check_deck.py` copy the file there when there is no `ERROR`; check that
+   the `result copied to` line appeared, and link that copy. Export the PDF of a `.pptx` there too if one
+   is made.
+6. **Short report** to the user: number of slides, the file path, the points they need to decide (remaining
    `[...]`, missing figures, numbers or equations needing confirmation, slides cut, items fetched on your own).
 
 ## Notes

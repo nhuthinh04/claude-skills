@@ -118,7 +118,11 @@ cv.save('figure3.pdf')                                       # grid, titles, key
    (values under images, annotated points, axis ranges) with the result file they came from, and
    read the caption against the evidence (next section). A figure can pass `check_figure` and still
    say something wrong.
-8. Report to the user: file paths, size of each figure, anything that deviates from the house style
+8. **Results folder.** `cv.save` copies each figure that passes (`.pdf` and `.png`) into
+   `<project>/final/figures/`, which holds results only, never scripts or data. A figure with an error is
+   not copied, so an older copy may remain: fix it and save again. A figure exported any other way is
+   copied there by hand.
+9. Report to the user: file paths (the copies in `final/figures/`), size of each figure, anything that deviates from the house style
    or any value choice they should confirm. Report layout checks and content checks separately.
 
 ## Evidence and integrity

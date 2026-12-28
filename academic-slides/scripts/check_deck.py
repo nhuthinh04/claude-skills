@@ -13,7 +13,9 @@ Text fit: every text box is wrapped with the real Arial metrics (found with fc-m
 with a note if Arial is missing). A title that needs more lines than its box holds is an ERROR
 (shorten the sentence); any other box whose text runs past its height is a WARN.
 """
+import os
 import re
+import shutil
 import sys
 
 from pptx import Presentation
@@ -72,6 +74,19 @@ def text_height(tf, width_pt):
         after = p.space_after.pt if p.space_after is not None else 0
         total += lines * size * 1.17 * ls + after
     return total
+
+
+def deliver(path):
+    """Copy a finished deck into <project>/final/slides/, a folder that holds results only. The project is
+    the parent of a slides/ folder, else the folder of the file. A project that already has slides_pdf/
+    keeps using it."""
+    src = os.path.dirname(os.path.abspath(path))
+    root = os.path.dirname(src) if os.path.basename(src) == "slides" else src
+    out = os.path.join(root, "final", "slides")
+    if os.path.isdir(os.path.join(root, "slides_pdf")):
+        out = os.path.join(root, "slides_pdf")
+    os.makedirs(out, exist_ok=True)
+    print("result copied to " + shutil.copy2(path, out))
 
 
 def main(path):
@@ -193,6 +208,8 @@ def main(path):
     for m in warns:
         print("WARN ", m)
     print(f"{len(prs.slides)} slides, {len(errors)} errors, {len(warns)} warnings")
+    if not errors:
+        deliver(path)
     return 1 if errors else 0
 
 

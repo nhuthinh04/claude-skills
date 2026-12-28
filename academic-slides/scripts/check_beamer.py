@@ -5,7 +5,7 @@
 
 ERROR = leaves the template; fix it.  WARN = look at it.
 """
-import argparse, collections, hashlib, os, re, subprocess, sys
+import argparse, collections, hashlib, os, re, shutil, subprocess, sys
 
 SK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(SK, "assets", "beamer")
@@ -57,6 +57,19 @@ def pdf_checks(pdf, frames_src, warn):
     if len(common) > MAX_SIZES:
         warn.append(f"{len(common)} distinct text sizes (max {MAX_SIZES}): sizes vary between slides; "
                     f"use only the theme sizes. Most used: " + ", ".join(f"{k:g}pt x{v}" for k, v in sorted(common.items(), key=lambda x: -x[1])[:6]))
+
+
+def deliver(path):
+    """Copy a finished deck into <project>/final/slides/, a folder that holds results only. The project is
+    the parent of a slides/ folder, else the folder of the file. A project that already has slides_pdf/
+    keeps using it."""
+    src = os.path.dirname(os.path.abspath(path))
+    root = os.path.dirname(src) if os.path.basename(src) == "slides" else src
+    out = os.path.join(root, "final", "slides")
+    if os.path.isdir(os.path.join(root, "slides_pdf")):
+        out = os.path.join(root, "slides_pdf")
+    os.makedirs(out, exist_ok=True)
+    print("result copied to " + shutil.copy2(path, out))
 
 
 def main():
@@ -141,6 +154,8 @@ def main():
     print(f"{len(frames)} frames")
     for w in warn: print("WARN ", w)
     for e in err: print("ERROR", e)
+    if a.build and not err:
+        deliver(os.path.splitext(tex)[0] + ".pdf")
     sys.exit(1 if err else 0)
 
 

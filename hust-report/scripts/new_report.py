@@ -67,7 +67,7 @@ def main():
         s = open(os.path.join(A, t), encoding="utf-8").read().replace("@SO@", str(i))
         open(os.path.join(a.dir, f"Chapter {i}.tex"), "w", encoding="utf-8").write(s)
     json.dump({"co_chu": a.size, "goi": who[0].lower(),
-               "trang_tong": [None, None], "trang_chuong": {str(i): [None, None] for i in range(1, a.chapters + 1)},
+               "ten_tep": "bao_cao", "trang_tong": [None, None], "trang_chuong": {str(i): [None, None] for i in range(1, a.chapters + 1)},
                "tai_lieu": [None, None], "sach_toi_thieu": 0, "chu_hinh_toi_thieu": 7},
               open(os.path.join(a.dir, "yeu_cau.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     sys.path.insert(0, os.path.join(SK, "scripts"))

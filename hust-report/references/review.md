@@ -37,6 +37,7 @@ List each requirement of the lecturer in their own words. For each: where it is 
 Dimensions against process limits, tolerances, order of steps, missing parameters, safety.
 
 ## 7. Honest wording
+(Strength of claims and the language pass: `writing.md`, parts 2 and 5.)
 - Who did the work, what came from a paper, what an AI tool did.
 - Remove claims such as "lần đầu tiên", "tốt nhất", "tối ưu" unless they are shown.
 

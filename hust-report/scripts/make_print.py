@@ -71,6 +71,7 @@ def main():
         run("pdflatex", "-interaction=nonstopmode", "-halt-on-error", "ds.tex", cwd=tmp)
         allp = [os.path.join(d, "main.pdf"), f"{tmp}/ds.pdf", *parts]
         want = sum(map(npages, allp))
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         run("pdfunite", *allp, out)
     got = npages(out)
     print(f"{out}: {got} pages, {len(keys) - len(missing)} of {len(keys)} references attached")

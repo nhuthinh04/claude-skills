@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Check a HUST LaTeX report: sources, log and the finished PDF.
 
-    python check_report.py <report_dir> [--build] [--final] [--main main.tex]
+    python check_report.py <report_dir> [--build] [--final] [--main main.tex] [--out <folder>]
 
 --build  regenerate so_lieu.tex, run latexmk, then check
 --final  placeholders ([điền], [Họ và tên]...) count as errors; use it before handing in
+With --build or --final a PDF without errors is copied to <project>/final/report/ (or --out), away from the LaTeX files:
+<name>_ban_nhap.pdf while placeholders are left or --final is not given, <name>.pdf after --final.
 ERROR = fix it.  WARN = look at it.  Limits come from yeu_cau.json in the report folder.
 Needs latexmk and poppler (pdftotext, pdftohtml, pdftoppm, pdfimages).
 """
-import argparse, collections, html, json, os, re, struct, subprocess, sys
+import argparse, collections, html, json, os, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_numbers
@@ -223,14 +225,34 @@ def check_pdf(pdf, d, job, src, cfg, final, E, W):
             W.append(f"page {i}: empty below {(rows[-1] if rows else 0) / h:.0%} of the height (a float moved on? reorder or resize)")
 
 
+def deliver(pdf, d, name, final, out=None):
+    """Copy the PDF into a folder that holds results only. The project is the folder above bao_cao/latex."""
+    if not out:
+        root = os.path.abspath(d)
+        for names in (("latex", "tex"), ("bao_cao", "baocao", "report")):
+            if os.path.basename(root).lower() in names:
+                root = os.path.dirname(root)
+        out = os.path.join(root, "final", "report")
+    os.makedirs(out, exist_ok=True)
+    draft, done = (os.path.join(out, name + x) for x in ("_ban_nhap.pdf", ".pdf"))
+    print("result copied to " + shutil.copy2(pdf, done if final else draft))
+    if final and os.path.exists(draft):
+        os.remove(draft)
+    elif not final and os.path.exists(done):
+        print(f"note: {done} is from an earlier --final run and was not changed")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir")
     ap.add_argument("--main", default="main.tex")
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--final", action="store_true")
+    ap.add_argument("--out", help="folder for the finished PDF (default: <project>/final/report)")
     a = ap.parse_args()
     d, job = a.dir, os.path.splitext(a.main)[0]
+    if a.out and not (a.build or a.final):
+        ap.error("--out needs --build or --final")
     if not os.path.exists(os.path.join(d, a.main)):
         sys.exit(f"ERROR: {d}/{a.main} not found")
     E, W = [], []
@@ -238,6 +260,9 @@ def main():
     cfg = json.loads(read(p)) if os.path.exists(p) else {}
     if not cfg:
         W.append("no yeu_cau.json: page, font and reference limits are not checked")
+    name = cfg.get("ten_tep") or "bao_cao"
+    if not re.fullmatch(r"[\w\- ]+(?:\.[\w\- ]+)*", name):
+        sys.exit(f"ERROR: yeu_cau.json: ten_tep '{name}' must be a file name without folder")
     numbers = os.path.exists(os.path.join(d, "so_lieu.json"))
     if a.build:
         if numbers:
@@ -265,6 +290,10 @@ def main():
     for x in dict.fromkeys(W):
         print("WARN ", x)
     print(f"{len(set(E))} errors, {len(set(W))} warnings")
+    if (a.build or a.final) and not E:
+        deliver(pdf, d, name, a.final, a.out)
+    elif a.build or a.final:
+        print("not copied to the result folder: fix the errors first (a copy there may be older)")
     sys.exit(bool(E))
 
 

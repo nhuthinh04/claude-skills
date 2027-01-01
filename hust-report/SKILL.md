@@ -54,9 +54,10 @@ Then fill `thong_tin.tex` (cover data, one place for the whole report) and put t
 Show the user the chapters and sections with one line each on what they will say, mapped to the lecturer's list.
 Write after they agree. A usual order for a design project: overview → theory and chosen structure → hand
 calculation, then simulation that checks it → how to make or build it → conclusion that answers the goals of
-chapter 1 one by one.
+chapter 1 one by one. Plan the argument of each section with `references/writing.md`, part 1.
 
 ### 4. Write
+Read `references/writing.md` first: what each kind of section needs, how strong a claim may be, figures and terms.
 - Commands: `\chuong{TÊN}` for chapters, `\muckhongso{TÊN}` for unnumbered parts, `\phuluc{TÊN}` for appendices,
   then `\subsection`, `\subsubsection`. Column types `L{} C{} R{}` in `tabularx` take relative widths whose sum equals the
   number of such columns.
@@ -90,12 +91,22 @@ content, so **also look at the pages** (`pdftoppm -r 70 -png`): overlapping labe
 ### 6. Review the content
 Follow `references/review.md`: recompute the formulas, units, the same number in different chapters, assumptions,
 claims against sources. Do this before every hand-in, and when the user asks for a review.
+Then do the language pass of `references/writing.md`, part 5, and build again. When the user asks only to edit the wording
+("sửa câu chữ", "hiệu đính"), do only that pass.
 
 ### 7. Hand over
 ```bash
 python3 $SK/scripts/check_report.py bao_cao/latex --final          # placeholders now count as errors
-python3 $SK/scripts/make_print.py bao_cao/latex bao_cao/bai_bao bao_cao/ban_in.pdf   # only if papers must be attached
+python3 $SK/scripts/make_print.py bao_cao/latex bao_cao/bai_bao final/report/ban_in.pdf   # only if papers must be attached
 ```
+**Result folder.** `check_report.py --build` or `--final` copies a PDF without errors into `<project>/final/report/`, which
+holds only files to read or hand in, never `.tex`, logs, data or scripts (`bao_cao/latex` → the folder above `bao_cao`; `--out` for another place):
+- placeholders left: `bao_cao_ban_nhap.pdf`, a draft, not to be handed in;
+- `--final` without errors: `bao_cao.pdf`, and the draft is removed.
+
+Set another name with `"ten_tep": "Nhom4_IoT"` in `yeu_cau.json`. With errors nothing is copied, so an older copy may remain:
+the script says so. Give the user the path in this folder, not the one among the LaTeX files.
+
 `make_print.py` merges report + list page + papers named after their `.bib` keys, and lists the missing ones. Paper PDFs are for
 the printed copy; do not publish them or put them in a public repository.
 

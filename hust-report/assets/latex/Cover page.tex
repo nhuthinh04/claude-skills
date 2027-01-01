@@ -1,0 +1,26 @@
+\begin{titlepage}
+\begin{center}
+{\fontsize{14pt}{19pt}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\\ \Truong\\ \Khoa\par}
+\vspace{1.3cm}
+\includegraphics[height=5cm]{hinh/hust_logo.png}
+
+\vspace{1.3cm}
+{\fontsize{24pt}{29pt}\selectfont\bfseries \LoaiBaoCao\par}
+\ifdefempty{\HocPhan}{}{\vspace{.35cm}{\fontsize{14pt}{17pt}\selectfont Học phần: \HocPhan\par}}
+\vspace{1.1cm}
+{\fontsize{19pt}{25pt}\selectfont\bfseries \TenDeTai\par}
+\ifdefempty{\Nhom}{}{\vspace{1.1cm}{\fontsize{15pt}{19pt}\selectfont\bfseries \Nhom\par}}
+\vspace{.9cm}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\nguoi}[2]{& #1 \hfill \MaSo: #2\\}
+\begin{tabular}{@{}p{5cm}p{9.5cm}@{}}
+\textbf{Giảng viên hướng dẫn:} & \GiangVien\\
+\textbf{\NguoiLam{} thực hiện:} \ThanhVien
+\textbf{Ngành:} & \Nganh\\
+\textbf{Mã lớp:} & \MaLop\\
+\end{tabular}
+\vfill
+{\bfseries \ThoiGian}
+\end{center}
+\end{titlepage}
+\setcounter{page}{2}

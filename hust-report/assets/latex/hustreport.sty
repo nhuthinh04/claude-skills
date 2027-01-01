@@ -1,0 +1,94 @@
+% Định dạng báo cáo theo mẫu thường dùng ở HUST (Times, lề 3/2/2/2,5 cm, tiêu đề 16/14/cỡ chữ thân).
+% Dùng: \usepackage[co=13,gian=1.2]{hustreport}     co = cỡ chữ thân (pt), gian = hệ số giãn dòng
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hustreport}[2027/01/01 HUST report layout]
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=hust,prefix=hust@}
+\DeclareStringOption[13]{co}
+\DeclareStringOption[1.2]{gian}
+\ProcessKeyvalOptions*
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T5]{fontenc}
+\RequirePackage[fontsize=\hust@co pt]{scrextend}
+\RequirePackage[paperheight=29.7cm,paperwidth=21cm,right=2cm,left=3cm,top=2cm,bottom=2.5cm]{geometry}
+\RequirePackage{mathptmx}                         % Times New Roman
+\RequirePackage{amsmath,amssymb,bm,icomma}        % icomma: dấu phẩy thập phân trong công thức
+\RequirePackage{graphicx,subcaption,float,placeins,tikz}
+\RequirePackage{booktabs,tabularx,array,multirow}
+\RequirePackage{caption,enumitem,etoolbox,indentfirst,titlesec}
+\RequirePackage[unicode,hidelinks]{hyperref}
+\usetikzlibrary{calc}
+
+\renewcommand{\baselinestretch}{\hust@gian}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{5pt}
+\hyphenpenalty=2000
+\emergencystretch=1.5em
+\setlist{nosep,leftmargin=1.4cm,topsep=2pt}
+
+% Tiêu đề bốn cấp
+\setcounter{secnumdepth}{4}
+\titlespacing*{\section}{0pt}{0pt}{16pt}
+\titleformat*{\section}{\fontsize{16pt}{19.2pt}\selectfont\bfseries\centering}
+\titlespacing*{\subsection}{0pt}{9pt}{2pt}
+\titleformat*{\subsection}{\fontsize{14pt}{16.8pt}\selectfont\bfseries}
+\titlespacing*{\subsubsection}{0pt}{7pt}{1pt}
+\titleformat*{\subsubsection}{\normalsize\bfseries\itshape}
+\titlespacing*{\paragraph}{0pt}{6pt}{6pt}
+\titleformat*{\paragraph}{\normalsize\itshape}
+
+% Tên và số của hình, bảng, công thức: theo chương
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\captionsetup{font=small,labelfont=normalfont,textfont=normalfont,labelsep=space,skip=5pt}
+\captionsetup[table]{position=top}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{equation}{section}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.8}
+
+% Cột tabularx có tỷ lệ: tổng các số trong một bảng phải bằng số cột X
+\newcolumntype{C}[1]{>{\hsize=#1\hsize\centering\arraybackslash}X}
+\newcolumntype{R}[1]{>{\hsize=#1\hsize\raggedleft\arraybackslash}X}
+\newcolumntype{L}[1]{>{\hsize=#1\hsize\raggedright\arraybackslash}X}
+\renewcommand{\tabularxcolumn}[1]{>{\small}m{#1}}
+\AtBeginEnvironment{table}{\small\renewcommand{\arraystretch}{1.1}}
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH SÁCH HÌNH ẢNH}
+\renewcommand{\listtablename}{DANH SÁCH BẢNG}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+
+\newtheorem{theorem}{Định lý}[section]
+\newtheorem{defn}[theorem]{Định nghĩa}
+\newtheorem{corollary}[theorem]{Hệ quả}
+\newtheorem{lemma}[theorem]{Bổ đề}
+\IfFileExists{algpseudocode.sty}{\RequirePackage{algorithm,algpseudocode}\floatname{algorithm}{Thuật toán}}{}
+
+% \chuong{Tên}: "CHƯƠNG 1. TÊN" trong bài, "CHƯƠNG 1: TÊN" trong mục lục. Gõ tên bằng chữ hoa.
+\newcommand{\chuong}[1]{\clearpage\refstepcounter{section}%
+  \section*{CHƯƠNG \thesection. #1}\addcontentsline{toc}{section}{CHƯƠNG \thesection: #1}}
+% \muckhongso{Tên}: phần không đánh số (lời nói đầu, kết luận...), có trong mục lục
+\newcommand{\muckhongso}[1]{\clearpage\phantomsection\section*{#1}\addcontentsline{toc}{section}{#1}}
+% \phuluc{Tên}: PHỤ LỤC A, B...; hình và bảng trong đó đánh số A.1, B.1...
+\newif\ifhust@pl
+\newcommand{\phuluc}[1]{\clearpage\ifhust@pl\else\appendix\hust@pltrue\fi\refstepcounter{section}%
+  \section*{PHỤ LỤC \thesection. #1}\addcontentsline{toc}{section}{PHỤ LỤC \thesection: #1}}
+
+\newcommand{\mucluc}{\clearpage\addtocontents{toc}{\protect\thispagestyle{empty}}\tableofcontents\thispagestyle{empty}\clearpage}
+\newcommand{\danhsach}[3]{{\let\oldnumberline\numberline\renewcommand{\numberline}{#1~\oldnumberline}%
+  \phantomsection\addcontentsline{toc}{section}{#2}#3}\clearpage}
+\newcommand{\danhsachhinh}{\danhsach{Hình}{\listfigurename}{\listoffigures}}
+\newcommand{\danhsachbang}{\danhsach{Bảng}{\listtablename}{\listoftables}}
+\newcommand{\tailieu}[1]{\clearpage\phantomsection\addcontentsline{toc}{section}{\refname}%
+  \bibliographystyle{IEEEtran}\bibliography{#1}}
+
+% \SL{tên}: in số liệu lấy từ so_lieu.tex (do make_numbers.py sinh ra). Tên lạ làm dừng biên dịch.
+\newcommand{\SL}[1]{\ifcsname sl@#1\endcsname\csname sl@#1\endcsname\else
+  \errmessage{Khong co so lieu '#1' trong so_lieu.tex}\fi}
+\newcommand{\vect}[1]{\bm{#1}}
+\pdfstringdefDisableCommands{\def\vect#1{#1}\def\SL#1{}}

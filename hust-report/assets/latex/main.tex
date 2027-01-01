@@ -1,0 +1,26 @@
+% Biên dịch: latexmk -pdf main.tex   (Overleaf: tải cả thư mục lên, chọn pdfLaTeX)
+% Định dạng nằm trong hustreport.sty, thông tin bìa trong thong_tin.tex, số liệu trong so_lieu.tex.
+\documentclass{article}
+\usepackage[co=@CO@,gian=@GIAN@]{hustreport}
+\input{thong_tin}
+\input{so_lieu}
+\hypersetup{pdftitle={\TenDeTai}}
+
+\begin{document}
+\pagenumbering{arabic}
+\input{Cover page}
+@PHAN_CONG@\input{phan_cong}        % phân công và % đóng góp
+@NHAN_XET@\input{nhanxet}          % trang nhận xét của giảng viên
+@CAM_DOAN@\input{Pledge}           % lời cam đoan
+%\input{khai_bao_ai}      % bật khi học phần yêu cầu khai báo dùng AI
+@TOM_TAT@\input{Abstract}         % tóm tắt
+\mucluc
+\danhsachhinh
+\danhsachbang
+@VIET_TAT@\input{Abbreviations}    % danh mục ký hiệu và chữ viết tắt
+
+@CHUONG@
+\input{Ket luan}
+\tailieu{ref_thesis}
+\input{Appendix}
+\end{document}

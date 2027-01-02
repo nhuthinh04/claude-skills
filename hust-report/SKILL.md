@@ -64,6 +64,7 @@ Read `references/writing.md` first: what each kind of section needs, how strong 
 - Each figure and table: `\caption`, `\label`, and a sentence in the text that refers to it with `\ref` and says what to
   see. Table captions above, figure captions below. Chapters have labels too: `Chương~\ref{ch:1}`.
 - Decimal comma (`3,5`), a thin space before units (`3,5\,mm`), upright units, each symbol explained at first use.
+- Bold for headings only: list items are written "Nhãn: nội dung" in plain text, never "\textbf{Nhãn.} Nội dung" (`writing.md`, part 3).
 - Short sentences. One claim per sentence, with its number, source or equation. Define a term once and keep it.
 - Give the assumptions of each formula and check that the case at hand meets them.
 - A table row that starts with `[` must be written `{[...]}`: LaTeX reads it as an option of `\midrule` or `\\`.
@@ -85,7 +86,7 @@ python3 $SK/scripts/check_refs.py bao_cao/latex/ref_thesis.bib     # asks Crossr
 ```
 `check_report.py` finds: pages per chapter and font size against `yeu_cau.json`; `??`; undefined, duplicate or unused
 labels and references; figures and tables never mentioned; placeholders; lines sticking out into the margin; text in
-figures that prints too small; blurred pictures; half-empty pages; numbers or a PDF that are out of date. It cannot judge
+figures that prints too small; bold used in running text; blurred pictures; half-empty pages; numbers or a PDF that are out of date. It cannot judge
 content, so **also look at the pages** (`pdftoppm -r 70 -png`): overlapping labels, clipped colour bars, wrong figure.
 
 ### 6. Review the content

@@ -82,6 +82,11 @@ def check_sources(src, d, cfg, E, W):
         if re.search(r"(?:Hình|Bảng|Chương|mục)~?\s*\d+(?:\.\d+)?", re.sub(r"\\(?:chuong|caption)\b.*", "", s)):
             n = re.search(r"(?:Hình|Bảng|Chương|mục)~?\s*\d+(?:\.\d+)?", re.sub(r"\\(?:chuong|caption)\b.*", "", s))[0]
             W.append(f"{f}: '{n}' is typed by hand; if it points inside this report, use \\ref")
+    for f, s in src:
+        lab = re.findall(r"(?:\\item|\n[ \t]*\n|\\noindent)\s*\\(?:textbf|textit|emph)\{(?!\d+[.)])([^{}]*)\}[ \t.:,]*\n?[ \t]*(?=[^\s\\&])", s)
+        if lab:
+            W.append(f"{f}: {len(lab)} paragraphs or items open with a bold or italic label ('{lab[0]}'): bold is for headings, "
+                     "write 'Nhãn: nội dung' in plain text")
     other = {"sinh viên": "học viên", "học viên": "sinh viên"}.get(cfg.get("goi"))
     for f, s in src:
         if other and re.search(other, s, re.I):

@@ -47,7 +47,13 @@ what makes the choice suitable ("A phù hợp vì...") and do not invent a histo
   - weak: "Hình 3 gồm cảm biến, vi điều khiển và máy tính nối với nhau."
   - better: "Vi điều khiển tự tính kết quả nên đường truyền chỉ cần 5% tốc độ cổng (Hình 3)."
 - Do not read a table aloud. Name the row that matters and why.
-- Prose for reasoning; bullets for items that are really parallel; bold only for labels.
+- Prose for reasoning; bullets for items that are really parallel.
+- **Bold is for headings only.** No bold or italics for emphasis in paragraphs, lists or table cells, and no paragraph or item that
+  opens with a bold label and a full stop:
+  - not: "\textbf{Đế kính có lỗ thông.} Nếu hàn kín với hốc chân không, màng luôn chịu áp suất khí quyển."
+  - list item: plain label, colon, lower case: "Đế kính có lỗ thông: nếu hàn kín với hốc chân không, màng luôn chịu áp suất khí quyển."
+  - paragraph: put the label into an ordinary opening sentence ("Với màng tròn, ..."). Do not turn every paragraph into "label: text".
+  - a part that needs a title gets a real `\subsubsection`.
 - Replace praise by the fact: "nhanh, mạnh mẽ" → the time, the load, the comparison. No fact: delete it.
 - Delete openings that would suit any report ("trong thời đại công nghệ 4.0", "đóng vai trò quan trọng").
 - The report describes finished work. Instructions to oneself ("cần chọn điện trở phù hợp") become what was chosen.
